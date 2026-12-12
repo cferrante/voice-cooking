@@ -33,7 +33,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
 | 001.1 | Python tooling ([004](../../decisions/004-python-tooling-like-mealie.md)): uv pinned in `mise.toml`; ruff, mypy and pytest in a locked `dev` group in `uv.lock`, at Mealie's versions; a `py:check` mise task (ruff format and lint, mypy, pytest) with Mealie's settings, run by `make verify-fast` through `repo.mk`; the `.gitignore` entries; README "Getting started" says the first check makes `.venv`; `.claude/rules/python.md` for the rules the tools can't check | A failing test, a lint error, a type error and an unformatted file each turn `make verify-fast` red (AC 13); download sizes stated before any download | All four cases red, then green on a clean tree, with `.venv` present | ✅ 2026-12-12 |
-| 001.2 | Built-in recipe and session moves: start, next, back, repeat, first and last step bounds | AC 1-5 tests fail first (no module); break: "next" moves two steps | AC 1-5 pass | Not started |
+| 001.2 | Built-in recipe and session moves: start, next, back, repeat, first and last step bounds | AC 1-5 tests fail first (no module); break: "next" moves two steps | AC 1-5 pass | ✅ 2026-12-12 |
 | 001.3 | `respond`: the accepted forms; case, spaces and punctuation; quantity answers quoting the line; singular, plural or alias; an unknown name gets "the recipe doesn't say"; anything else "I can't do that yet." | AC 6-9 tests fail first; breaks: case-sensitive match, closest-match guess | AC 6-9 pass | Not started |
 | 001.4 | Text mode and turn log: `python3 -m cooking` reads standard input to its end; one JSON line per turn; path from `--log`, `TURN_LOG`, else `./turns.jsonl`; an unwritable path, at start or mid-session, exits non-zero naming it | AC 10-12 tests fail first; breaks: a field dropped, non-zero exit at end of input | AC 10-12 pass; the owner's click-through passes | Not started |
 | 001.5 | README "Running a session" and Status; `AGENTS.md` commands and rules folder; architecture diagram checked | None: documents | README Status matches the roadmap | Not started |
@@ -47,7 +47,7 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 | ID | Evidence |
 |---|---|
 | 001.1 | uv 0.13.13 (17.32 MB) installed by `make setup` from `mise.lock`; `uv lock`: 14 packages; `.venv` 90 MB. `scripts/py-check_test.sh`: all 7 cases failed first (no `py-check` target), then passed. Breaks: `py-check` left out of `REPO_CHECKS` (the verify-fast case fails); mypy dropped from `py:check` (the type-error case fails). With `.venv` present, `make verify-fast` passes. A clean copy with no `.venv` passes `make setup` then `make verify-fast` |
-| 001.2 | |
+| 001.2 | `tests/test_session.py` failed first: `ModuleNotFoundError: No module named 'cooking'`. With `cooking/recipe.py` and `cooking/session.py`: 20 passed in 0.03 s; ruff and mypy clean. Break: "next" moves two steps; 5 tests fail (`test_next_moves_exactly_one_step`). Restored: 20 passed |
 | 001.3 | |
 | 001.4 | |
 | 001.5 | |
