@@ -9,7 +9,7 @@ something, the spec approved before any code. This page and the step folders mus
 | # | Milestone | Outcome | Status |
 |---|---|---|---|
 | M1 | Smaller MVP | A person can cook one simple recipe start to finish by voice: one recipe built in, four commands ("next", "back", "repeat", "how much X?"), one timer, a plain page showing the current step, and every turn logged | In progress |
-| M2 | Version 1 | One cook, one recipe, in the browser. Everything else waits. The cook picks a recipe from Mealie or imports one from a web address, starts by voice, moves through the steps by voice ("next", "go back", "repeat that", "what step am I on?"), gets quantities only from the recipe, runs several named timers, sees the current step, ingredients and timers on a screen kept in sync with the voice, can interrupt, and hears a clear "I'm not sure" when the recipe doesn't say | Not started |
+| M2 | Version 1 | One cook, one recipe, in the browser. Everything else waits. The cook picks a recipe from Mealie or imports one from a web address, starts by voice, moves through the steps by voice ("next", "go back", "repeat that", "what step am I on?"), gets quantities only from the recipe, runs several named timers, sees the current step, ingredients and timers on a screen kept in sync with the voice, can interrupt, and hears a clear "I'm not sure" when the recipe doesn't say. A new person sets it up with one command and is cooking within 15 minutes | Not started |
 
 ## Steps
 

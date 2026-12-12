@@ -32,6 +32,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 | No new milestone starts before M1 runs end to end by voice | Branch review checks that only M1 is In progress and has steps until M1 is Done |
 | A Mealie convention arrives only in the step that [decision 002](docs/decisions/002-mealie-conventions-when-needed.md) names as its trigger | Branch review compares the diff with decision 002's table |
 | Existing code changes step by step; a restart needs its own decision record | Branch review flags a rewrite with no record |
+| Every tool a step adds is installed by `make setup`; no step adds a separate setup command | Branch review checks the diff's new tools against the `setup` target |
 | README "Status" says what is built, in progress and planned | Branch review compares it with the roadmap; each step's closing commit updates it |
 
 ## Gotchas
