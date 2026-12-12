@@ -6,6 +6,8 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Commands
 
+- `python3 -B -m cooking [--log PATH]`: a session in text mode on the built-in recipe; the
+  turn log goes to `--log`, else `TURN_LOG`, else `./turns.jsonl`.
 - `make setup`: once per clone; needs mise. Installs the tools `mise.toml` pins, from
   `mise.lock` (a tool change: edit `mise.toml`, run `mise lock --platform linux-x64`,
   commit both).

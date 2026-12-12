@@ -8,17 +8,39 @@ recipe, saying so when the recipe doesn't.
 
 ## Status
 
-Nothing a cook can use yet.
+A cook can follow the built-in recipe by typing commands; voice is next.
 
 | Part | State |
 |---|---|
 | Build, checks and CI (`make setup`, `make verify`) | Built |
-| A cooking session in text mode, on one recipe built in | In progress (step 001) |
+| A cooking session in text mode, on one recipe built in | Built (step 001, in review) |
 | The same session by voice in the browser | Planned (step 002) |
 | One timer, and a page showing the current step | Planned (step 003) |
 | Version 1: one cook, one recipe, in the browser, with recipes from Mealie | Planned, after the first milestone |
 
 Where the work stands: [docs/roadmap.md](docs/roadmap.md).
+
+## Running a session
+
+Text mode needs only Python 3.14: no setup, no network, no account.
+
+```sh
+python3 -B -m cooking                       # type commands; Ctrl-D ends the session
+python3 -B -m cooking --log /tmp/t.jsonl < script.txt
+```
+
+| Command | Forms accepted | Reply |
+|---|---|---|
+| Next | `next`, `next step` | The next step; on the last step, says so |
+| Back | `back`, `go back`, `previous` | The step before; on the first step, says so |
+| Repeat | `repeat`, `repeat that`, `again` | The current step again |
+| Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The ingredient line, or "The recipe doesn't say how much …" |
+| Anything else | | "I can't do that yet." |
+
+Case, surrounding spaces and trailing punctuation are ignored. Every turn is appended to the
+turn log as one JSON line (time, input, action, reply, step before and after, and timings in
+microseconds) at `--log PATH`, else the `TURN_LOG` variable, else `./turns.jsonl`, which git
+ignores. `-B` keeps Python from writing compiled files into the source folders.
 
 ## How it behaves
 
