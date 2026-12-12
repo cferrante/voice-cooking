@@ -19,7 +19,7 @@ core that step 002 puts voice in front of.
 | Four commands, matched by rules | "next", "back", "repeat" and "how much X?", with no language model |
 | A fixed reply for anything else | "I can't do that yet." |
 | Turn log | One JSON line per turn, at a path that is a setting |
-| Python tooling | uv with `uv.lock`, ruff, mypy and pytest as mise tasks, run by `make verify-fast` ([decision 002](../../decisions/002-mealie-conventions-when-needed.md)'s first-Python trigger) |
+| Python tooling | uv, ruff, mypy and pytest as Mealie runs them, through a mise task run by `make verify-fast` ([decision 004](../../decisions/004-python-tooling-like-mealie.md)) |
 
 ## Out of scope
 
@@ -67,4 +67,8 @@ core that step 002 puts voice in front of.
 | Build on Mealie, as a separate add-on that uses its API | [001](../../decisions/001-build-on-mealie.md) |
 | Mealie's conventions, each adopted when a step needs it | [002](../../decisions/002-mealie-conventions-when-needed.md) |
 | Python for the cooking session core | [003](../../decisions/003-python-session-core.md) |
-| Turn log path: the `--log` flag, else the `TURN_LOG` variable, else `./turns.jsonl` (git-ignored) | A setting, not a record: no options weighed |
+| Python tooling as Mealie runs it: uv, ruff, mypy and pytest | [004](../../decisions/004-python-tooling-like-mealie.md) |
+| Commands matched by fixed rules, with no language model | [005](../../decisions/005-commands-matched-by-rules.md) |
+| A session core with no input or output | [006](../../decisions/006-session-core-without-io.md) |
+| One recipe built into the program for the first milestone | [007](../../decisions/007-one-recipe-built-in.md) |
+| The turn log as JSON Lines in one file, path a setting | [008](../../decisions/008-turn-log-json-lines.md) |

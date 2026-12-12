@@ -1,0 +1,41 @@
+# 005. Commands matched by fixed rules, with no language model
+
+Date: 2026-12-12
+
+## Status
+
+Accepted
+
+## Decision
+
+The cook's words are matched to an action by a fixed phrase table and one "how much" pattern;
+code alone changes the session, and nothing is guessed.
+
+## Why
+
+| Force | What it means here |
+|---|---|
+| Four commands | "next", "back", "repeat" and "how much X?" are short and known in advance; rules match them exactly |
+| No made-up answers | An answer comes from the recipe's own lines, or the reply says the recipe doesn't say |
+| One step per command | A misheard or repeated word can never move two steps |
+| Testable and free | Same input, same output; tests need no model, network or cost, and a turn takes microseconds |
+
+## Cost
+
+| Item | Cost |
+|---|---|
+| Money | None |
+| Reach | Words outside the table get "I can't do that yet."; cooks must use the listed forms |
+
+## Options rejected
+
+| Option | Why it lost |
+|---|---|
+| A language model choosing actions now | Slower, not repeatable, harder to test, and a model or service to run, for four commands rules already match |
+| Fuzzy or closest-match matching | Guesses: "butt" would answer for "butter" |
+
+## Revisit when
+
+- Turn logs show cooks' commands falling outside the table often enough to matter.
+- A question needs an answer the rules can't match; then a model may propose an action, and
+  code still decides.
