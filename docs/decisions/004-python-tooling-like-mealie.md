@@ -26,7 +26,7 @@ uv, pinned in `mise.toml`, installs ruff, mypy and pytest as a locked developmen
 | Item | Cost |
 |---|---|
 | Money | None |
-| Downloads | uv 0.13.13, 17.32 MB (GitHub, published 2026-12-04); ruff 0.17.6, 10.65 MB; mypy 2.4.1, 15.44 MB; pytest 9.2.0, 0.41 MB (PyPI wheels for Linux x86-64, read 2026-12-12). About 44 MB, plus small dependencies measured in step 001. 170 GB free |
+| Downloads | uv 0.13.13, 17.32 MB (GitHub, published 2026-12-04); ruff 0.17.6, 10.65 MB; mypy 2.4.1, 15.44 MB; pytest 9.2.0, 0.41 MB (PyPI wheels for Linux x86-64, read 2026-12-12). About 44 MB, plus small dependencies measured in step 001 |
 | Time | A virtual environment (`.venv`) per clone, made by `make setup` |
 
 ## Options rejected
