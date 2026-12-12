@@ -37,6 +37,17 @@ changes to Mealie itself.
 
 ## Getting started
 
-Run `make setup` once per clone, then `make verify`; it should end with "verify: all checks
-passed". How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md). Decisions:
+Measured on Ubuntu 26.04, x86-64. Needs:
+
+| Tool | Install |
+|---|---|
+| git, make, jq | `sudo apt install git make jq` |
+| mise, which installs the pinned tools | `curl -fsSL https://mise.run \| sh` ([mise.jdx.dev](https://mise.jdx.dev)) |
+
+| Command | When | Result |
+|---|---|---|
+| `make setup` | Once per clone | Installs the tools pinned in `mise.toml`, ending with "setup: done" |
+| `make verify` | Before a pull request | Every check, ending with "verify: all checks passed" |
+
+How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md). Decisions:
 [docs/decisions.md](docs/decisions.md).
