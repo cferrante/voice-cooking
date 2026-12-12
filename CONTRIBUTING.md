@@ -16,7 +16,7 @@
    anything else, then its `plan.md`. Every plan has one shape: a header line (Milestone ·
    Step · Status, the status matching the roadmap row); `## Work`, a table of ID (`NNN.N`,
    cited by commits, deviations and findings) | Work | Test that must fail first | Done
-   when | Status; `## Evidence`, one part per ID; `## Deviations`; `## Review findings`. A
+   when | Status; `## Evidence`, a table of ID | Evidence, a row per ID; `## Deviations`; `## Review findings`. A
    status of ✅ counts as Done.
    A step that builds nothing has a plan with its outcome and no spec. While a spec is a
    Draft, each point not yet settled is marked `[NEEDS CLARIFICATION]`; an Approved spec

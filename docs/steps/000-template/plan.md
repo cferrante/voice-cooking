@@ -14,7 +14,12 @@ deviations and review findings; every acceptance criterion has a row and a test.
 
 ## Evidence
 
-### NNN.1
+What each row's checks showed: the failing run, the break, the passing run, and any
+measurement.
+
+| ID | Evidence |
+|---|---|
+| NNN.1 |  |
 
 ## Deviations
 
