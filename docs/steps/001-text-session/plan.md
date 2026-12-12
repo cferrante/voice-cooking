@@ -22,7 +22,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 |---|---|
 | Compiled `__pycache__` files committed with code carry the absolute source path into history | 001.1: `.gitignore` has `__pycache__/`, `.venv/` and `turns.jsonl` before the first `.py` file |
 | A break restored within the same second, at the same size, runs stale cached bytecode, so a correct tree reads red | 001.1: tests run with `PYTHONDONTWRITEBYTECODE=1` and no pytest cache |
-| Installed packages under `.venv` hold third-party Markdown that the repo's wording and link checks could read | 001.1: after `uv sync`, the checks are run with `.venv` present and must pass |
+| A check that reads every file on disk, not only tracked ones, also reads the third-party files under `.venv` | 001.1: `.venv` is git-ignored, and `make verify-fast` must pass with it present |
 | "how much do I need?" read as an ingredient called "do i need" | 001.3: a test for "how much" with no name |
 | A time with no offset passes a loose format check | 001.4: the AC 10 test requires an RFC 3339 offset |
 | A turn-log write failing mid-session crashes with a traceback | 001.4: AC 11 covers mid-session writes (`/dev/full`) |
@@ -32,7 +32,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 001.1 | Python tooling ([004](../../decisions/004-python-tooling-like-mealie.md)): uv pinned in `mise.toml`; ruff, mypy and pytest in a locked `dev` group in `uv.lock`, at Mealie's versions; a `py:check` mise task (ruff format and lint, mypy, pytest) with Mealie's settings, run by `make verify-fast` through `repo.mk`; the `.gitignore` entries; README "Getting started" says setup also makes `.venv`; `.claude/rules/python.md` for the rules the tools can't check | A failing test, a lint error, a type error and an unformatted file each turn `make verify-fast` red (AC 13); sizes and free disk shown before any download | All four cases red, then green on a clean tree, with `.venv` present | Not started |
+| 001.1 | Python tooling ([004](../../decisions/004-python-tooling-like-mealie.md)): uv pinned in `mise.toml`; ruff, mypy and pytest in a locked `dev` group in `uv.lock`, at Mealie's versions; a `py:check` mise task (ruff format and lint, mypy, pytest) with Mealie's settings, run by `make verify-fast` through `repo.mk`; the `.gitignore` entries; README "Getting started" says the first check makes `.venv`; `.claude/rules/python.md` for the rules the tools can't check | A failing test, a lint error, a type error and an unformatted file each turn `make verify-fast` red (AC 13); download sizes stated before any download | All four cases red, then green on a clean tree, with `.venv` present | ✅ 2026-12-12 |
 | 001.2 | Built-in recipe and session moves: start, next, back, repeat, first and last step bounds | AC 1-5 tests fail first (no module); break: "next" moves two steps | AC 1-5 pass | Not started |
 | 001.3 | `respond`: the accepted forms; case, spaces and punctuation; quantity answers quoting the line; singular, plural or alias; an unknown name gets "the recipe doesn't say"; anything else "I can't do that yet." | AC 6-9 tests fail first; breaks: case-sensitive match, closest-match guess | AC 6-9 pass | Not started |
 | 001.4 | Text mode and turn log: `python3 -m cooking` reads standard input to its end; one JSON line per turn; path from `--log`, `TURN_LOG`, else `./turns.jsonl`; an unwritable path, at start or mid-session, exits non-zero naming it | AC 10-12 tests fail first; breaks: a field dropped, non-zero exit at end of input | AC 10-12 pass; the owner's click-through passes | Not started |
@@ -46,7 +46,7 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 
 | ID | Evidence |
 |---|---|
-| 001.1 | |
+| 001.1 | uv 0.13.13 (17.32 MB) installed by `make setup` from `mise.lock`; `uv lock`: 14 packages; `.venv` 90 MB. `scripts/py-check_test.sh`: all 7 cases failed first (no `py-check` target), then passed. Breaks: `py-check` left out of `REPO_CHECKS` (the verify-fast case fails); mypy dropped from `py:check` (the type-error case fails). With `.venv` present, `make verify-fast` passes. A clean copy with no `.venv` passes `make setup` then `make verify-fast` |
 | 001.2 | |
 | 001.3 | |
 | 001.4 | |
@@ -60,6 +60,9 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 |---|---|---|---|---|
 | 1 | 2026-12-12 | Docs | The docs went in as four commits, not the five proposed: decision 003 went in with 001 and 002 | `docs/decisions.md` lists all three, and each commit keeps its links and tables complete |
 | 2 | 2026-12-12 | Spec | After approval, the spec's Decisions table gained records 004 to 008, replacing the line that called the turn-log path a setting; no criterion changed | Every choice the step makes gets a record, including those already proven |
+| 3 | 2026-12-12 | 001.1 | `.venv` is made by the first `uv run` (the first `make verify-fast`), not by `make setup` | The `Makefile`'s `setup` recipe is common to every repo and can't be extended from `repo.mk`; uv makes it from `uv.lock` with no separate command |
+| 4 | 2026-12-12 | 001.1 | pytest's `pythonpath = ["."]` added to Mealie's settings | Mealie installs its package; this repo doesn't (`package = false`), so tests import from the project root |
+| 5 | 2026-12-12 | 001.1 | The test's first version expected ruff's "Would reformat" and checked verify-fast with `grep -q` in a pipe | ruff 0.17.6 prints "would be reformatted"; `grep -q` can end the pipe early, failing the case at random under `pipefail`. Both fixed before the test passed |
 
 ## Review findings
 

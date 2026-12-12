@@ -1,0 +1,61 @@
+[project]
+name = "voice-cooking"
+version = "0.1.0"
+description = "A hands-free voice cooking assistant that guides a cook through a Mealie recipe, answering only from the recipe."
+requires-python = ">=3.14,<3.15"
+# The session core uses the standard library only (decision 003).
+dependencies = []
+
+# Development tools at the versions Mealie locks (decision 004; Mealie's mealie-next
+# pyproject.toml, read 2026-12-12).
+[dependency-groups]
+dev = [
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+# Mealie's pytest settings: warnings are errors. No cache directory is written.
+[tool.pytest.ini_options]
+addopts = "-ra -q -p no:cacheprovider"
+minversion = "6.0"
+python_files = "test_*"
+python_functions = "test_*"
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error"]
+
+# Mealie's mypy settings, less its pydantic plugin (no pydantic here).
+[tool.mypy]
+follow_imports = "skip"
+ignore_missing_imports = true
+python_version = "3.14"
+strict_optional = true
+cache_dir = "/dev/null"
+
+# Mealie's ruff settings, so code moves there without reformatting.
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+output-format = "concise"
+cache-dir = ".ruff_cache"
+
+[tool.ruff.lint]
+ignore = ["F403", "TID252", "B008"]
+select = [
+  "B",   # flake8-bugbear
+  "C4",  # flake8-comprehensions
+  "C90", # McCabe complexity
+  "DTZ", # flake8-datetimez
+  "E",   # pycodestyle
+  "F",   # pyflakes
+  "I",   # isort
+  "T",   # flake8-print
+  "UP",  # pyupgrade
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 24

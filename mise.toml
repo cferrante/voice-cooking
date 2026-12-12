@@ -6,3 +6,32 @@ gitleaks = "8.30.1"
 shfmt = "3.12.0"
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
+# Python's package manager, at the version Mealie pins (decision 004). It installs ruff, mypy and
+# pytest from uv.lock.
+uv = "0.13.13"
+
+# The Python check as Mealie names it; make verify-fast runs py:check through repo.mk.
+[tasks."py:format"]
+description = "Check Python formatting"
+run = "uv run --locked ruff format --check ."
+
+[tasks."py:lint"]
+description = "Lint Python code"
+run = "uv run --locked ruff check ."
+
+[tasks."py:mypy"]
+description = "Type-check Python code"
+run = "uv run --locked mypy ."
+
+[tasks."py:test"]
+description = "Run the Python tests"
+run = "uv run --locked pytest"
+
+[tasks."py:check"]
+description = "Format check, lint, type check and tests, in that order"
+run = [
+  "mise run --quiet py:format",
+  "mise run --quiet py:lint",
+  "mise run --quiet py:mypy",
+  "mise run --quiet py:test",
+]

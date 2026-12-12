@@ -46,7 +46,8 @@ Measured on Ubuntu 26.04, x86-64. Needs:
 
 | Command | When | Result |
 |---|---|---|
-| `make setup` | Once per clone | Installs the tools pinned in `mise.toml`, ending with "setup: done" |
+| `make setup` | Once per clone | Installs the tools pinned in `mise.toml`, uv included, ending with "setup: done" |
+| `make verify-fast` | Before each commit | Lint and tests; the first run makes `.venv` from `uv.lock` (about 90 MB) |
 | `make verify` | Before a pull request | Every check, ending with "verify: all checks passed" |
 
 How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md). Decisions:

@@ -9,8 +9,11 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `make setup`: once per clone; needs mise. Installs the tools `mise.toml` pins, from
   `mise.lock` (a tool change: edit `mise.toml`, run `mise lock --platform linux-x64`,
   commit both).
-- `make verify-fast`: lint and the repo's own shell tests, `TEST_JOBS` at once (default one
-  per core). Run it before each commit; it must pass.
+- `make verify-fast`: lint, the repo's own shell tests, `TEST_JOBS` at once (default one
+  per core), and the Python check (`make py-check`, which runs `mise run py:check`: ruff
+  format and lint, mypy, pytest). Run it before each commit; it must pass.
+- Python tools: a change to `pyproject.toml`'s `dev` group needs `uv lock`; commit both.
+  The first `uv run` makes `.venv` from `uv.lock`.
 - `make verify`: adds the full-history secret scan and workflow lint. CI runs it; run it
   before a pull request.
 - This repo's own targets go in `repo.mk` (`REPO_CHECKS += <target>` adds one to
@@ -23,6 +26,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `docs/steps/`: a folder per step: its spec, approved before any code, and its
   plan with checks, deviations and review outcomes.
 - `docs/decisions/`: one record per decision, never renumbered.
+- `.claude/rules/`: rules for some files only, each with a `paths:` header (`python.md`).
 
 ## Invariants
 
