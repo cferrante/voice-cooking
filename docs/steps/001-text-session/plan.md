@@ -6,17 +6,60 @@ Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID i
 deviations and review findings; every acceptance criterion has a row and a test. A status of
 ✅ counts as Done.
 
+## Approach
+
+| Part | How |
+|---|---|
+| Layout | Package `cooking/` (`recipe.py`, `session.py`, `commands.py`, `turnlog.py`, `__main__.py`), run as `python3 -m cooking`; tests in `tests/`, pytest style |
+| Core with no I/O | `Session` holds the step and returns a `Reply` (action, text, and the recipe line it quotes); `respond(session, said)` is the only path from words to a change. No input, output, files or clock in the core, so text and voice sit in front of the same code |
+| Edges injected | `main()` takes its arguments, input, output, error stream and environment, so tests drive a whole session without a subprocess; one end-to-end test runs the real command |
+| Matching | A fixed phrase table and one "how much" pattern; an ingredient matches by its name, its plural or an exact alias ("pepper" for "black pepper"), never by closest match |
+| Test-first | Each row's tests are written first and seen failing because the module is missing, then the code; then one break per row proves a test catches it |
+
+## Known pitfalls, handled up front
+
+| Pitfall | Handled in |
+|---|---|
+| Compiled `__pycache__` files committed with code carry the absolute source path into history | 001.1: `.gitignore` has `__pycache__/`, `.venv/` and `turns.jsonl` before the first `.py` file |
+| A break restored within the same second, at the same size, runs stale cached bytecode, so a correct tree reads red | 001.1: tests run with `PYTHONDONTWRITEBYTECODE=1` and no pytest cache |
+| Installed packages under `.venv` hold third-party Markdown that the repo's wording and link checks could read | 001.1: after `uv sync`, the checks are run with `.venv` present and must pass |
+| "how much do I need?" read as an ingredient called "do i need" | 001.3: a test for "how much" with no name |
+| A time with no offset passes a loose format check | 001.4: the AC 10 test requires an RFC 3339 offset |
+| A turn-log write failing mid-session crashes with a traceback | 001.4: AC 11 covers mid-session writes (`/dev/full`) |
+| A test that names no criterion | Every test names its AC |
+
 ## Work
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 001.1 |  |  |  | Not started |
+| 001.1 | Python tooling ([004](../../decisions/004-python-tooling-like-mealie.md)): uv pinned in `mise.toml`; ruff, mypy and pytest in a locked `dev` group in `uv.lock`, at Mealie's versions; a `py:check` mise task (ruff format and lint, mypy, pytest) with Mealie's settings, run by `make verify-fast` through `repo.mk`; the `.gitignore` entries; README "Getting started" says setup also makes `.venv`; `.claude/rules/python.md` for the rules the tools can't check | A failing test, a lint error, a type error and an unformatted file each turn `make verify-fast` red (AC 13); sizes and free disk shown before any download | All four cases red, then green on a clean tree, with `.venv` present | Not started |
+| 001.2 | Built-in recipe and session moves: start, next, back, repeat, first and last step bounds | AC 1-5 tests fail first (no module); break: "next" moves two steps | AC 1-5 pass | Not started |
+| 001.3 | `respond`: the accepted forms; case, spaces and punctuation; quantity answers quoting the line; singular, plural or alias; an unknown name gets "the recipe doesn't say"; anything else "I can't do that yet." | AC 6-9 tests fail first; breaks: case-sensitive match, closest-match guess | AC 6-9 pass | Not started |
+| 001.4 | Text mode and turn log: `python3 -m cooking` reads standard input to its end; one JSON line per turn; path from `--log`, `TURN_LOG`, else `./turns.jsonl`; an unwritable path, at start or mid-session, exits non-zero naming it | AC 10-12 tests fail first; breaks: a field dropped, non-zero exit at end of input | AC 10-12 pass; the owner's click-through passes | Not started |
+| 001.5 | README "Running a session" and Status; `AGENTS.md` commands and rules folder; architecture diagram checked | None: documents | README Status matches the roadmap | Not started |
+| 001.6 | Review in a fresh context | Each finding gets an outcome below | All findings have outcomes | Not started |
+| 001.7 | Close the step and merge through a pull request | `make verify` green on the branch tip and in CI | Merged | Not started |
 
 ## Evidence
 
-### 001.1
+What each row's checks showed: the failing run, the break, the passing run, and any measurement.
+
+| ID | Evidence |
+|---|---|
+| 001.1 | |
+| 001.2 | |
+| 001.3 | |
+| 001.4 | |
+| 001.5 | |
+| 001.6 | |
+| 001.7 | |
 
 ## Deviations
+
+| # | Date | Item | Deviation | Reason |
+|---|---|---|---|---|
+| 1 | 2026-12-12 | Docs | The docs went in as four commits, not the five proposed: decision 003 went in with 001 and 002 | `docs/decisions.md` lists all three, and each commit keeps its links and tables complete |
+| 2 | 2026-12-12 | Spec | After approval, the spec's Decisions table gained records 004 to 008, replacing the line that called the turn-log path a setting; no criterion changed | Every choice the step makes gets a record, including those already proven |
 
 ## Review findings
 
