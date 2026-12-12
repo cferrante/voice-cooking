@@ -9,6 +9,11 @@ class Ingredient:
     line: str  # the ingredient line as the recipe gives it: "4 large eggs"
     aliases: tuple[str, ...] = field(default=())  # other exact names the cook may use: "pepper"
 
+    def called(self, asked: str) -> bool:
+        """True when the cook's words name this ingredient exactly, singular or plural; never a
+        closest match (decision 005)."""
+        return any(asked in (name, name + "s", name + "es") for name in (self.name, *self.aliases))
+
 
 @dataclass(frozen=True)
 class Recipe:

@@ -43,3 +43,10 @@ class Session:
 
     def repeat(self) -> Reply:
         return Reply("repeat", self.current())
+
+    def how_much(self, asked: str) -> Reply:
+        """The quantity, only as the recipe's own ingredient line gives it."""
+        for ingredient in self.recipe.ingredients:
+            if ingredient.called(asked):
+                return Reply("how_much", f"The recipe says: {ingredient.line}.", source=ingredient.line)
+        return Reply("not_in_recipe", f"The recipe doesn't say how much {asked}.")

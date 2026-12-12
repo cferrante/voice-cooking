@@ -1,0 +1,37 @@
+"""The cook's words to one session action, by fixed rules with no model (decision 005)."""
+
+import re
+
+from cooking.session import Reply, Session
+
+UNKNOWN_REPLY = "I can't do that yet."
+
+_PHRASES = {
+    "next": ("next", "next step"),
+    "back": ("back", "go back", "previous"),
+    "repeat": ("repeat", "repeat that", "again"),
+}
+_ACTIONS = {phrase: action for action, phrases in _PHRASES.items() for phrase in phrases}
+_HOW_MUCH = re.compile(r"how much (?P<name>.+?)(?: do i need)?")
+
+
+def normalize(said: str) -> str:
+    """Lower case and trimmed, with trailing punctuation and repeated spaces removed."""
+    text = re.sub(r"[.!?,;:]+$", "", said.strip().lower()).strip()
+    return re.sub(r"\s+", " ", text)
+
+
+def respond(session: Session, said: str) -> Reply:
+    """The only path from the cook's words to a change in the session."""
+    text = normalize(said)
+    if (asked := _HOW_MUCH.fullmatch(text)) and asked["name"] != "do i need":
+        return session.how_much(asked["name"])
+    match _ACTIONS.get(text):
+        case "next":
+            return session.next()
+        case "back":
+            return session.back()
+        case "repeat":
+            return session.repeat()
+        case _:
+            return Reply("unknown", UNKNOWN_REPLY)
