@@ -4,3 +4,13 @@ CLAUDE.local.md
 .env
 .env.*
 !.env.example
+
+# Python: the virtual environment, tool caches and compiled files (which embed the absolute
+# source path), and the turn log a session writes.
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+turns.jsonl
