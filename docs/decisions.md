@@ -59,3 +59,5 @@ Every record in number order, including those superseded.
 | 011 | A fresh LiveKit key pair per start, held only in the environment | Accepted | [011](decisions/011-livekit-keys-per-start.md) |
 | 012 | Test speech made by Piper at test time, no recordings in the repo | Accepted | [012](decisions/012-test-speech-made-by-piper.md) |
 | 013 | Speech models pinned as mise tools, installed by setup | Accepted | [013](decisions/013-models-pinned-as-mise-tools.md) |
+| 014 | Voice control commands in Python | Accepted | [014](decisions/014-voice-control-in-python.md) |
+| 015 | Tests that load a speech model run in the full check only | Accepted | [015](decisions/015-model-tests-in-full-check.md) |

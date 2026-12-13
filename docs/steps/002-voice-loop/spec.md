@@ -42,7 +42,7 @@ account and no network at run time.
 | 1 | The server and an echo participant running | The page, opened in a browser on the same machine, joins a room | The cook hears their own voice back; the transport (UDP or TCP) and round-trip time are recorded in the plan. Manual check, measured |
 | 2 | A transcript | The agent's turn handler receives it | It calls `respond` exactly once and returns the reply text to speak; tested with stand-in speech-to-text and text-to-speech, no audio |
 | 3 | A session at step 1 | The cook says "next" | They hear step 2 and the session is at step 2; "back", "repeat" and "how much butter?" behave as in text mode. Manual check, plus 2 |
-| 4 | Speech of each accepted command form, made by Piper when the tests run, no recordings in the repo ([decision 012](../../decisions/012-test-speech-made-by-piper.md)) | It is fed to the speech-to-text used here | Each transcript is matched by `respond` to the right action; runs in `make verify` with no microphone and no network |
+| 4 | Speech of each accepted command form, made by Piper when the tests run, no recordings in the repo ([decision 012](../../decisions/012-test-speech-made-by-piper.md)) | It is fed to the speech-to-text the agent uses | Each transcript is matched by `respond` to the right action; runs in `make verify` with no microphone and no network |
 | 5 | A turn | It ends | Its log line holds step 001's fields plus `source` (`"text"` or `"voice"`); a voice line also holds `stt_us` (speech-to-text time) and `reply_start_us` (end of speech to first reply audio), in microseconds |
 | 6 | A reply playing | The cook starts speaking | The reply stops. Manual check |
 | 7 | The start command | It finishes | The server, agent and page run on the ports from their settings; status reports each; stop ends all three. With a port already in use, start fails naming the port |
@@ -86,3 +86,5 @@ Download sizes, x86-64 Linux, Python 3.14 wheels (PyPI, GitHub and Hugging Face 
 | A fresh LiveKit key pair per start, held only in the environment | [011](../../decisions/011-livekit-keys-per-start.md) |
 | Test speech made by Piper at test time, no recordings in the repo | [012](../../decisions/012-test-speech-made-by-piper.md) |
 | Speech models pinned as mise tools, installed by setup | [013](../../decisions/013-models-pinned-as-mise-tools.md) |
+| Voice control commands in Python | [014](../../decisions/014-voice-control-in-python.md) |
+| Tests that load a speech model run in the full check only | [015](../../decisions/015-model-tests-in-full-check.md) |
