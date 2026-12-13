@@ -1,6 +1,6 @@
 # Step 001: cooking session in text mode, plan
 
-Milestone: M1 · Step: 001 · Status: In progress
+Milestone: M1 · Step: 001 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
@@ -38,7 +38,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 001.4 | Text mode and turn log: `python3 -m cooking` reads standard input to its end; one JSON line per turn; path from `--log`, `TURN_LOG`, else `./turns.jsonl`; an unwritable path, at start or mid-session, exits non-zero naming it | AC 10-12 tests fail first; breaks: a field dropped, non-zero exit at end of input | AC 10-12 pass; the manual check in the pull request passes | ✅ 2026-12-12 |
 | 001.5 | README "Running a session" and Status; `AGENTS.md` commands and rules folder; architecture diagram checked | None: documents | README Status matches the roadmap | ✅ 2026-12-12 |
 | 001.6 | Review in a fresh context | Each finding gets an outcome below | All findings have outcomes | ✅ 2026-12-12 |
-| 001.7 | Close the step and merge through a pull request | `make verify` green on the branch tip and in CI | Merged | Not started |
+| 001.7 | Close the step and merge through a pull request | `make verify` green on the branch tip and in CI | Merged | ✅ 2026-12-12 |
 
 ## Evidence
 
@@ -52,7 +52,7 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 | 001.4 | `tests/test_turnlog.py` failed first: `No module named 'cooking.__main__'`; `tests/test_text_mode.py`, run alone, failed because `cooking` couldn't be run as a command. With `cooking/__main__.py` and `cooking/turnlog.py`: 65 passed in 0.13 s; mypy first caught a test helper whose iterator type clashed with `StringIO`, fixed. Breaks: `match_us` dropped from the record fails the every-field test; exit 1 at end of input fails the end-to-end test. A hand-run session wrote 6 log lines, `turns.jsonl` git-ignored; an unwritable `--log` exits 2 naming the path. Manual check passed 2026-12-12; its steps are in the pull request |
 | 001.5 | README gains "Running a session" (commands as a table, the turn log and its path setting); Status says text mode is built and in review. `AGENTS.md` lists the run command. The architecture diagram already shows the cook, the session and the turn log, with Mealie dashed for the second milestone: no change. `make verify-fast` passes |
 | 001.6 | Review in a fresh context, given only the branch and this folder: 6 findings (1, 2, 3, 4, 5, 6a, 6b, 6c below), each reproduced before its outcome. After the fixes: 67 tests pass, `make verify` passes, and a clean copy with no `.venv` passes `make setup` then `make verify-fast` on Python 3.14.10 |
-| 001.7 | |
+| 001.7 | Pull request #1. CI on the branch: `make setup` installed Python 3.14.10 and uv from `mise.lock` on Ubuntu 24.04 (system Python 3.12), 67 tests passed, "verify: all checks passed", in 26 s. This commit closes the step (roadmap, spec, plan header, README Status); after its CI passes, `main` is fast-forwarded to it, so every hash in this plan stays as written |
 
 ## Deviations
 
@@ -65,6 +65,7 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 | 5 | 2026-12-12 | 001.1 | The test's first version expected ruff's "Would reformat" and checked verify-fast with `grep -q` in a pipe | ruff 0.17.6 prints "would be reformatted"; `grep -q` can end the pipe early, failing the case at random under `pipefail`. Both fixed before the test passed |
 | 6 | 2026-12-12 | 001.6 | Python 3.14.10 was installed by the first `mise run` inside the test, before `make setup` ran | mise installs a missing pinned tool on first use; it is the same pinned, checksummed download `make setup` makes |
 | 7 | 2026-12-12 | 001.7 | Mealie's pull request template adopted in this step, ahead of the trigger decision 002 first set; its heading for special notes is reworded to "Special notes for review", and its ASD-STE100 note waits for that convention's own trigger | Every pull request with code reads the same from the start; decision 002 is updated to match |
+| 8 | 2026-12-12 | 001.7 | Merged by fast-forwarding `main` and pushing it, not by GitHub's merge button | `main` takes no merge commits, and a rebase or squash merge would change the hashes this plan cites; GitHub marks the pull request merged when its commits reach `main` |
 
 ## Review findings
 

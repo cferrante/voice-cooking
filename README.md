@@ -13,7 +13,7 @@ A cook can follow the built-in recipe by typing commands; voice is next.
 | Part | State |
 |---|---|
 | Build, checks and CI (`make setup`, `make verify`) | Built |
-| A cooking session in text mode, on one recipe built in | Built (step 001, in review) |
+| A cooking session in text mode, on one recipe built in | Built (step 001) |
 | The same session by voice in the browser | Planned (step 002) |
 | One timer, and a page showing the current step | Planned (step 003) |
 | Version 1: one cook, one recipe, in the browser, with recipes from Mealie | Planned, after the first milestone |
