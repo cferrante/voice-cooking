@@ -10,3 +10,10 @@ py-check:
 	@if [ -z "$$(find . -name '*.py' -not -path './.venv/*' -not -path './.git/*' -print -quit)" ]; then \
 	  echo "py-check: no Python code yet"; \
 	else PYTHONDONTWRITEBYTECODE=1 mise run --quiet py:check; fi
+
+# The tests that load a speech model (decision 015): in make verify, before each pull request
+# and in CI, not in verify-fast. A prerequisite added here runs after verify-fast's.
+verify: py-model-check
+.PHONY: py-model-check
+py-model-check:
+	@PYTHONDONTWRITEBYTECODE=1 mise run --quiet py:test-models

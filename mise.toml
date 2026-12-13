@@ -45,8 +45,12 @@ description = "Type-check Python code"
 run = "uv run --locked mypy ."
 
 [tasks."py:test"]
-description = "Run the Python tests"
-run = "uv run --locked pytest"
+description = "Run the Python tests that load no speech model"
+run = "uv run --locked pytest -m 'not model'"
+
+[tasks."py:test-models"]
+description = "Run the Python tests that load a speech model (decision 015)"
+run = "uv run --locked pytest -m model"
 
 [tasks."py:check"]
 description = "Format check, lint, type check and tests, in that order"
