@@ -9,12 +9,13 @@ before it is accepted.
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket
 from fastapi.responses import FileResponse, PlainTextResponse
 
+from voice import pipeline
 from voice.control import HOST
 
-PAGE = Path(__file__).resolve().parent / "page" / "index.html"
+PAGE_DIR = Path(__file__).resolve().parent / "page"
 
 
 def allowed_origins(port: int) -> set[str]:
@@ -27,7 +28,11 @@ def make_app(port: int) -> FastAPI:
 
     @app.get("/")
     async def page() -> FileResponse:
-        return FileResponse(PAGE, media_type="text/html")
+        return FileResponse(PAGE_DIR / "index.html", media_type="text/html")
+
+    @app.get("/capture.js")
+    async def capture() -> FileResponse:
+        return FileResponse(PAGE_DIR / "capture.js", media_type="text/javascript")
 
     @app.get("/health")
     async def health() -> PlainTextResponse:
@@ -39,14 +44,11 @@ def make_app(port: int) -> FastAPI:
             await websocket.close()  # closed before accepting: the client gets HTTP 403
             return
         await websocket.accept()
-        try:
-            while True:  # the audio path arrives in row 002.4
-                await websocket.receive()
-        except WebSocketDisconnect, RuntimeError:
-            return
+        await pipeline.run_echo(websocket, sorted(origins))  # the echo spike (row 002.4)
 
     return app
 
 
 def serve(port: int) -> None:
-    uvicorn.run(make_app(port), host=HOST, port=port, log_level="info")
+    # A message is at most one second of audio (voice.wire); uvicorn refuses anything far larger.
+    uvicorn.run(make_app(port), host=HOST, port=port, log_level="info", ws_max_size=64 * 1024)

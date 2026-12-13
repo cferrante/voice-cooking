@@ -4,9 +4,115 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Voice cooking</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    button { font-size: 1rem; padding: 0.4rem 1rem; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
+    dt { font-weight: 600; }
+    ol { font-family: ui-monospace, monospace; font-size: 0.9rem; }
+  </style>
 </head>
 <body>
   <h1>Voice cooking</h1>
-  <p id="state">The agent is running.</p>
+  <p id="state">The agent is running. Press Start and allow the microphone.</p>
+  <p><button id="start">Start</button> <button id="stop" disabled>Stop</button></p>
+  <dl>
+    <dt>Echo cancellation</dt><dd id="aec">–</dd>
+    <dt>Connection round trip</dt><dd id="rtt">–</dd>
+    <dt>Heard while playing</dt><dd id="overlap">0</dd>
+  </dl>
+  <ol id="events"></ol>
+  <script>
+    // The echo spike (row 002.4): the agent plays back each thing said. Wire format: voice/wire.py.
+    const RATE = 16000;
+    const $ = (id) => document.getElementById(id);
+    let ctx = null, stream = null, ws = null, pinger = null, playingUntil = 0, overlaps = 0;
+    const rtts = [];
+
+    function event(text) {
+      const li = document.createElement("li");
+      li.textContent = `${new Date().toLocaleTimeString()} ${text}`;
+      $("events").prepend(li);
+    }
+
+    function median(xs) {
+      const sorted = [...xs].sort((a, b) => a - b);
+      return sorted[Math.floor(sorted.length / 2)];
+    }
+
+    function playing() {
+      return ctx !== null && ctx.currentTime < playingUntil;
+    }
+
+    function play(buffer) {
+      const pcm = new Int16Array(buffer);
+      const audio = ctx.createBuffer(1, pcm.length, RATE);
+      const channel = audio.getChannelData(0);
+      for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 0x8000;
+      const source = ctx.createBufferSource();
+      source.buffer = audio;
+      source.connect(ctx.destination);
+      const at = Math.max(ctx.currentTime, playingUntil);
+      source.start(at);
+      playingUntil = at + audio.duration;
+    }
+
+    function control(message) {
+      if (message.type === "pong") {
+        rtts.push(performance.now() - message.t);
+        $("rtt").textContent = `${rtts.at(-1).toFixed(1)} ms (median ${median(rtts).toFixed(1)} ms of ${rtts.length})`;
+      } else if (message.type === "speech_started") {
+        if (playing()) $("overlap").textContent = ++overlaps;
+        event(playing() ? "heard speech while playing" : "heard you");
+      } else if (message.type === "reply_started") {
+        event(`playing back ${message.seconds} s (${message.delay_ms} ms in the agent)`);
+      }
+    }
+
+    async function start() {
+      $("start").disabled = true;
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      $("aec").textContent = stream.getAudioTracks()[0].getSettings().echoCancellation ? "on" : "off";
+      ctx = new AudioContext();
+      await ctx.audioWorklet.addModule("/capture.js");
+      const capture = new AudioWorkletNode(ctx, "capture");
+      const mute = ctx.createGain();
+      mute.gain.value = 0; // keeps the capture node running without playing the microphone aloud
+      ctx.createMediaStreamSource(stream).connect(capture).connect(mute).connect(ctx.destination);
+
+      ws = new WebSocket(`ws://${location.host}/ws`);
+      ws.binaryType = "arraybuffer";
+      ws.onopen = () => {
+        $("state").textContent = "Connected. Say something, then pause: you'll hear it back.";
+        $("stop").disabled = false;
+        pinger = setInterval(() => ws.send(JSON.stringify({ type: "ping", t: performance.now() })), 2000);
+      };
+      ws.onmessage = (m) => (typeof m.data === "string" ? control(JSON.parse(m.data)) : play(m.data));
+      ws.onclose = () => stop("Disconnected.");
+      capture.port.onmessage = (m) => {
+        if (ws !== null && ws.readyState === WebSocket.OPEN) ws.send(m.data);
+      };
+    }
+
+    function stop(why = "Stopped.") {
+      clearInterval(pinger);
+      if (ws !== null) {
+        ws.onclose = null;
+        ws.close();
+      }
+      if (stream !== null) stream.getTracks().forEach((track) => track.stop());
+      if (ctx !== null) ctx.close();
+      ws = stream = ctx = null;
+      playingUntil = 0;
+      $("state").textContent = `${why} Press Start to connect again.`;
+      $("start").disabled = false;
+      $("stop").disabled = true;
+    }
+
+    $("start").onclick = () => start().catch((e) => stop(`Couldn't start: ${e.message}.`));
+    $("stop").onclick = () => stop();
+  </script>
 </body>
 </html>
