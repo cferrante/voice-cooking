@@ -34,6 +34,8 @@ python_functions = "test_*"
 testpaths = ["tests"]
 pythonpath = ["."]
 filterwarnings = ["error"]
+# Tests that load a speech model run in make verify only (decision 015).
+markers = ["model: loads a speech model; run by py:test-models, not py:test"]
 
 # Mealie's mypy settings, less its pydantic plugin (no pydantic here).
 [tool.mypy]

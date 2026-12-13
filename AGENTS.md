@@ -14,11 +14,12 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `make verify-fast`: lint and the repo's own shell tests, `TEST_JOBS` at once (default one
   per core). Run it before each commit; it must pass.
 - `make py-check`: the Python check, part of `verify-fast` through `repo.mk`: runs
-  `mise run py:check` (ruff format and lint, mypy, pytest).
+  `mise run py:check` (ruff format and lint, mypy, and pytest without the `model` tests).
 - Python tools: a change to `pyproject.toml`'s `dev` group needs `uv lock`; commit both.
   The first `uv run` makes `.venv` from `uv.lock`.
-- `make verify`: adds the full-history secret scan and workflow lint. CI runs it; run it
-  before a pull request.
+- `make verify`: adds the full-history secret scan, workflow lint and the tests marked
+  `model`, which load a speech model (`mise run py:test-models`). CI runs it; run it before
+  a pull request.
 - This repo's own targets go in `repo.mk` (`REPO_CHECKS += <target>` adds one to
   `verify-fast`, `REPO_SHELL_FILES += <path>` lints another script); the `Makefile` holds
   only the common targets and isn't edited.

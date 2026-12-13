@@ -1,0 +1,26 @@
+"""Where the speech models are: mise installs each from its pin in mise.toml (decision 013), and
+`mise where` names the folder. Standard library only."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+PIPER_VOICE = ("http:piper-lessac-medium", "en_US-lessac-medium.onnx")
+PIPER_VOICE_CONFIG = ("http:piper-lessac-medium-config", "en_US-lessac-medium.onnx.json")
+
+
+class ModelMissing(RuntimeError):
+    """A model that isn't installed; the message says how to install it."""
+
+
+def installed(tool: str, filename: str) -> Path:
+    mise = shutil.which("mise")
+    if mise is None:
+        raise ModelMissing("mise isn't on PATH; the speech models are installed by make setup")
+    found = subprocess.run([mise, "where", tool], cwd=ROOT, capture_output=True, text=True, check=False)
+    path = Path(found.stdout.strip()) / filename
+    if found.returncode != 0 or not path.is_file():
+        raise ModelMissing(f"{tool} isn't installed: run make setup")
+    return path
