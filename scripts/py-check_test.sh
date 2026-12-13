@@ -65,6 +65,18 @@ d=$(fresh format)
 printf '\n\ndef  spaced( n:int )->int:\n    return n\n' >> "$d/probe/__init__.py"
 expect fail "an unformatted file fails" "$d" "would be reformatted"
 
+# The tests run on the Python that mise.toml pins (installed by make setup), never on whatever
+# Python the computer happens to have, and uv never downloads one. A fresh environment is made
+# for this case, so the interpreter is chosen the way a new clone chooses it.
+pinned=$(sed -nE 's/^python = "([0-9.]+)"$/\1/p' "$repo/mise.toml")
+d=$(fresh pinned)
+printf 'import platform\n\n\ndef test_python_is_pinned() -> None:\n    assert platform.python_version() == "%s"\n' "${pinned:-none}" > "$d/tests/test_python.py"
+if [ -z "$pinned" ]; then
+  echo "FAIL the pinned Python runs the tests: mise.toml pins no python"; fails=$((fails + 1))
+else
+  UV_PROJECT_ENVIRONMENT="$work/pinned-venv" UV_PYTHON_DOWNLOADS=never expect pass "the pinned Python runs the tests" "$d"
+fi
+
 # The rule database is read whole before matching, so grep can't end make's output early.
 rules=$(make -s -C "$repo" -pn verify-fast 2>/dev/null || true)
 if grep -qE '^verify-fast:.*\bpy-check\b' <<<"$rules"; then

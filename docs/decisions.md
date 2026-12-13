@@ -32,7 +32,7 @@ The decisions a new reader most needs, most important first. Each links its reco
 | 3 | Python for the cooking session core | Runs in the voice agent's process; no second service | None; Python tooling in the checks | [003](decisions/003-python-session-core.md) |
 | 4 | A session core with no input or output | Text and voice use the same core; deterministic tests | Edges pass time and streams in | [006](decisions/006-session-core-without-io.md) |
 | 5 | Mealie's conventions, each adopted when a step needs it | Work moves to Mealie unchanged, with no tooling ahead of features | None; each step's setup time | [002](decisions/002-mealie-conventions-when-needed.md) |
-| 6 | Python tooling as Mealie runs it: uv, ruff, mypy and pytest | Same tools, versions and settings as Mealie, in one lock | None; about 44 MB of downloads | [004](decisions/004-python-tooling-like-mealie.md) |
+| 6 | Python tooling as Mealie runs it: uv, ruff, mypy and pytest | Same tools, versions and settings as Mealie, in one lock | None; about 81 MB of downloads | [004](decisions/004-python-tooling-like-mealie.md) |
 | 7 | One recipe built into the program for the first milestone | Voice first, with nothing to run | A recipe loader in the second milestone | [007](decisions/007-one-recipe-built-in.md) |
 | 8 | The turn log as JSON Lines in one file | The log is the test data; append-only, no service | A few hundred bytes a turn | [008](decisions/008-turn-log-json-lines.md) |
 

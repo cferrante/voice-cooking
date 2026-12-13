@@ -6,9 +6,19 @@ gitleaks = "8.30.1"
 shfmt = "3.12.0"
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
+# Python itself, at the version Mealie pins (decision 004), so make setup installs it and the
+# checks never download one.
+python = "3.14.10"
 # Python's package manager, at the version Mealie pins (decision 004). It installs ruff, mypy and
 # pytest from uv.lock.
 uv = "0.13.13"
+
+# uv uses exactly the Python pinned above, which make setup installs, and never downloads one: a
+# clone without it fails at the check instead of fetching an unstated download. Keep the two
+# versions equal; scripts/py-check_test.sh checks it.
+[env]
+UV_PYTHON = "3.14.10"
+UV_PYTHON_DOWNLOADS = "never"
 
 # The Python check as Mealie names it; make verify-fast runs py:check through repo.mk.
 [tasks."py:format"]
