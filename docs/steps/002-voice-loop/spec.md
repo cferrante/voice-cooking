@@ -52,7 +52,7 @@ account and no network at run time.
 | 10 | The agent running | A WebSocket connection arrives | It listens on the loopback address only, and accepts a connection only from its own page's origin: a connection from any other origin, such as another website open in the same browser, is refused |
 | 11 | Setup on a clean clone | `make setup` runs | It installs the agent's packages from `uv.lock` and the models, each model pinned in `mise.toml` with its checksum in `mise.lock` ([decision 013](../../decisions/013-models-pinned-as-mise-tools.md)), and a second run downloads nothing. CI keeps the models between runs instead of downloading them each time |
 | 12 | A reply playing through the speakers, the cook silent | The microphone picks up the reply | Voice detection doesn't take it for the cook: the reply plays to its end and no turn is logged. Manual check in the spike, before the speech models |
-| 13 | Any change | The tests run | Each outside voice library is imported only by its adapter module (`pipecat` by the pipeline, `faster_whisper` by the speech-to-text adapter, `piper` by the text-to-speech adapter), and every adapter passes its interface's contract tests, as does a stand-in |
+| 13 | Any change | The tests run | Each outside voice library is imported only by its adapter module (`pipecat` by the pipeline, `faster_whisper` by the speech-to-text adapter, `piper_tts` by the text-to-speech adapter), and every adapter passes its interface's contract tests, as does a stand-in |
 
 ## Constraints
 
