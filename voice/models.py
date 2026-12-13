@@ -7,6 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Whisper base.en, CTranslate2 format: four files, each its own pin, that faster-whisper reads
+# from one folder.
+WHISPER_FILES = (
+    ("http:whisper-base-en-model", "model.bin"),
+    ("http:whisper-base-en-config", "config.json"),
+    ("http:whisper-base-en-tokenizer", "tokenizer.json"),
+    ("http:whisper-base-en-vocabulary", "vocabulary.txt"),
+)
 PIPER_VOICE = ("http:piper-lessac-medium", "en_US-lessac-medium.onnx")
 PIPER_VOICE_CONFIG = ("http:piper-lessac-medium-config", "en_US-lessac-medium.onnx.json")
 

@@ -16,3 +16,13 @@ class StandInSynthesizer:
         for sentence in (s for s in text.split(". ") if s.strip()):
             samples = round(len(sentence) * SECONDS_PER_CHARACTER * self.sample_rate)
             yield b"\x00\x00" * samples
+
+
+class StandInTranscriber:
+    """Hears `text` in any audio that isn't silent, and nothing in silence."""
+
+    def __init__(self, text: str = "next") -> None:
+        self.text = text
+
+    def transcribe(self, pcm: bytes) -> str:
+        return self.text if pcm.strip(b"\x00") else ""
