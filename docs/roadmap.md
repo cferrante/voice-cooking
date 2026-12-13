@@ -16,10 +16,10 @@ something, the spec approved before any code. This page and the step folders mus
 | Step | Milestone | Title | Status |
 |---|---|---|---|
 | 001 | M1 | [Cooking session in text mode](steps/001-text-session/) | Done |
+| 002 | M1 | [Voice loop](steps/002-voice-loop/) | In progress |
 
 ## Next
 
-- 002 (M1), voice loop: the same session spoken and heard in the browser.
 - 003 (M1), one timer and the step page: a timer started from the step announces itself, and
   a plain page shows the current step.
 
