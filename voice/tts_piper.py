@@ -1,5 +1,9 @@
 """Text to speech with Piper (decision 010), behind `Synthesizer` (decision 017): the only module
-that imports `piper_tts`. Runs on the CPU, in this process, with no network."""
+that imports `piper_tts`. Runs on the CPU, in this process, with no network.
+
+Piper downloads nothing for this voice. A Chinese voice would make it fetch a component (g2pW)
+into the current folder at load time, against decision 013; such a voice needs its own pin first.
+"""
 
 from collections.abc import Iterator
 from pathlib import Path
