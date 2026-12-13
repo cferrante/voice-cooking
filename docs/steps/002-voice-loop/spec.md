@@ -89,3 +89,4 @@ Download sizes, x86-64 Linux, Python 3.14 wheels (PyPI, GitHub and Hugging Face 
 | Tests that load a speech model run in the full check only | [015](../../decisions/015-model-tests-in-full-check.md) |
 | Pipecat in one process, audio over a WebSocket | [016](../../decisions/016-pipecat-over-websocket.md) |
 | Voice parts behind this repo's own interfaces | [017](../../decisions/017-voice-parts-behind-own-interfaces.md) |
+| The agent's web server: FastAPI and uvicorn, at Mealie's versions | [018](../../decisions/018-web-server-fastapi-uvicorn.md) |

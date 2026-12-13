@@ -14,9 +14,11 @@ CORE = ROOT / "cooking"
 # Where the repo's own Python lives; tests are held to the boundaries too.
 OWN_CODE = ("cooking", "voice", "tests")
 
-# Each outside voice library, by the module it is imported as, and the one module allowed to
-# import it (decision 017).
+# Each outside library the agent uses, by the module it is imported as, and the one module
+# allowed to import it (decisions 017 and 018).
 ADAPTER_OF = {
+    "fastapi": "voice/web.py",
+    "uvicorn": "voice/web.py",
     "pipecat": "voice/pipeline.py",
     "faster_whisper": "voice/stt_whisper.py",
     "piper_tts": "voice/tts_piper.py",
