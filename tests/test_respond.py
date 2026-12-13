@@ -6,7 +6,7 @@ import pytest
 
 from cooking.commands import UNKNOWN_REPLY, respond
 from cooking.recipe import SCRAMBLED_EGGS
-from cooking.session import Session
+from cooking.session import NOT_IN_RECIPE_REPLY, Session
 
 
 @pytest.fixture
@@ -81,11 +81,14 @@ def test_singular_or_plural_names_match(session: Session, said: str) -> None:  #
     assert respond(session, said).action == "how_much"
 
 
-@pytest.mark.parametrize("name", ["cumin", "flour", "egg whites", "butt", "milks and honey"])
+@pytest.mark.parametrize(
+    "name", ["cumin", "flour", "egg whites", "butt", "milks and honey", "2 cups of flour", "a pinch of saffron"]
+)
 def test_an_unknown_name_gives_no_quantity(session: Session, name: str) -> None:  # AC 7
+    # The reply doesn't echo the cook's words, so a number or unit they said never comes back.
     reply = respond(session, f"how much {name}?")
     assert reply.action == "not_in_recipe"
-    assert reply.text == f"The recipe doesn't say how much {name}."
+    assert reply.text == NOT_IN_RECIPE_REPLY == "The recipe doesn't say how much of that."
     assert reply.source is None
     assert not re.search(r"\d|pinch|tablespoon|teaspoon", reply.text)
     assert session.step == 3

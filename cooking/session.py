@@ -5,6 +5,10 @@ from dataclasses import dataclass
 
 from cooking.recipe import Recipe
 
+# The reply when the recipe has no such ingredient. It doesn't echo the cook's words, so a
+# number or unit they said is never repeated back as if the recipe gave it (AC 7).
+NOT_IN_RECIPE_REPLY = "The recipe doesn't say how much of that."
+
 
 @dataclass(frozen=True)
 class Reply:
@@ -49,4 +53,4 @@ class Session:
         for ingredient in self.recipe.ingredients:
             if ingredient.called(asked):
                 return Reply("how_much", f"The recipe says: {ingredient.line}.", source=ingredient.line)
-        return Reply("not_in_recipe", f"The recipe doesn't say how much {asked}.")
+        return Reply("not_in_recipe", NOT_IN_RECIPE_REPLY)
