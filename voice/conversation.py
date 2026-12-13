@@ -1,0 +1,120 @@
+"""One cook's conversation with the agent: a session, the speech interfaces and the turn log.
+Pure: no Pipecat, no audio device; the pipeline drives it and sends what it yields to the page.
+
+On connecting, the recipe's start is spoken, as text mode prints it, and isn't a turn. Each
+utterance is then transcribed and logged as a voice turn; one that holds a command is answered
+through `respond` once (`voice.handler`) and spoken, and any other gets no reply (decision 019).
+The command is applied before anything is yielded, so a reply the cook cuts short (the pipeline
+closes the generator) has still moved the session and is still logged.
+"""
+
+import time
+from collections.abc import Callable, Generator, Iterator
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from cooking.recipe import SCRAMBLED_EGGS, Recipe
+from cooking.session import Session
+from cooking.turnlog import Turn
+from voice.handler import handle
+from voice.interfaces import Synthesizer, Transcriber
+from voice.utterance import Utterance
+
+
+@dataclass(frozen=True)
+class Heard:
+    text: str  # what was heard
+    command: bool  # whether it held a command, which stops a reply playing (decision 019)
+
+
+@dataclass(frozen=True)
+class Said:
+    text: str  # the reply about to be spoken
+
+
+@dataclass(frozen=True)
+class Speak:
+    pcm: bytes  # a chunk of the reply spoken, 16-bit mono
+    sample_rate: int
+
+
+Event = Heard | Said | Speak
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+class Conversation:
+    def __init__(
+        self,
+        transcriber: Transcriber,
+        synthesizer: Synthesizer,
+        write_turn: Callable[[Turn], None],
+        clock_ns: Callable[[], int] = time.perf_counter_ns,
+        now: Callable[[], str] = _now,
+        recipe: Recipe = SCRAMBLED_EGGS,
+    ) -> None:
+        self.session = Session(recipe)
+        self._transcriber, self._synthesizer = transcriber, synthesizer
+        self._write_turn, self._clock, self._now = write_turn, clock_ns, now
+        self._utterance = Utterance()
+
+    def greeting(self) -> Iterator[Event]:
+        reply = self.session.start()
+        yield Said(reply.text)
+        yield from self._spoken(reply.text)
+
+    def audio(self, pcm: bytes) -> None:
+        self._utterance.audio(pcm)
+
+    def speech_started(self) -> None:
+        self._utterance.speech_started()
+
+    def speech_stopped(self, ended_ns: int) -> Generator[Event]:
+        """The turn for the utterance that ended at `ended_ns` (on `clock_ns`): nothing for silence
+        or a blank transcript. `stt_us` times the transcribing alone; `reply_start_us` and
+        `turn_us` are from `ended_ns`, so they are the cook's wait."""
+        pcm = self._utterance.speech_stopped()
+        if not pcm:
+            return
+        hearing = self._clock()
+        transcript = self._transcriber.transcribe(pcm)
+        heard = self._clock()
+        if not transcript.strip():
+            return
+        before = self.session.step
+        reply = handle(self.session, transcript)
+        matched = self._clock()
+        first: int | None = None
+        try:
+            yield Heard(transcript, command=reply is not None)
+            if reply is None:
+                return
+            yield Said(reply.text)
+            for chunk in self._spoken(reply.text):
+                if first is None:
+                    first = self._clock()
+                yield chunk
+        finally:
+            ended = self._clock()
+            self._write_turn(
+                Turn(
+                    time=self._now(),
+                    input=transcript,
+                    action="unknown" if reply is None else reply.action,
+                    reply="" if reply is None else reply.text,
+                    step_before=before,
+                    step_after=self.session.step,
+                    match_us=(matched - heard) // 1000,
+                    turn_us=(ended - ended_ns) // 1000,
+                    source="voice",
+                    stt_us=(heard - hearing) // 1000,
+                    reply_start_us=((first or ended) - ended_ns) // 1000,
+                )
+            )
+
+    def _spoken(self, text: str) -> Iterator[Speak]:
+        rate = self._synthesizer.sample_rate
+        for pcm in self._synthesizer.synthesize(text):
+            yield Speak(pcm, rate)

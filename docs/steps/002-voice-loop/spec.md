@@ -8,6 +8,9 @@ Amended 2026-12-13 for [decision 016](../../decisions/016-pipecat-over-websocket
 with Pipecat, and [decision 017](../../decisions/017-voice-parts-behind-own-interfaces.md), which puts each voice
 library behind this repo's own interface. Criteria keep their numbers.
 
+Amended 2026-12-13 for [decision 019](../../decisions/019-voice-answers-commands-only.md): by voice, only a
+command gets a reply or interrupts one. Criterion 6 is reworded and 14 added.
+
 ## Outcome
 
 A home cook speaks to the cooking session from a browser page and hears its replies. "next",
@@ -45,7 +48,7 @@ account and no network at run time.
 | 3 | A session at step 1 | The cook says "next" | They hear step 2 and the session is at step 2; "back", "repeat" and "how much butter?" behave as in text mode. Manual check, plus 2 |
 | 4 | Speech of each accepted command form, made by Piper when the tests run, no recordings in the repo ([decision 012](../../decisions/012-test-speech-made-by-piper.md)) | It is fed to the speech-to-text the agent uses | Each transcript is matched by `respond` to the right action; runs in `make verify` with no microphone and no network |
 | 5 | A turn | It ends | Its log line holds step 001's fields plus `source` (`"text"` or `"voice"`); a voice line also holds `stt_us` (speech-to-text time) and `reply_start_us` (end of speech to first reply audio), in microseconds |
-| 6 | A reply playing | The cook starts speaking | The reply stops. Manual check |
+| 6 | A reply playing | The cook says a command | The reply stops and the command is answered; speech that holds no command doesn't stop it. Tested with speech made by Piper, plus a manual check |
 | 7 | The start command | It finishes | The agent serves the page and the WebSocket on the port from its setting; status reports it; stop ends it. With the port already in use, start fails naming the port |
 | 8 | A started session, after setup | 20 voice turns run | No connection leaves the machine |
 | 9 | 20 voice turns | Their log lines are summarized | The median and 95th percentile of `reply_start_us` are recorded in the plan. Measured, not a gate: the models run on the CPU |
@@ -53,6 +56,7 @@ account and no network at run time.
 | 11 | Setup on a clean clone | `make setup` runs | It installs the agent's packages from `uv.lock` and the models, each model pinned in `mise.toml` with its checksum in `mise.lock` ([decision 013](../../decisions/013-models-pinned-as-mise-tools.md)), and a second run downloads nothing. CI keeps the models between runs instead of downloading them each time |
 | 12 | A reply playing through the speakers, the cook silent | The microphone picks up the reply | Voice detection doesn't take it for the cook: the reply plays to its end and no turn is logged. Manual check in the spike, before the speech models |
 | 13 | Any change | The tests run | Each outside voice library is imported only by its adapter module (`pipecat` by the pipeline, `faster_whisper` by the speech-to-text adapter, `piper_tts` by the text-to-speech adapter), and every adapter passes its interface's contract tests, as does a stand-in |
+| 14 | Background speech that holds no command, alone or around a command | It is heard | It gets no spoken reply and is logged as `unknown`; a command within it is answered. Tested with speech made by Piper, plus a manual check with background speech playing |
 
 ## Constraints
 
@@ -90,3 +94,4 @@ Download sizes, x86-64 Linux, Python 3.14 wheels (PyPI, GitHub and Hugging Face 
 | Pipecat in one process, audio over a WebSocket | [016](../../decisions/016-pipecat-over-websocket.md) |
 | Voice parts behind this repo's own interfaces | [017](../../decisions/017-voice-parts-behind-own-interfaces.md) |
 | The agent's web server: FastAPI and uvicorn, at Mealie's versions | [018](../../decisions/018-web-server-fastapi-uvicorn.md) |
+| By voice, only a command gets a reply or interrupts one | [019](../../decisions/019-voice-answers-commands-only.md) |

@@ -21,6 +21,13 @@ def normalize(said: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+def is_command(said: str) -> bool:
+    """Whether `respond` would take `said` as a command, without changing any session."""
+    text = normalize(said)
+    asked = _HOW_MUCH.fullmatch(text)
+    return text in _ACTIONS or (asked is not None and asked["name"] != "do i need")
+
+
 def respond(session: Session, said: str) -> Reply:
     """The only path from the cook's words to a change in the session."""
     text = normalize(said)
