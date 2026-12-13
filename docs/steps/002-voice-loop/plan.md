@@ -10,13 +10,14 @@ deviations and review findings; every acceptance criterion has a row and a test.
 
 | Part | How |
 |---|---|
-| Layout | A new package `voice/` beside `cooking/`: `control.py` (start, stop, status, keys, settings), `page.py` and `page/` (token endpoint and the page), `echo.py` (the spike), `handler.py` (transcript to reply), `stt.py` and `tts.py` (speech adapters), `agent.py` (the LiveKit worker). Run as `python -B -m voice start`, `stop`, `status` ([decision 014](../../decisions/014-voice-control-in-python.md)) |
+| Layout | A new package `voice/` beside `cooking/`: `interfaces.py` (`Transcriber`, `Synthesizer`), `handler.py` (transcript to reply), `stt_whisper.py` and `tts_piper.py` (adapters), `pipeline.py` (the Pipecat pipeline and its glue), `wire.py` (the page's wire format), `echo.py` (the spike), `control.py` (start, stop, status, settings) and `page/` (HTML and JavaScript). Run as `python -B -m voice start`, `stop`, `status` ([decision 014](../../decisions/014-voice-control-in-python.md)) |
+| One process | The agent serves the page and the WebSocket on one port and runs the pipeline ([016](../../decisions/016-pipecat-over-websocket.md)) |
+| Boundaries | Each outside library is imported by one module only: `pipecat` by `pipeline.py`, `faster_whisper` by `stt_whisper.py`, `piper` by `tts_piper.py`; a test checks it, and contract tests hold each adapter and a stand-in to its interface ([017](../../decisions/017-voice-parts-behind-own-interfaces.md)) |
 | Core unchanged | `cooking/` stays standard library only and free of input and output; the one change there is the turn log's `source` field. A test fails if `cooking/` imports anything outside the standard library |
-| Dependencies | The agent's packages are the project's run-time dependencies in `pyproject.toml` and `uv.lock`; the server and the models are tools in `mise.toml` and `mise.lock` ([decision 013](../../decisions/013-models-pinned-as-mise-tools.md)); `make setup` installs all of them |
-| Settings | Ports from environment variables with free defaults: `VOICE_SIGNAL_PORT` 7880, `VOICE_RTC_TCP_PORT` 7881, `VOICE_RTC_UDP_PORT` 7882, `VOICE_PAGE_PORT` 7890. The server's config file is written at start from these, with no keys in it |
-| Keys | `start` makes a random pair and hands it to the server, the agent and the page's token endpoint through their environment only ([decision 011](../../decisions/011-livekit-keys-per-start.md)) |
-| Turn handler | `handle(session, transcript)` calls `respond` once and returns the reply text; the agent wraps it with the speech adapters, so the handler is tested with no audio |
-| Two speeds of test | Fast tests (no models) run in `make verify-fast` on every commit. Tests that load a model (criterion 4, the adapters) run in `make verify` through `repo.mk`, before each pull request and in CI ([decision 015](../../decisions/015-model-tests-in-full-check.md)) |
+| Dependencies | The agent's packages are run-time dependencies in `pyproject.toml` and `uv.lock`; the models are tools in `mise.toml` and `mise.lock` ([decision 013](../../decisions/013-models-pinned-as-mise-tools.md)); `make setup` installs both |
+| Settings | `VOICE_PORT`, default 7890. The agent listens on the loopback address only |
+| Turn handler | `handle(session, transcript)` calls `respond` once and returns the reply text; the pipeline wraps it with the speech interfaces, so the handler is tested with no audio |
+| Two speeds of test | Fast tests (no models) run in `make verify-fast` on every commit. Tests that load a model (criterion 4, the adapters' contract tests) run in `make verify` through `repo.mk`, before each pull request and in CI ([decision 015](../../decisions/015-model-tests-in-full-check.md)) |
 | Test-first | Each row's tests are written first and seen failing for the right reason, then the code; then one break per row proves a test catches it |
 
 ## Known pitfalls, handled up front
@@ -25,32 +26,38 @@ deviations and review findings; every acceptance criterion has a row and a test.
 |---|---|
 | A model downloaded on first use, unpinned, at run time | 002.1: models only from `mise.lock`; the adapters load from the installed path and never fetch |
 | A wrong or damaged download accepted | 002.1: break test, a changed checksum in the lock is refused |
-| A secret passed as a process argument is visible to every user in the process list | 002.3: the test reads `/proc/<pid>/cmdline` of each started process and finds no key |
-| Start leaves a half-running set when one port is taken | 002.3: ports checked before anything starts; the test takes one port and expects a message naming it and nothing left running |
+| Another website open in the same browser connecting to the agent's WebSocket on `localhost` | 002.3: the agent checks the connection's origin; the test connects with a foreign origin and is refused (AC 10) |
+| The agent reachable from the network | 002.3: it binds the loopback address only; the test reads the listening address (AC 10) |
+| Start leaving a process behind when the port is taken | 002.3: the port is checked first; the test takes it and expects a message naming it and nothing left running |
+| The browser's echo cancellation not holding over a WebSocket, so the assistant hears itself | 002.4: the spike tests it (AC 12) before any model; if it fails, decision 016's fallback, Pipecat's WebRTC transport |
+| Framework code spreading past its adapter | Import-boundary test from 002.2 (AC 13) |
 | Model tests slowing every commit | Two speeds of test (Approach); their times are measured in 002.7 and 002.8 |
 | A synthetic voice passing where a real one fails | Decision 012's cost: the manual check in 002.9 uses a real voice, and a miss becomes a test case |
 | Text-mode log lines changing shape | 002.6: step 001's field tests stay; only `source` is added |
 | A cache step in CI that a pull request could poison | 002.10: zizmor's cache audit runs on the workflow that adds the cache |
 | CI downloading 211 MB on every run | 002.10: the models cached between runs, timed with and without the cache. Until then each CI run downloads them |
 | mise's `http` backend installs one file per tool, but faster-whisper loads a model from one folder | 002.1 pins the four Whisper files as four tools; 002.8's adapter links them into one folder |
-| Another `livekit-server` on the PATH answering for the pinned one | 002.1: the test runs the binary by its path in mise's install |
+| Another `livekit-server` on the PATH answering for the pinned one | 002.1: the test ran the binary by its path in mise's install; the pin itself goes in 002.15 |
 
 ## Work
+
+Rows are in build order; 002.15 was added with decision 016 and runs second.
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
 | 002.1 | Server and models as mise tools: LiveKit server 1.14.0; Whisper `base.en` and the Piper voice files at fixed revisions; checksums in `mise.lock` ([009](../../decisions/009-livekit-native.md), [013](../../decisions/013-models-pinned-as-mise-tools.md)) | Shell test: after `make setup` the server runs `--version` and each model file is in place; a second run downloads nothing (AC 11). Break: a changed checksum is refused | Sizes and free disk shown before the download; the test green | ✅ 2026-12-13 |
-| 002.2 | The agent's Python packages as run-time dependencies, locked with `uv lock` | `cooking/` imports only the standard library (constraint). Break: a third-party import in `cooking/` fails it | Packages install from `uv.lock`; every native one has a Python 3.14 wheel; `.venv` size recorded | Not started |
-| 002.3 | `python -m voice start`, `stop`, `status` ([014](../../decisions/014-voice-control-in-python.md)); a key pair per start in the environment only; ports from settings; the token endpoint and page, with `livekit-client` pinned as a mise tool ([013](../../decisions/013-models-pinned-as-mise-tools.md)) | AC 7: a taken port fails start naming it, status reports each part, stop ends all three. AC 10: no key in any process argument list, output, log or file; a token admits one room and expires within 15 minutes. Breaks: key passed as a server argument; a one-hour token | Start brings up the server and page on the set ports; stop ends them | Not started |
-| 002.4 | Spike: an echo participant sends the cook's audio back | Manual check (AC 1) | The cook hears their voice from a browser on the same machine; transport and round-trip time in Evidence | Not started |
+| 002.15 | Take out the LiveKit server and browser library pins that 002.1 added ([016](../../decisions/016-pipecat-over-websocket.md)) | `scripts/voice-tools_test.sh` lists only the six model files; the server and library cases go | No LiveKit pin in `mise.toml` or `mise.lock`; `make setup` and the test pass | Not started |
+| 002.2 | Pipecat with its Silero, Whisper and Piper extras as run-time dependencies, locked with `uv lock`; the import-boundary test (AC 13) | Each voice package is found (`find_spec`, no import); `cooking/` imports only the standard library. Breaks: a third-party import in `cooking/`; `pipecat` imported outside `pipeline.py` | Packages install from `uv.lock`; every native one has a Python 3.14 wheel; download size and `.venv` size recorded | Not started |
+| 002.3 | `python -m voice start`, `stop`, `status`; `VOICE_PORT`; loopback only; the origin check; the page served | AC 7: a taken port fails start naming it, status reports the agent, stop ends it. AC 10: the listening address is loopback; a foreign origin is refused. Breaks: binding all addresses; accepting any origin | Start serves the page on the set port; stop ends it | Not started |
+| 002.4 | Spike: an echo pipeline over the WebSocket, no models; the page's audio code and wire format | Manual checks (AC 1, AC 12) | The cook hears their voice from a browser on the same machine, round trip in Evidence; a reply played aloud isn't taken for the cook | Not started |
 | 002.5 | The turn handler: transcript in, `respond` once, reply text out | AC 2 with stand-in speech: one `respond` call per transcript, its reply returned. Break: calling `respond` twice | AC 2 passes with no audio | Not started |
 | 002.6 | Turn log: `source` on every line; `stt_us` and `reply_start_us` on voice lines | AC 5. Break: a voice line without `stt_us` | AC 5 passes; step 001's log tests still pass | Not started |
-| 002.7 | Text-to-speech adapter (Piper) | Audio for a reply is non-empty, at the voice's sample rate, about as long as the text predicts. Break: an empty buffer returned | Adapter tested with no speaker; time per reply recorded | Not started |
-| 002.8 | Speech-to-text adapter (faster-whisper); criterion 4 with speech made by 002.7 ([012](../../decisions/012-test-speech-made-by-piper.md)) | AC 4: each accepted command form, spoken by Piper, reaches the right action. Break: a form left out of the rules fails | AC 4 passes in `make verify`, no microphone, no network; run time recorded | Not started |
-| 002.9 | The voice agent: adapters, handler, voice-activity detection, interruptions, voice log timings | The agent starts with stand-in adapters against the real server and answers one turn | Manual checks pass: commands by voice (AC 3), a reply stops when the cook speaks (AC 6) | Not started |
-| 002.10 | CI: the models cached between runs; zizmor, a security linter for workflow files, pinned in `mise.toml` and run by `make verify` through `repo.mk`, beside the existing workflow lint (decision 016, written when the row starts) | `make verify` passes in CI with the speech tests. zizmor fails on a workflow with a known flaw (an unpinned action, credentials left in the checkout) and passes on the repo's own | A CI run timed with and without the cache, and zizmor's run time, in Evidence | Not started |
-| 002.11 | Measurements: no connection leaves the machine; latency over 20 voice turns | AC 8: the connections of the server and agent, listed during a session, are all local. Break: a stand-in that opens an outside connection | AC 9: median and 95th percentile of `reply_start_us` in Evidence | Not started |
-| 002.12 | README (set up, start, use, stop voice; Status), `AGENTS.md` commands, the architecture diagram | None: documents | README Status matches the roadmap; the diagram shows the page, server and agent | Not started |
+| 002.7 | `Synthesizer` interface, its contract tests, and the Piper adapter ([017](../../decisions/017-voice-parts-behind-own-interfaces.md)) | Contract (AC 13): audio for a reply is non-empty 16-bit mono at the stated rate, about as long as the text predicts; the stand-in passes too. Break: an empty buffer returned | Adapter tested with no speaker; time per reply recorded | Not started |
+| 002.8 | `Transcriber` interface, its contract tests, and the faster-whisper adapter; criterion 4 with speech made by 002.7 ([012](../../decisions/012-test-speech-made-by-piper.md)) | AC 4: each accepted command form, spoken by the `Synthesizer`, reaches the right action through the `Transcriber`. Break: a form left out of the rules fails | AC 4 passes in `make verify`, no microphone, no network; run time recorded | Not started |
+| 002.9 | The pipeline: Pipecat glue for the two interfaces, the handler, voice detection, interruptions, voice log timings | The pipeline answers one turn with stand-in adapters, no models | Manual checks pass: commands by voice (AC 3), a reply stops when the cook speaks (AC 6) | Not started |
+| 002.10 | CI: the models cached between runs; zizmor, a security linter for workflow files, pinned in `mise.toml` and run by `make verify` through `repo.mk`, beside the existing workflow lint (its decision record written when the row starts) | `make verify` passes in CI with the speech tests. zizmor fails on a workflow with a known flaw (an unpinned action, credentials left in the checkout) and passes on the repo's own | A CI run timed with and without the cache, and zizmor's run time, in Evidence | Not started |
+| 002.11 | Measurements: no connection leaves the machine; latency over 20 voice turns | AC 8: the agent's connections, listed during a session, are all local. Break: a stand-in that opens an outside connection | AC 9: median and 95th percentile of `reply_start_us` in Evidence | Not started |
+| 002.12 | README (set up, start, use, stop voice; Status), `AGENTS.md` commands, the architecture diagram | None: documents | README Status matches the roadmap; the diagram shows the page and the agent | Not started |
 | 002.13 | Review in a fresh context | Each finding gets an outcome below | All findings have outcomes | Not started |
 | 002.14 | Close the step and merge through a pull request | `make verify` green on the branch tip and in CI | Merged | Not started |
 
@@ -67,6 +74,7 @@ measurement.
 
 | # | Date | Item | Deviation | Reason |
 |---|---|---|---|---|
+| 1 | 2026-12-13 | 002.2 | LiveKit replaced by Pipecat over a WebSocket ([016](../../decisions/016-pipecat-over-websocket.md)), behind this repo's own interfaces ([017](../../decisions/017-voice-parts-behind-own-interfaces.md)); spec criteria 1, 7, 10 and 11 amended, 12 and 13 added; row 002.15 takes out the LiveKit pins 002.1 added; rows 002.2-002.9 rewritten | Locking `livekit-agents` 1.9.2 showed it requires `livekit-local-inference`, whose model licence allows use only with LiveKit Agents; 1.6.0, the last release without it, has advisory GHSA-q77r-q2p5-68vf. The spec's LiveKit sizes were also wrong: 1.9.2 pins `livekit` 1.2.1, not 1.3.0, and adds 94 MB |
 
 ## Review findings
 

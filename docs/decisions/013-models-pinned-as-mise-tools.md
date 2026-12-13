@@ -16,6 +16,10 @@ Updated 2026-12-13: the page's browser library, `livekit-client`, is pinned the 
 single file at a fixed version, so the page loads it from this repo's install and never from a
 CDN at run time.
 
+Updated again 2026-12-13: with LiveKit replaced ([decision 016](016-pipecat-over-websocket.md)), the LiveKit
+server and `livekit-client` are no longer pinned; the page is this repo's own plain
+JavaScript, so the speech model files are the only downloads pinned this way.
+
 ## Why
 
 | Force | What it means here |
