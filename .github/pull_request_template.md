@@ -1,23 +1,66 @@
-## Step
+<!--
+  The sections Mealie's pull request template uses (decision 002), so a change offered there
+  reads the same.
 
-<!-- The step's folder, docs/steps/NNN-short-title/, and the plan rows (NNN.N) this covers. -->
+  The title follows Conventional Commits, prefixed with one of:
+  - `feat: `
+  - `fix: `
+  - `docs: `
+  - `chore: `
+  - `dev: `
 
-## What changed and why
+  If a section doesn't apply and isn't marked "required", delete it.
 
-<!-- What a reader of the code would notice, and the reason for it. -->
+  Every pull request leaves `main` ready to run: new behaviour comes with tests, and the work
+  is complete and usable.
+-->
 
-## Checks run
+## What this PR does / why we need it:
 
-<!-- make verify, and any check run by hand, with its result. For a visible change, the
-numbered steps to try it and what each shows. -->
+_(REQUIRED)_
 
-## Review findings
+<!--
+  What goal is this change working towards? Name the step (docs/steps/NNN-short-title/) and
+  its plan rows (NNN.N).
+  Provide a bullet pointed summary of how each file was changed.
+  Briefly explain any decisions made, linking their records in docs/decisions/.
+-->
 
-<!-- Each finding from the fresh-context review and its outcome: fixed (with the commit),
-skipped (with why) or no change needed (with why). As in the step's plan. -->
+## Which issue(s) this PR fixes:
 
-## AI / LLM assistance
+_(REQUIRED)_
 
-<!-- Required. How much of this change an LLM wrote (code, tests, docs, this text), and
-which parts a person checked by hand. -->
+<!--
+  One per line, like so:
+  Fixes #123
 
+  Include the word "fixes", or the issue won't be closed. "None" if there is none.
+-->
+
+## Special notes for review:
+
+_(fill-in or delete this section)_
+
+<!--
+  Is there any particular feedback you would / wouldn't like? Which parts of the code
+  should a review focus on? List the fresh-context review's findings and their outcomes, as
+  in the step's plan.
+-->
+
+## Testing
+
+_(fill-in or delete this section)_
+
+<!--
+  Describe how this change was tested: make verify, and for a change anyone can run, the
+  numbered steps to try it and what each one shows.
+-->
+
+## AI / LLM Assistance
+
+_(REQUIRED)_
+
+<!--
+  Describe to which degree an LLM was used in creating this pull request: code, tests,
+  docs, this text, and which parts a person checked by hand.
+-->

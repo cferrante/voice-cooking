@@ -64,6 +64,7 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 | 4 | 2026-12-12 | 001.1 | pytest's `pythonpath = ["."]` added to Mealie's settings | Mealie installs its package; this repo doesn't (`package = false`), so tests import from the project root |
 | 5 | 2026-12-12 | 001.1 | The test's first version expected ruff's "Would reformat" and checked verify-fast with `grep -q` in a pipe | ruff 0.17.6 prints "would be reformatted"; `grep -q` can end the pipe early, failing the case at random under `pipefail`. Both fixed before the test passed |
 | 6 | 2026-12-12 | 001.6 | Python 3.14.10 was installed by the first `mise run` inside the test, before `make setup` ran | mise installs a missing pinned tool on first use; it is the same pinned, checksummed download `make setup` makes |
+| 7 | 2026-12-12 | 001.7 | Mealie's pull request template adopted in this step, ahead of the trigger decision 002 first set; its heading for special notes is reworded to "Special notes for review", and its ASD-STE100 note waits for that convention's own trigger | Every pull request with code reads the same from the start; decision 002 is updated to match |
 
 ## Review findings
 

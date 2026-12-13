@@ -15,9 +15,12 @@ trigger names, and nothing on the list arrives before its trigger.
 |---|---|
 | Conventional Commits with Mealie's types, including `dev` | Now: already in [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | uv with `uv.lock`, ruff, mypy and pytest, run as mise tasks | The first Python code |
-| Pull request template with Mealie's sections, including "AI / LLM assistance" | The first pull request reviewed by someone other than its author |
+| Pull request template with Mealie's sections, including "AI / LLM assistance" | The first pull request with code: step 001 |
 | ASD-STE100 Simplified Technical English for agent-written commits and pull requests, and the CI check on pull request titles | When people other than the author open or review pull requests regularly |
 | GitHub Flow from Mealie's `mealie-next` branch, and the AGPL-3.0 licence | When the assistant is proposed to Mealie or uses Mealie's code |
+
+Updated 2026-12-12: the pull request template moved from "the first pull request a second
+person reviews" to step 001, so every pull request with code reads the same from the start.
 
 ## Why
 
