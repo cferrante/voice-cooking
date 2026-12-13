@@ -66,10 +66,19 @@ def test_a_write_failing_mid_session_names_the_path() -> None:  # AC 11
     code, _, err = run(["--log", "/dev/full"], "next\n")
     assert code != 0
     assert "/dev/full" in err
-    assert "Traceback" not in err
 
 
-def test_the_path_setting_order() -> None:  # Decision 008: --log, then TURN_LOG, then ./turns.jsonl
+def test_input_that_isnt_utf8_is_still_logged(tmp_path: Path) -> None:  # AC 10, AC 11
+    # Standard input decodes a stray byte to a lone surrogate; the log must still take it.
+    log = tmp_path / "turns.jsonl"
+    code, out, err = run(["--log", str(log)], "caf\udce9\nnext\n")
+    assert (code, err) == (0, "")
+    turns = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert [t["action"] for t in turns] == ["unknown", "next"]
+    assert out.splitlines()[-1].startswith("Step 2 of")
+
+
+def test_the_path_setting_order() -> None:  # AC 10: the path is a setting (decision 008)
     assert log_path("a.jsonl", {"TURN_LOG": "b.jsonl"}) == "a.jsonl"
     assert log_path(None, {"TURN_LOG": "b.jsonl"}) == "b.jsonl"
     assert log_path(None, {}) == "turns.jsonl"

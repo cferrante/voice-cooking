@@ -38,7 +38,9 @@ def main(
     args = parser.parse_args(argv)
     path = log_path(args.log, environ)
     try:
-        log = open(path, "a", encoding="utf-8")  # held open for the whole session
+        # Held open for the whole session. A byte that isn't UTF-8 reaches here as a lone
+        # surrogate; it is logged as an escape rather than ending the session.
+        log = open(path, "a", encoding="utf-8", errors="backslashreplace")
     except OSError as e:
         stderr.write(f"cooking: can't write the turn log {path}: {e.strerror}\n")
         return 2
