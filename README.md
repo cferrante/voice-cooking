@@ -38,8 +38,8 @@ python3 -B -m cooking --log /tmp/t.jsonl < script.txt
 | Anything else | | "I can't do that yet." |
 
 Case, surrounding spaces and trailing punctuation are ignored. Every turn is appended to the
-turn log as one JSON line (time, input, action, reply, step before and after, and timings in
-microseconds) at `--log PATH`, else the `TURN_LOG` variable, else `./turns.jsonl`, which git
+turn log as one JSON line (time, input, action, reply, step before and after, `"source": "text"`,
+and the timings `match_us` and `turn_us`, where `_us` means microseconds) at `--log PATH`, else the `TURN_LOG` variable, else `./turns.jsonl`, which git
 ignores; an empty setting counts as unset. `-B` keeps Python from writing compiled files into the source folders.
 
 ## How it behaves

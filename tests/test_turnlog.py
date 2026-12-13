@@ -1,4 +1,4 @@
-"""The turn log, one JSON line per turn: AC 10-11 of step 001 (decision 008)."""
+"""The turn log, one JSON line per turn: AC 10-11 of step 001 and AC 5 of step 002 (decision 008)."""
 
 import io
 import json
@@ -7,10 +7,14 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
+import pytest
+
 from cooking.__main__ import log_path, main
+from cooking.turnlog import Turn
 
 RFC3339 = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
-FIELDS = {"time", "input", "action", "reply", "step_before", "step_after", "match_us", "turn_us"}
+FIELDS = {"time", "input", "action", "reply", "step_before", "step_after", "match_us", "turn_us", "source"}
+VOICE_FIELDS = FIELDS | {"stt_us", "reply_start_us"}
 
 
 class NoRead:
@@ -38,6 +42,7 @@ def test_one_json_line_per_turn_with_every_field(tmp_path: Path) -> None:  # AC 
         assert datetime.fromisoformat(turn["time"]).tzinfo is not None
         assert isinstance(turn["match_us"], int)
         assert turn["turn_us"] >= turn["match_us"] >= 0
+        assert turn["source"] == "text"  # step 002, AC 5
     assert [(t["input"], t["action"], t["step_before"], t["step_after"]) for t in turns] == [
         ("next", "next", 1, 2),
         ("how much butter", "how_much", 2, 2),
@@ -82,3 +87,43 @@ def test_the_path_setting_order() -> None:  # AC 10: the path is a setting (deci
     assert log_path("a.jsonl", {"TURN_LOG": "b.jsonl"}) == "a.jsonl"
     assert log_path(None, {"TURN_LOG": "b.jsonl"}) == "b.jsonl"
     assert log_path(None, {}) == "turns.jsonl"
+
+
+def a_turn(**overrides: object) -> Turn:
+    fields: dict[str, object] = {
+        "time": "2026-12-13T10:00:00+00:00",
+        "input": "next",
+        "action": "next",
+        "reply": "Step 2 of 6: ...",
+        "step_before": 1,
+        "step_after": 2,
+        "match_us": 5,
+        "turn_us": 9,
+    }
+    return Turn(**(fields | overrides))  # type: ignore[arg-type]
+
+
+def test_a_text_line_names_its_source_and_holds_no_voice_timings() -> None:  # AC 5
+    line = json.loads(a_turn().line())
+    assert set(line) == FIELDS and line["source"] == "text"
+
+
+def test_a_voice_line_holds_its_speech_timings() -> None:  # AC 5
+    line = json.loads(a_turn(source="voice", stt_us=180_000, reply_start_us=420_000).line())
+    assert set(line) == VOICE_FIELDS
+    assert (line["source"], line["stt_us"], line["reply_start_us"]) == ("voice", 180_000, 420_000)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"source": "voice", "reply_start_us": 1},  # no stt_us
+        {"source": "voice", "stt_us": 1},  # no reply_start_us
+        {"source": "text", "stt_us": 1},  # a speech timing on a typed line
+        {"source": "radio"},
+        {"source": "voice", "stt_us": -1, "reply_start_us": 1},
+    ],
+)
+def test_a_line_with_the_wrong_timings_for_its_source_is_refused(bad: dict[str, object]) -> None:  # AC 5
+    with pytest.raises(ValueError):
+        a_turn(**bad)
