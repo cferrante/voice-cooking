@@ -37,7 +37,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 001.3 | `respond`: the accepted forms; case, spaces and punctuation; quantity answers quoting the line; singular, plural or alias; an unknown name gets "the recipe doesn't say"; anything else "I can't do that yet." | AC 6-9 tests fail first; breaks: case-sensitive match, closest-match guess | AC 6-9 pass | ✅ 2026-12-12 |
 | 001.4 | Text mode and turn log: `python3 -m cooking` reads standard input to its end; one JSON line per turn; path from `--log`, `TURN_LOG`, else `./turns.jsonl`; an unwritable path, at start or mid-session, exits non-zero naming it | AC 10-12 tests fail first; breaks: a field dropped, non-zero exit at end of input | AC 10-12 pass; the owner's click-through passes | ✅ 2026-12-12 |
 | 001.5 | README "Running a session" and Status; `AGENTS.md` commands and rules folder; architecture diagram checked | None: documents | README Status matches the roadmap | ✅ 2026-12-12 |
-| 001.6 | Review in a fresh context | Each finding gets an outcome below | All findings have outcomes | Not started |
+| 001.6 | Review in a fresh context | Each finding gets an outcome below | All findings have outcomes | ✅ 2026-12-12 |
 | 001.7 | Close the step and merge through a pull request | `make verify` green on the branch tip and in CI | Merged | Not started |
 
 ## Evidence
@@ -51,7 +51,7 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 | 001.3 | `tests/test_respond.py` failed first: `ModuleNotFoundError: No module named 'cooking.commands'`. With `respond`, `Session.how_much` and `Ingredient.called`: 59 passed in 0.14 s; the format check first caught one over-long line in the new test, fixed. Breaks: case-sensitive matching fails 6 tests; a closest-match guess fails 3 ("egg whites", "butt", "milks and honey"). Restored: 59 passed |
 | 001.4 | `tests/test_turnlog.py` failed first: `No module named 'cooking.__main__'`; `tests/test_text_mode.py`, run alone, failed because `cooking` couldn't be run as a command. With `cooking/__main__.py` and `cooking/turnlog.py`: 65 passed in 0.13 s; mypy first caught a test helper whose iterator type clashed with `StringIO`, fixed. Breaks: `match_us` dropped from the record fails the every-field test; exit 1 at end of input fails the end-to-end test. A hand-run session wrote 6 log lines, `turns.jsonl` git-ignored; an unwritable `--log` exits 2 naming the path. Owner click-through passed 2026-12-12 |
 | 001.5 | README gains "Running a session" (commands as a table, the turn log and its path setting); Status says text mode is built and in review. `AGENTS.md` lists the run command. The architecture diagram already shows the cook, the session and the turn log, with Mealie dashed for the second milestone: no change. `make verify-fast` passes |
-| 001.6 | |
+| 001.6 | Review in a fresh context, given only the branch and this folder: 6 findings (1, 2, 3, 4, 5, 6a, 6b, 6c below), each reproduced before its outcome. After the fixes: 67 tests pass, `make verify` passes, and a clean copy with no `.venv` passes `make setup` then `make verify-fast` on Python 3.14.10 |
 | 001.7 | |
 
 ## Deviations
@@ -63,8 +63,17 @@ What each row's checks showed: the failing run, the break, the passing run, and 
 | 3 | 2026-12-12 | 001.1 | `.venv` is made by the first `uv run` (the first `make verify-fast`), not by `make setup` | The `Makefile`'s `setup` recipe is common to every repo and can't be extended from `repo.mk`; uv makes it from `uv.lock` with no separate command |
 | 4 | 2026-12-12 | 001.1 | pytest's `pythonpath = ["."]` added to Mealie's settings | Mealie installs its package; this repo doesn't (`package = false`), so tests import from the project root |
 | 5 | 2026-12-12 | 001.1 | The test's first version expected ruff's "Would reformat" and checked verify-fast with `grep -q` in a pipe | ruff 0.17.6 prints "would be reformatted"; `grep -q` can end the pipe early, failing the case at random under `pipefail`. Both fixed before the test passed |
+| 6 | 2026-12-12 | 001.6 | Python 3.14.10 was installed by the first `mise run` inside the test, before `make setup` ran | mise installs a missing pinned tool on first use; it is the same pinned, checksummed download `make setup` makes |
 
 ## Review findings
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | A byte that isn't UTF-8 in the input crashed the turn-log write with a traceback (AC 11) | Fixed in `fbdc98c`: the log is written with `errors="backslashreplace"`; the new test failed first with `UnicodeEncodeError` |
+| 2 | "how much 2 cups of flour?" got a reply holding "2 cups" (AC 7) | Fixed in `57bab27`: the reply no longer echoes the cook's words: "The recipe doesn't say how much of that."; 7 cases failed first |
+| 3 | Python 3.14 wasn't installed by `make setup`; CI's Ubuntu 24.04 has 3.12, so uv would download one unstated | Fixed in `8a8d147`: Python 3.14.10 pinned in `mise.toml` (Mealie's version), `UV_PYTHON` and `UV_PYTHON_DOWNLOADS=never`; a new case failed first ("pins no python"), and pointing uv at another Python fails it |
+| 4 | Decision 004 said `make setup` makes `.venv` and tools install with `uv sync` | Fixed in `8a8d147`: both lines now say the first `uv run --locked` makes `.venv` |
+| 5 | Two tests named no acceptance criterion | Fixed in `6a4dc27` and `fbdc98c`: the path-order test is labelled AC 10; the recipe-size test is removed, since it checked content, not behaviour |
+| 6a | `assert "Traceback" not in err` could never fail | Fixed in `fbdc98c`: removed; the protection is that `main` returns rather than raises |
+| 6b | An empty `--log` or `TURN_LOG` silently falls back to the next setting | Fixed in the commit that adds this table: decision 008 and the README say an empty setting counts as unset |
+| 6c | Closing standard output early ends in a `BrokenPipeError` traceback | Skipped: outside the acceptance criteria, and voice replaces standard output in step 002; noted in `AGENTS.md` Gotchas, in the commit that adds this table |

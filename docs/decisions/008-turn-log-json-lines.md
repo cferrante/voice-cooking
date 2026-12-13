@@ -9,7 +9,8 @@ Accepted
 ## Decision
 
 Every turn is appended to a file as one JSON object on its own line; the path is a setting:
-the `--log` flag, else the `TURN_LOG` variable, else `./turns.jsonl`, which git ignores.
+the `--log` flag, else the `TURN_LOG` variable, else `./turns.jsonl`, which git ignores. An
+empty setting names no file, so it counts as unset and the next one applies.
 
 ## Why
 

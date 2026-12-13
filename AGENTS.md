@@ -43,4 +43,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Gotchas
 
-<!-- What surprised someone once, and what to do about it. -->
+- Text mode ends with a `BrokenPipeError` traceback when its output is closed early
+  (`python3 -B -m cooking | head -1`). Read the whole output, or the turn log, instead.
+- Start Python by hand with `-B` (`python3 -B`, `uv run --locked python -B`): otherwise it
+  writes `__pycache__` into the source folders, and a stale copy can mislead a break test.

@@ -22,7 +22,7 @@ Where the work stands: [docs/roadmap.md](docs/roadmap.md).
 
 ## Running a session
 
-Text mode needs only Python 3.14: no setup, no network, no account.
+Text mode needs only Python 3.14, from `make setup` or the system: no network, no account.
 
 ```sh
 python3 -B -m cooking                       # type commands; Ctrl-D ends the session
@@ -34,20 +34,20 @@ python3 -B -m cooking --log /tmp/t.jsonl < script.txt
 | Next | `next`, `next step` | The next step; on the last step, says so |
 | Back | `back`, `go back`, `previous` | The step before; on the first step, says so |
 | Repeat | `repeat`, `repeat that`, `again` | The current step again |
-| Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The ingredient line, or "The recipe doesn't say how much …" |
+| Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The ingredient line, or "The recipe doesn't say how much of that." |
 | Anything else | | "I can't do that yet." |
 
 Case, surrounding spaces and trailing punctuation are ignored. Every turn is appended to the
 turn log as one JSON line (time, input, action, reply, step before and after, and timings in
 microseconds) at `--log PATH`, else the `TURN_LOG` variable, else `./turns.jsonl`, which git
-ignores. `-B` keeps Python from writing compiled files into the source folders.
+ignores; an empty setting counts as unset. `-B` keeps Python from writing compiled files into the source folders.
 
 ## How it behaves
 
 | Rule | Example |
 |---|---|
 | Answers come only from the recipe, quoting the line used | "How much butter?" gets "The recipe says: 2 tablespoons butter." |
-| When the recipe doesn't say, it says so and doesn't guess | "How much flour?" gets "The recipe doesn't say how much flour." |
+| When the recipe doesn't say, it says so and doesn't guess | "How much flour?" gets "The recipe doesn't say how much of that." |
 | Commands are matched by simple rules; anything else gets a fixed reply | "Sing a song" gets "I can't do that yet." |
 | Code changes the session, never a model | One "next" moves exactly one step |
 | Everything runs on one machine, at no cost, with no account | |
@@ -68,7 +68,7 @@ Measured on Ubuntu 26.04, x86-64. Needs:
 
 | Command | When | Result |
 |---|---|---|
-| `make setup` | Once per clone | Installs the tools pinned in `mise.toml`, uv included, ending with "setup: done" |
+| `make setup` | Once per clone | Installs the tools pinned in `mise.toml`, Python 3.14 and uv included, ending with "setup: done" |
 | `make verify-fast` | Before each commit | Lint and tests; the first run makes `.venv` from `uv.lock` (about 90 MB) |
 | `make verify` | Before a pull request | Every check, ending with "verify: all checks passed" |
 
