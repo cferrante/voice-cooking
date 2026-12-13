@@ -19,14 +19,14 @@ checked by hand.
 | A test per command form, kept in step | The forms live in the command rules ([decision 005](005-commands-matched-by-rules.md)); audio made from the same list covers a new form with no new recording |
 | No one's voice in a public repo | A recording is personal data that would stay in git history; synthesized speech is no one's |
 | Small, reproducible | No audio files to store; the same voice and text give the same audio on every run |
-| Piper is already here | It speaks the replies ([decision 010](010-local-speech-in-process.md)), so the tests add no download |
+| Piper is already in the repo | It speaks the replies ([decision 010](010-local-speech-in-process.md)), so the tests add no download |
 
 ## Cost
 
 | Item | Cost |
 |---|---|
 | Money | None |
-| Coverage | One clear synthetic voice is easier to transcribe than real cooks in a kitchen: a pass here doesn't prove real speech works. The manual check with a real voice (step 002, AC 3) covers that, and a miss found there becomes a test case |
+| Coverage | One clear synthetic voice is easier to transcribe than real cooks in a kitchen: a pass in the tests doesn't prove real speech works. The manual check with a real voice (step 002, AC 3) covers that, and a miss found there becomes a test case |
 | Test time | Synthesis and transcription per form on the CPU, measured in the step |
 
 ## Options rejected
@@ -39,6 +39,6 @@ checked by hand.
 
 ## Revisit when
 
-- A command that passes here is misheard in a manual check with a real voice.
+- A command that passes the tests is misheard in a manual check with a real voice.
 - Several cooks use the assistant and their recordings, given with consent, can be kept outside
   the repo.
