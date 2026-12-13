@@ -11,9 +11,10 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `make setup`: once per clone; needs mise. Installs the tools `mise.toml` pins, from
   `mise.lock` (a tool change: edit `mise.toml`, run `mise lock --platform linux-x64`,
   commit both).
-- `make verify-fast`: lint, the repo's own shell tests, `TEST_JOBS` at once (default one
-  per core), and the Python check (`make py-check`, which runs `mise run py:check`: ruff
-  format and lint, mypy, pytest). Run it before each commit; it must pass.
+- `make verify-fast`: lint and the repo's own shell tests, `TEST_JOBS` at once (default one
+  per core). Run it before each commit; it must pass.
+- `make py-check`: the Python check, part of `verify-fast` through `repo.mk`: runs
+  `mise run py:check` (ruff format and lint, mypy, pytest).
 - Python tools: a change to `pyproject.toml`'s `dev` group needs `uv lock`; commit both.
   The first `uv run` makes `.venv` from `uv.lock`.
 - `make verify`: adds the full-history secret scan and workflow lint. CI runs it; run it
