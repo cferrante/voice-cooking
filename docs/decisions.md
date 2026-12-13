@@ -63,3 +63,4 @@ Every record in number order, including those superseded.
 | 015 | Tests that load a speech model run in the full check only | Accepted | [015](decisions/015-model-tests-in-full-check.md) |
 | 016 | Pipecat in one process, audio over a WebSocket | Accepted | [016](decisions/016-pipecat-over-websocket.md) |
 | 017 | Voice parts behind this repo's own interfaces | Accepted | [017](decisions/017-voice-parts-behind-own-interfaces.md) |
+| 018 | The agent's web server: FastAPI and uvicorn, at Mealie's versions | Accepted | [018](decisions/018-web-server-fastapi-uvicorn.md) |

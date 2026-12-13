@@ -6,8 +6,11 @@ requires-python = ">=3.14,<3.15"
 # The session core (cooking/) uses the standard library only (decisions 003 and 006). The voice
 # agent (voice/) runs a Pipecat pipeline (decision 016) with Silero voice detection, faster-whisper
 # and Piper (decision 010), each library behind its own adapter (decision 017); tests check both.
+# Its page and WebSocket are served by FastAPI under uvicorn at Mealie's versions (decision 018).
 dependencies = [
-  "pipecat-ai[piper,silero,whisper]==1.18.0",
+  "fastapi==0.165.2",
+  "pipecat-ai[piper,silero,websocket,whisper]==1.18.0",
+  "uvicorn==0.56.0",
 ]
 
 # Development tools at the versions Mealie locks (decision 004; Mealie's mealie-next
