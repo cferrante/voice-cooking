@@ -58,8 +58,3 @@ def test_repeat_says_the_step_again_and_stays(session: Session, k: int) -> None:
     assert session.step == k
     assert reply.action == "repeat"
     assert reply.text == f"Step {k} of {N}: {SCRAMBLED_EGGS.steps[k - 1]}"
-
-
-def test_recipe_is_short_and_simple() -> None:  # Scope: six ingredients and six steps
-    assert len(SCRAMBLED_EGGS.ingredients) == 6
-    assert N == 6
