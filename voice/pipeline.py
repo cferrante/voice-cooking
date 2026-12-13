@@ -29,7 +29,7 @@ from pipecat.serializers.base_serializer import FrameSerializer
 from pipecat.transports.websocket.fastapi import FastAPIWebsocketParams, FastAPIWebsocketTransport
 from pipecat.workers.runner import WorkerRunner
 
-from voice import echo, wire
+from voice import utterance, wire
 
 
 class WireSerializer(FrameSerializer):
@@ -59,11 +59,11 @@ def to_page(kind: str, **fields: Any) -> OutputTransportMessageUrgentFrame:
 
 
 class EchoProcessor(FrameProcessor):
-    """Plays each utterance back once (`voice.echo`); answers a ping with a pong."""
+    """Plays each utterance back once (`voice.utterance`); answers a ping with a pong."""
 
     def __init__(self) -> None:
         super().__init__()
-        self._echo = echo.Echo()
+        self._echo = utterance.Utterance()
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
@@ -104,7 +104,7 @@ async def run_echo(websocket: Any, origins: list[str]) -> None:
             allowed_origins=origins,
         ),
     )
-    vad = VADProcessor(vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=echo.SILENCE_S)))
+    vad = VADProcessor(vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=utterance.SILENCE_S)))
     worker = PipelineWorker(
         Pipeline([transport.input(), vad, EchoProcessor(), transport.output()]),
         params=PipelineParams(audio_in_sample_rate=wire.SAMPLE_RATE, audio_out_sample_rate=wire.SAMPLE_RATE),
