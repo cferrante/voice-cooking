@@ -13,10 +13,8 @@ python = "3.14.10"
 # pytest from uv.lock.
 uv = "0.13.13"
 
-# The voice parts (step 002): the LiveKit server (decision 009), the speech models (decision
-# 010) and the page's browser library, each one file at a fixed revision or version with its
-# SHA-256 in mise.lock (decision 013). scripts/voice-tools_test.sh checks they stay pinned.
-"github:livekit/livekit" = "1.14.0"
+# The speech models (step 002, decision 010), each one file at a fixed revision with its SHA-256
+# in mise.lock (decision 013). scripts/voice-tools_test.sh checks they stay pinned.
 # Whisper base.en, Hugging Face Systran/faster-whisper-base.en; the four files make one model.
 "http:whisper-base-en-model" = { version = "3d3d5de", url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/model.bin" }
 "http:whisper-base-en-config" = { version = "3d3d5de", url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/config.json" }
@@ -25,8 +23,6 @@ uv = "0.13.13"
 # Piper voice en_US-lessac-medium, Hugging Face rhasspy/piper-voices; the model and its config.
 "http:piper-lessac-medium" = { version = "787e2bd", url = "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_US/lessac/medium/en_US-lessac-medium.onnx" }
 "http:piper-lessac-medium-config" = { version = "787e2bd", url = "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json" }
-# The LiveKit browser library the page loads, from its npm release.
-"http:livekit-client" = { version = "2.26.3", url = "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js" }
 
 # uv uses exactly the Python pinned above, which make setup installs, and never downloads one: a
 # clone without it fails at the check instead of fetching an unstated download. Keep the two

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# The voice tools (AC 11 of step 002, decision 013): mise.toml pins the LiveKit server, the
-# speech model files and the page's browser library; each download has a fixed version or
-# revision and a SHA-256 in mise.lock; after make setup each is in place, a second setup needs
+# The voice tools (AC 11 of step 002, decision 013): mise.toml pins the speech model files,
+# and nothing from LiveKit since decision 016; each download has a fixed revision and a SHA-256
+# in mise.lock; after make setup each is in place, a second setup needs
 # no network, and mise refuses a file whose checksum doesn't match the lock.
 set -euo pipefail
 
@@ -19,14 +19,12 @@ fail() {
 
 # Each tool and the file it must install.
 tools=(
-  "github:livekit/livekit|livekit-server"
   "http:whisper-base-en-model|model.bin"
   "http:whisper-base-en-config|config.json"
   "http:whisper-base-en-tokenizer|tokenizer.json"
   "http:whisper-base-en-vocabulary|vocabulary.txt"
   "http:piper-lessac-medium|en_US-lessac-medium.onnx"
   "http:piper-lessac-medium-config|en_US-lessac-medium.onnx.json"
-  "http:livekit-client|livekit-client.umd.js"
 )
 
 # Pinned: every tool is in mise.toml, and each has a SHA-256 in mise.lock. An http tool's URL
@@ -62,7 +60,7 @@ for t in "${tools[@]}"; do
   fi
 done
 
-# In place after make setup: each file exists and isn't empty, and the server runs. Offline, so
+# In place after make setup: each file exists and isn't empty. Offline, so
 # a tool that isn't installed yet fails here instead of downloading.
 export MISE_OFFLINE=1
 for t in "${tools[@]}"; do
@@ -74,14 +72,12 @@ for t in "${tools[@]}"; do
     fail "$name installs $file (run make setup)"
   fi
 done
-# The binary is run by its path in mise's install, so another livekit-server on the PATH can't
-# stand in for the pinned one.
-want=$(sed -nE 's|^"github:livekit/livekit" = "([0-9.]+)"$|\1|p' "$repo/mise.toml")
-bin=$(cd "$repo" && mise where github:livekit/livekit 2>/dev/null)/livekit-server || bin=
-if [ -x "$bin" ] && out=$("$bin" --version 2>&1) && [ -n "$want" ] && grep -qF "$want" <<<"$out"; then
-  ok "livekit-server $want runs"
+# Nothing from LiveKit stays pinned: decision 016 replaced it with Pipecat in one process.
+leftover=$(grep -iE '^"?[a-z]+:[^ ]*livekit' "$repo/mise.toml" || true)
+if [ -z "$leftover" ]; then
+  ok "no LiveKit pin remains"
 else
-  fail "livekit-server ${want:-?} runs: ${out:-no output}"
+  fail "no LiveKit pin remains: $(tr '\n' ' ' <<<"$leftover")"
 fi
 
 # A second setup needs no network: with mise offline it still passes.
