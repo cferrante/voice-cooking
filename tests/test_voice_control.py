@@ -1,6 +1,7 @@
 """Start, stop and status, the port setting, and who may connect: AC 7 and AC 10 of step 002
 (row 002.3; decisions 014 and 018). The agent runs as a real process on a spare port."""
 
+import json
 import socket
 import subprocess
 import sys
@@ -105,6 +106,19 @@ def test_own_page_origin_connects(agent: int) -> None:  # AC 10
     for origin in (f"http://localhost:{agent}", f"http://127.0.0.1:{agent}"):
         with connect(f"ws://127.0.0.1:{agent}/ws", origin=origin, open_timeout=5):  # type: ignore[arg-type]
             pass
+
+
+def test_the_page_loads_its_capture_script(agent: int) -> None:  # AC 1
+    with urllib.request.urlopen(f"http://127.0.0.1:{agent}/capture.js") as script:
+        assert script.status == 200 and "javascript" in script.headers["Content-Type"]
+        assert b'registerProcessor("capture"' in script.read()
+
+
+def test_the_websocket_reaches_the_pipeline(agent: int) -> None:  # AC 1
+    with connect(f"ws://127.0.0.1:{agent}/ws", origin=f"http://localhost:{agent}", open_timeout=5) as ws:  # type: ignore[arg-type]
+        ws.send(b"\x00\x00" * 160)  # 10 ms of silence: audio is accepted
+        ws.send('{"type": "ping", "t": 42}')
+        assert json.loads(ws.recv(timeout=10)) == {"type": "pong", "t": 42}
 
 
 @pytest.mark.parametrize("origin", ["http://evil.example", "http://localhost:1", None])

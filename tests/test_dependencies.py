@@ -24,10 +24,14 @@ ADAPTER_OF = {
     "piper_tts": "voice/tts_piper.py",
 }
 
-# Import names a library has retired: Piper 1.9 renamed `piper` to `piper_tts`, and `import piper`
-# warns now and stops working in Piper 2.0.
+# Modules a library has retired, each with its replacement; a retired module's submodules are
+# retired too. Each warns now and is gone in the library's 2.0: Piper 1.9 renamed `piper` to
+# `piper_tts`; Pipecat 1.3 replaced `PipelineTask` and `PipelineRunner` with `PipelineWorker`
+# and `WorkerRunner`, in new modules.
 RETIRED = {
     "piper": "piper_tts",
+    "pipecat.pipeline.task": "pipecat.pipeline.worker",
+    "pipecat.pipeline.runner": "pipecat.workers.runner",
 }
 
 
@@ -37,15 +41,22 @@ def test_voice_package_is_installed(module: str) -> None:
     assert importlib.util.find_spec(module) is not None, f"{module} isn't installed: run uv sync"
 
 
-def imported_modules(source: str) -> set[str]:
-    """The top-level names of every module a file imports; relative imports are left out."""
+def imported_paths(source: str) -> set[str]:
+    """The full dotted name of every module a file imports; relative imports are left out. For
+    `from a.b import c`, both `a.b` and `a.b.c`, since `c` may be a module."""
     names: set[str] = set()
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Import):
-            names.update(alias.name.split(".")[0] for alias in node.names)
+            names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            names.add(node.module.split(".")[0])
+            names.add(node.module)
+            names.update(f"{node.module}.{alias.name}" for alias in node.names)
     return names
+
+
+def imported_modules(source: str) -> set[str]:
+    """The top-level names of every module a file imports; relative imports are left out."""
+    return {name.split(".")[0] for name in imported_paths(source)}
 
 
 def own_files() -> list[Path]:
@@ -72,14 +83,19 @@ def test_each_voice_library_is_imported_by_its_adapter_only() -> None:  # AC 13
     assert not strays, f"a voice library imported outside its adapter: {sorted(strays)}"
 
 
+def retired(module: str) -> str | None:
+    """The retired module that `module` is or lies under, if any."""
+    return next((old for old in RETIRED if module == old or module.startswith(old + ".")), None)
+
+
 def test_no_retired_import_name_is_used() -> None:  # AC 13
-    retired = {
-        f"{path.relative_to(ROOT)} imports {name}, now {RETIRED[name]}"
+    retired_imports = {
+        f"{path.relative_to(ROOT)} imports {name}, now {RETIRED[old]}"
         for path in own_files()
-        for name in imported_modules(path.read_text())
-        if name in RETIRED
+        for name in imported_paths(path.read_text())
+        if (old := retired(name))
     }
-    assert not retired, f"a retired import name: {sorted(retired)}"
+    assert not retired_imports, f"a retired import name: {sorted(retired_imports)}"
 
 
 def test_the_import_check_sees_a_third_party_import() -> None:
@@ -87,3 +103,9 @@ def test_the_import_check_sees_a_third_party_import() -> None:
         "numpy",
         "pipecat",
     }
+
+
+def test_the_retired_check_sees_a_retired_submodule() -> None:  # AC 13
+    source = "import piper\nfrom pipecat.pipeline.task import PipelineTask\nfrom pipecat.pipeline import runner\n"
+    assert {old for name in imported_paths(source) if (old := retired(name))} == set(RETIRED)
+    assert retired("pipecat.pipeline.worker") is None and retired("piper_tts") is None
