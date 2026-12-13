@@ -72,5 +72,9 @@ Measured on Ubuntu 26.04, x86-64. Needs:
 | `make verify-fast` | Before each commit | Lint and tests; the first run makes `.venv` from `uv.lock` (about 90 MB) |
 | `make verify` | Before a pull request | Every check, ending with "verify: all checks passed" |
 
+`make setup` currently prints a deprecation warning for actionlint, the workflow linter. It's
+harmless; the replacement is tracked in
+[issue 3](https://github.com/cferrante/voice-cooking/issues/3).
+
 How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md). Decisions:
 [docs/decisions.md](docs/decisions.md).
