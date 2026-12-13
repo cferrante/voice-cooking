@@ -30,13 +30,15 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | Model tests slowing every commit | Two speeds of test (Approach); their times are measured in 002.7 and 002.8 |
 | A synthetic voice passing where a real one fails | Decision 012's cost: the manual check in 002.9 uses a real voice, and a miss becomes a test case |
 | Text-mode log lines changing shape | 002.6: step 001's field tests stay; only `source` is added |
-| CI downloading 211 MB on every run | 002.10: the models cached between runs, timed with and without the cache |
+| CI downloading 211 MB on every run | 002.10: the models cached between runs, timed with and without the cache. Until then each CI run downloads them |
+| mise's `http` backend installs one file per tool, but faster-whisper loads a model from one folder | 002.1 pins the four Whisper files as four tools; 002.8's adapter links them into one folder |
+| Another `livekit-server` on the PATH answering for the pinned one | 002.1: the test runs the binary by its path in mise's install |
 
 ## Work
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 002.1 | Server and models as mise tools: LiveKit server 1.14.0; Whisper `base.en` and the Piper voice files at fixed revisions; checksums in `mise.lock` ([009](../../decisions/009-livekit-native.md), [013](../../decisions/013-models-pinned-as-mise-tools.md)) | Shell test: after `make setup` the server runs `--version` and each model file is in place; a second run downloads nothing (AC 11). Break: a changed checksum is refused | Sizes and free disk shown before the download; the test green | Not started |
+| 002.1 | Server and models as mise tools: LiveKit server 1.14.0; Whisper `base.en` and the Piper voice files at fixed revisions; checksums in `mise.lock` ([009](../../decisions/009-livekit-native.md), [013](../../decisions/013-models-pinned-as-mise-tools.md)) | Shell test: after `make setup` the server runs `--version` and each model file is in place; a second run downloads nothing (AC 11). Break: a changed checksum is refused | Sizes and free disk shown before the download; the test green | ✅ 2026-12-13 |
 | 002.2 | The agent's Python packages as run-time dependencies, locked with `uv lock` | `cooking/` imports only the standard library (constraint). Break: a third-party import in `cooking/` fails it | Packages install from `uv.lock`; every native one has a Python 3.14 wheel; `.venv` size recorded | Not started |
 | 002.3 | `python -m voice start`, `stop`, `status` ([014](../../decisions/014-voice-control-in-python.md)); a key pair per start in the environment only; ports from settings; the token endpoint and page, with `livekit-client` pinned as a mise tool ([013](../../decisions/013-models-pinned-as-mise-tools.md)) | AC 7: a taken port fails start naming it, status reports each part, stop ends all three. AC 10: no key in any process argument list, output, log or file; a token admits one room and expires within 15 minutes. Breaks: key passed as a server argument; a one-hour token | Start brings up the server and page on the set ports; stop ends them | Not started |
 | 002.4 | Spike: an echo participant sends the cook's audio back | Manual check (AC 1) | The cook hears their voice from a browser on the same machine; transport and round-trip time in Evidence | Not started |
@@ -58,7 +60,7 @@ measurement.
 
 | ID | Evidence |
 |---|---|
-| 002.1 |  |
+| 002.1 | Sizes read first (2026-12-13): 233 MB to download, well within free disk. `scripts/voice-tools_test.sh` failed first: 16 cases (nothing pinned or installed); the 3 cases that test mise itself passed. One case first passed on a `livekit-server` already on the PATH, so it now runs the pinned binary by path, and fails until it is installed. `mise lock` recorded 8 tools; each large file's SHA-256 matches its source's own (Hugging Face for both models, jsDelivr for `livekit-client`, GitHub's digest for the server). `make setup`: 8 tools in 4 s; installed 60 MB server, 139 MB Whisper, 61 MB voice, 648 KB library. All 20 cases pass, in 0.4 s; `make verify-fast` 5.8 s. Breaks: a checksum removed from the lock (the pin case fails, and so does the offline second setup); the voice's URL on `main` (the fixed-revision case fails); the refusal case given the right checksum (it fails: "it installed"). Each break restored, 20 pass |
 
 ## Deviations
 
