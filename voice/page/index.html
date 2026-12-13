@@ -17,16 +17,18 @@
   <p id="state">The agent is running. Press Start and allow the microphone.</p>
   <p><button id="start">Start</button> <button id="stop" disabled>Stop</button></p>
   <dl>
+    <dt>Step</dt><dd id="step">–</dd>
     <dt>Echo cancellation</dt><dd id="aec">–</dd>
     <dt>Connection round trip</dt><dd id="rtt">–</dd>
     <dt>Heard while playing</dt><dd id="overlap">0</dd>
   </dl>
   <ol id="events"></ol>
   <script>
-    // The echo spike (row 002.4): the agent plays back each thing said. Wire format: voice/wire.py.
+    // The cook talks, the agent answers from the recipe. Wire format: voice/wire.py.
     const RATE = 16000;
     const $ = (id) => document.getElementById(id);
     let ctx = null, stream = null, ws = null, pinger = null, playingUntil = 0, overlaps = 0;
+    let sources = []; // reply audio scheduled to play, so it can be stopped
     const rtts = [];
 
     function event(text) {
@@ -55,6 +57,14 @@
       const at = Math.max(ctx.currentTime, playingUntil);
       source.start(at);
       playingUntil = at + audio.duration;
+      sources.push(source);
+      source.onended = () => (sources = sources.filter((s) => s !== source));
+    }
+
+    function silence() {
+      sources.forEach((source) => source.stop());
+      sources = [];
+      playingUntil = 0;
     }
 
     function control(message) {
@@ -64,8 +74,15 @@
       } else if (message.type === "speech_started") {
         if (playing()) $("overlap").textContent = ++overlaps;
         event(playing() ? "heard speech while playing" : "heard you");
-      } else if (message.type === "reply_started") {
-        event(`playing back ${message.seconds} s (${message.delay_ms} ms in the agent)`);
+      } else if (message.type === "heard") {
+        event(message.command ? `you: ${message.text}` : `heard, not a command: ${message.text}`);
+      } else if (message.type === "reply") {
+        $("state").textContent = "Listening. Say next, back, repeat, or how much of an ingredient; other speech is ignored.";
+        $("step").textContent = message.step;
+        event(`assistant: ${message.text}`);
+      } else if (message.type === "stop") {
+        if (sources.length > 0) event("(reply stopped)");
+        silence();
       }
     }
 
@@ -85,7 +102,7 @@
       ws = new WebSocket(`ws://${location.host}/ws`);
       ws.binaryType = "arraybuffer";
       ws.onopen = () => {
-        $("state").textContent = "Connected. Say something, then pause: you'll hear it back.";
+        $("state").textContent = "Connected. Loading the speech models the first time, a few seconds…";
         $("stop").disabled = false;
         pinger = setInterval(() => ws.send(JSON.stringify({ type: "ping", t: performance.now() })), 2000);
       };
@@ -105,6 +122,7 @@
       if (stream !== null) stream.getTracks().forEach((track) => track.stop());
       if (ctx !== null) ctx.close();
       ws = stream = ctx = null;
+      sources = [];
       playingUntil = 0;
       $("state").textContent = `${why} Press Start to connect again.`;
       $("start").disabled = false;

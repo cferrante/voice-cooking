@@ -8,13 +8,13 @@ recipe, saying so when the recipe doesn't.
 
 ## Status
 
-A cook can follow the built-in recipe by typing commands; voice is next.
+A cook can follow the built-in recipe by typing commands, and by voice in the browser while voice is being finished.
 
 | Part | State |
 |---|---|
 | Build, checks and CI (`make setup`, `make verify`) | Built |
 | A cooking session in text mode, on one recipe built in | Built (step 001) |
-| The same session by voice in the browser | Planned (step 002) |
+| The same session by voice in the browser | In progress (step 002) |
 | One timer, and a page showing the current step | Planned (step 003) |
 | Version 1: one cook, one recipe, in the browser, with recipes from Mealie | Planned, after the first milestone |
 
@@ -37,10 +37,39 @@ python3 -B -m cooking --log /tmp/t.jsonl < script.txt
 | Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The ingredient line, or "The recipe doesn't say how much of that." |
 | Anything else | | "I can't do that yet." |
 
-Case, surrounding spaces and trailing punctuation are ignored. Every turn is appended to the
-turn log as one JSON line (time, input, action, reply, step before and after, `"source": "text"`,
-and the timings `match_us` and `turn_us`, where `_us` means microseconds) at `--log PATH`, else the `TURN_LOG` variable, else `./turns.jsonl`, which git
-ignores; an empty setting counts as unset. `-B` keeps Python from writing compiled files into the source folders.
+Case, surrounding spaces and trailing punctuation are ignored. `-B` keeps Python from writing
+compiled files into the source folders.
+
+## By voice
+
+```sh
+uv run --locked python -B -m voice start    # then open http://localhost:7890 and press Start
+uv run --locked python -B -m voice status
+uv run --locked python -B -m voice stop
+```
+
+The agent listens on the loopback address only, on the port `VOICE_PORT` (default 7890), and
+serves only its own page. Speech is turned into text by Whisper and replies are spoken by
+Piper, both on the CPU in the agent's process, from the models `make setup` installs. The first connection loads the models, which takes a few seconds. Only a command gets a
+reply, so background speech is ignored; a command said over a reply stops it. The agent's own log is in `.voice/agent.log` (`VOICE_STATE_DIR`).
+
+## The turn log
+
+Every turn, typed or spoken, is appended to the turn log as one JSON line, at `--log PATH`,
+else the `TURN_LOG` variable, else `./turns.jsonl`, which git ignores; an empty setting counts
+as unset. Times ending `_us` are in microseconds.
+
+| Field | On | Holds |
+|---|---|---|
+| `time` | Every line | When the turn ended, RFC 3339 with its offset |
+| `input` | Every line | What the cook typed, or what speech-to-text heard |
+| `action`, `reply` | Every line | What the session did, and what the cook was told |
+| `step_before`, `step_after` | Every line | The step before and after the turn |
+| `match_us` | Every line | Time to choose the action |
+| `turn_us` | Every line | The whole turn: typed, from reading the line to writing the reply; spoken, from the end of speech to the last of the reply's audio |
+| `source` | Every line | `text` (typed) or `voice` (spoken) |
+| `stt_us` | Voice lines | Speech-to-text (STT) time: Whisper transcribing the utterance |
+| `reply_start_us` | Voice lines | The cook's wait: from the end of speech to the first reply audio, text-to-speech (TTS) included |
 
 ## How it behaves
 

@@ -64,3 +64,4 @@ Every record in number order, including those superseded.
 | 016 | Pipecat in one process, audio over a WebSocket | Accepted | [016](decisions/016-pipecat-over-websocket.md) |
 | 017 | Voice parts behind this repo's own interfaces | Accepted | [017](decisions/017-voice-parts-behind-own-interfaces.md) |
 | 018 | The agent's web server: FastAPI and uvicorn, at Mealie's versions | Accepted | [018](decisions/018-web-server-fastapi-uvicorn.md) |
+| 019 | By voice, only a command gets a reply or interrupts one | Accepted | [019](decisions/019-voice-answers-commands-only.md) |

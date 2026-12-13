@@ -1,11 +1,16 @@
 """The Pipecat pipeline and its glue (decision 016): the only module that imports Pipecat
-(decision 017). It turns the page's wire format into Pipecat frames and back.
+(decision 017). It turns the page's wire format into Pipecat frames and back, and drives one
+`Conversation` per page.
 
-Row 002.4 runs the echo spike: Silero voice detection, then each utterance played back once,
-with no speech models.
+Silero voice detection marks each utterance; the conversation answers it on its own worker
+thread, as speech to text and text to speech block. When what was heard holds a command, any
+reply still being made or played stops first (decision 019): it is closed, Pipecat drops the
+audio it holds, and the page drops what it holds. Speech with no command stops nothing.
 """
 
+import asyncio
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from loguru import logger
@@ -18,6 +23,7 @@ from pipecat.frames.frames import (
     OutputAudioRawFrame,
     OutputTransportMessageFrame,
     OutputTransportMessageUrgentFrame,
+    StartFrame,
     VADUserStartedSpeakingFrame,
     VADUserStoppedSpeakingFrame,
 )
@@ -30,6 +36,7 @@ from pipecat.transports.websocket.fastapi import FastAPIWebsocketParams, FastAPI
 from pipecat.workers.runner import WorkerRunner
 
 from voice import utterance, wire
+from voice.conversation import Conversation, Event, Heard, Said, Speak
 
 
 class WireSerializer(FrameSerializer):
@@ -58,40 +65,82 @@ def to_page(kind: str, **fields: Any) -> OutputTransportMessageUrgentFrame:
     return OutputTransportMessageUrgentFrame(message={"type": kind, **fields})
 
 
-class EchoProcessor(FrameProcessor):
-    """Plays each utterance back once (`voice.utterance`); answers a ping with a pong."""
+class CookingProcessor(FrameProcessor):
+    """Feeds the cook's audio and voice detection to the conversation and sends what it yields."""
 
-    def __init__(self) -> None:
+    def __init__(self, conversation: Conversation) -> None:
         super().__init__()
-        self._echo = utterance.Utterance()
+        self._talk = conversation
+        self._thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="conversation")
+        self._reply: asyncio.Task[None] | None = None
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
         if isinstance(frame, InputAudioRawFrame):
-            self._echo.audio(frame.audio)
+            await self._on_thread(self._talk.audio, frame.audio)
         elif isinstance(frame, VADUserStartedSpeakingFrame):
-            self._echo.speech_started()
+            await self._on_thread(self._talk.speech_started)
             await self.push_frame(to_page("speech_started"))
         elif isinstance(frame, VADUserStoppedSpeakingFrame):
-            stopped = time.perf_counter()
-            utterance = self._echo.speech_stopped()
-            if utterance:
-                await self.push_frame(
-                    OutputAudioRawFrame(audio=utterance, sample_rate=wire.SAMPLE_RATE, num_channels=wire.CHANNELS)
-                )
-                delay_ms = round((time.perf_counter() - stopped) * 1000, 1)
-                seconds = round(len(utterance) / wire.MAX_AUDIO_BYTES, 2)
-                logger.info(f"echo: {seconds} s played back, {delay_ms} ms after voice detection stopped")
-                await self.push_frame(to_page("reply_started", seconds=seconds, delay_ms=delay_ms))
+            # Detection reports the end after the silence that marks it, so the wait is timed
+            # from when the speech itself ended.
+            ended = time.perf_counter_ns() - int(utterance.SILENCE_S * 1e9)
+            events = await self._on_thread(self._talk.speech_stopped, ended)
+            asyncio.create_task(self._send(events))
         elif isinstance(frame, InputTransportMessageFrame):
             if frame.message.get("type") == "ping":
                 await self.push_frame(to_page("pong", t=frame.message.get("t")))
         else:
             await self.push_frame(frame, direction)
+            if isinstance(frame, StartFrame):
+                self._reply = asyncio.create_task(self._send(self._talk.greeting()))
+
+    async def _on_thread(self, call: Any, *args: Any) -> Any:
+        """Runs on the conversation's one thread, after whatever it is doing."""
+        return await asyncio.get_running_loop().run_in_executor(self._thread, call, *args)
+
+    async def _send(self, events: Any) -> None:
+        try:
+            while (event := await self._on_thread(next, events, None)) is not None:
+                if isinstance(event, Heard) and event.command:
+                    await self._interrupt()  # before this reply, so only the earlier one stops
+                    self._reply = asyncio.current_task()
+                await self._push_event(event)
+        except asyncio.CancelledError:
+            await self._on_thread(events.close)  # logs the turn the cook cut short
+            raise
+
+    async def _push_event(self, event: Event) -> None:
+        if isinstance(event, Heard):
+            await self.push_frame(to_page("heard", text=event.text, command=event.command))
+        elif isinstance(event, Said):
+            await self.push_frame(to_page("reply", text=event.text, step=self._talk.session.step))
+        elif isinstance(event, Speak):
+            frame = OutputAudioRawFrame(audio=event.pcm, sample_rate=event.sample_rate, num_channels=1)
+            await self.push_frame(frame)
+
+    async def _interrupt(self) -> None:
+        """Stops the reply being made, if any, and the audio of any reply still playing."""
+        earlier = self._reply
+        if earlier is not None and not earlier.done():
+            earlier.cancel()
+            try:
+                await earlier
+            except asyncio.CancelledError:
+                pass
+        await self.broadcast_interruption()  # Pipecat drops the reply audio it holds
+        await self.push_frame(to_page("stop"))  # and the page drops what it holds
+        logger.info("reply stopped: a command was heard")
+
+    async def cleanup(self) -> None:
+        if self._reply is not None:
+            self._reply.cancel()
+        await super().cleanup()
+        self._thread.shutdown(wait=False, cancel_futures=True)
 
 
-async def run_echo(websocket: Any, origins: list[str]) -> None:
-    """Run the echo pipeline on an accepted FastAPI WebSocket until the page disconnects; typed
+async def run(websocket: Any, origins: list[str], conversation: Conversation) -> None:
+    """Run one page's pipeline on an accepted FastAPI WebSocket until the page disconnects; typed
     `Any` so that this module imports no web framework (decision 017)."""
     transport = FastAPIWebsocketTransport(
         websocket=websocket,
@@ -106,7 +155,7 @@ async def run_echo(websocket: Any, origins: list[str]) -> None:
     )
     vad = VADProcessor(vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=utterance.SILENCE_S)))
     worker = PipelineWorker(
-        Pipeline([transport.input(), vad, EchoProcessor(), transport.output()]),
+        Pipeline([transport.input(), vad, CookingProcessor(conversation), transport.output()]),
         params=PipelineParams(audio_in_sample_rate=wire.SAMPLE_RATE, audio_out_sample_rate=wire.SAMPLE_RATE),
         enable_rtvi=False,
         idle_timeout_secs=None,

@@ -3,6 +3,8 @@ voice turn through stand-in speech-to-text and text-to-speech, with no audio or 
 
 from collections.abc import Iterator
 
+import pytest
+
 from cooking.commands import respond
 from cooking.recipe import SCRAMBLED_EGGS
 from cooking.session import Reply, Session
@@ -61,6 +63,39 @@ def test_a_blank_transcript_is_not_a_turn() -> None:  # AC 2
     session, counting = started(), CountingRespond()
     assert handle(session, "  ", respond=counting) is None
     assert counting.calls == []
+
+
+def test_speech_with_no_command_gets_no_reply() -> None:  # AC 14, decision 019
+    session, counting = started(), CountingRespond()
+    assert handle(session, "We have several reports on the incident.", respond=counting) is None
+    assert counting.calls == [] and session.step == 1
+
+
+def test_the_command_sentence_is_picked_out_of_what_was_heard() -> None:  # AC 14, decision 019
+    session, counting = started(), CountingRespond()
+    reply = handle(session, "Good night. Next.", respond=counting)
+    assert counting.calls == ["Next."]
+    assert reply == respond(started(), "next")
+
+
+@pytest.mark.parametrize("heard", ["Good night, next.", "Okay; next", "Good night. Next."])
+def test_a_command_joined_by_a_comma_is_picked_out(heard: str) -> None:  # AC 14, decision 019
+    # Speech-to-text often joins background speech and the command with a comma.
+    session, counting = started(), CountingRespond()
+    assert handle(session, heard, respond=counting) == respond(started(), "next")
+    assert len(counting.calls) == 1
+
+
+def test_a_clause_must_still_match_the_rules_exactly() -> None:  # AC 14, decision 019
+    session, counting = started(), CountingRespond()
+    assert handle(session, "Next time, we will go back to the house.", respond=counting) is None
+    assert counting.calls == []
+
+
+def test_the_last_command_said_is_the_one_answered() -> None:  # AC 14, decision 019
+    session, counting = started(), CountingRespond()
+    handle(session, "Next. Go back!", respond=counting)
+    assert counting.calls == ["Go back!"]
 
 
 def test_a_voice_turn_goes_through_both_interfaces() -> None:  # AC 2
