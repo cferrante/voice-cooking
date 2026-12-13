@@ -4,7 +4,9 @@ Date: 2026-12-13
 
 ## Status
 
-Accepted
+Superseded by 016
+
+Replaced by [decision 016](016-pipecat-over-websocket.md): Pipecat in one process.
 
 ## Decision
 

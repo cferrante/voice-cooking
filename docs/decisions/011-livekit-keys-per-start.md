@@ -4,7 +4,10 @@ Date: 2026-12-13
 
 ## Status
 
-Accepted
+Superseded by 016
+
+Replaced by [decision 016](016-pipecat-over-websocket.md): with one process on the loopback address there
+is no LiveKit key pair to hold.
 
 ## Decision
 

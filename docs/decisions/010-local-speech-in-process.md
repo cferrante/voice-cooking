@@ -13,6 +13,10 @@ voice `en_US-lessac-medium`) run as adapters inside the agent's process, behind 
 Agents' speech interfaces, with Silero voice-activity detection finding the end of speech
 because Whisper doesn't stream.
 
+Updated 2026-12-13: the agent is a Pipecat pipeline ([decision 016](016-pipecat-over-websocket.md)), not
+LiveKit Agents, and the two engines sit behind this repo's own `Transcriber` and `Synthesizer`
+interfaces ([decision 017](017-voice-parts-behind-own-interfaces.md)); Silero comes inside Pipecat's package.
+
 ## Why
 
 | Force | What it means here |

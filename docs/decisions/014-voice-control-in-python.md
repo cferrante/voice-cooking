@@ -12,6 +12,11 @@ The commands that start, stop and report on the voice parts, and the page's toke
 are a Python module (`python -m voice start | stop | status`), in the same package and
 toolchain as the voice agent.
 
+Updated 2026-12-13: with one agent process ([decision 016](016-pipecat-over-websocket.md)) there is no server to
+start beside it, no key pair and no token endpoint; the commands start, stop and report on
+that one process, which serves the page itself. The reasons below that name `livekit-api`
+and keys applied to the design this replaced; the choice of Python stands on the first two.
+
 ## Why
 
 | Force | What it means here |
