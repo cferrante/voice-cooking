@@ -25,3 +25,12 @@ verify: workflow-audit
 .PHONY: workflow-audit
 workflow-audit:
 	@zizmor --offline --quiet $(WORKFLOW_DIR)
+
+# make setup also installs the agent's Python packages from uv.lock (AC 11 of step 002), so the
+# agent's first start downloads nothing. A prerequisite runs before setup's own recipe, so this
+# installs the pinned Python and uv first; mise which names their files without installing more.
+setup: py-sync
+.PHONY: py-sync
+py-sync:
+	@mise install --locked python uv
+	@UV_PYTHON_DOWNLOADS=never "$$(mise which uv)" sync --locked --python "$$(mise which python)"
