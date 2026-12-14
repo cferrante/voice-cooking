@@ -17,3 +17,11 @@ verify: py-model-check
 .PHONY: py-model-check
 py-model-check:
 	@PYTHONDONTWRITEBYTECODE=1 mise run --quiet py:test-models
+
+# A security audit of the workflow files (decision 020), offline, so it needs no token: beside
+# the workflow lint in make verify.
+WORKFLOW_DIR ?= .github/workflows
+verify: workflow-audit
+.PHONY: workflow-audit
+workflow-audit:
+	@zizmor --offline --quiet $(WORKFLOW_DIR)
