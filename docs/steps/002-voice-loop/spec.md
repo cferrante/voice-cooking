@@ -97,3 +97,4 @@ Download sizes, x86-64 Linux, Python 3.14 wheels (PyPI, GitHub and Hugging Face 
 | The agent's web server: FastAPI and uvicorn, at Mealie's versions | [018](../../decisions/018-web-server-fastapi-uvicorn.md) |
 | By voice, only a command gets a reply or interrupts one | [019](../../decisions/019-voice-answers-commands-only.md) |
 | CI caches the pinned tools and models, saved from main only; zizmor audits the workflows | [020](../../decisions/020-ci-cache-and-workflow-audit.md) |
+| The voice agent turns off onnxruntime's telemetry before anything imports it | [021](../../decisions/021-onnxruntime-telemetry-off.md) |

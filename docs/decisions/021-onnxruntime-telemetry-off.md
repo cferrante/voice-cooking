@@ -30,7 +30,7 @@ first.
 |---|---|
 | Money and downloads | None |
 | A global side effect | Importing `voice` changes its own process's environment, and so that of any child process it starts. That is the intent: nothing the agent runs should send telemetry |
-| A later onnxruntime | Could rename the switch or add another endpoint. The connection test of criterion 8 watches the running agent, so it fails if that happens |
+| A later onnxruntime | Could rename the switch or add another endpoint. The connection test of criterion 8 watches the running agent for 15 s, so it fails on a connection like this one, which stays open; it samples every 0.25 s, so a connection opened and closed between two samples isn't seen |
 | Not covered | A program that imports onnxruntime before it imports `voice`; none in this repo does |
 
 ## Options rejected
