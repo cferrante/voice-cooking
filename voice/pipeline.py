@@ -6,6 +6,10 @@ Silero voice detection marks each utterance; the conversation answers it on its 
 thread, as speech to text and text to speech block. When what was heard holds a command, any
 reply still being made or played stops first (decision 019): it is closed, Pipecat drops the
 audio it holds, and the page drops what it holds. Speech with no command stops nothing.
+
+When a timer is running, a task waits for its end and then speaks it, stopping any reply as a
+command would; a command cuts the announcement short like any reply (decision 025). The task
+ends with the page.
 """
 
 import asyncio
@@ -35,7 +39,7 @@ from pipecat.serializers.base_serializer import FrameSerializer
 from pipecat.transports.websocket.fastapi import FastAPIWebsocketParams, FastAPIWebsocketTransport
 from pipecat.workers.runner import WorkerRunner
 
-from voice import utterance, wire
+from voice import timer_watch, utterance, wire
 from voice.conversation import Conversation, Event, Heard, Said, Speak
 
 
@@ -73,6 +77,7 @@ class CookingProcessor(FrameProcessor):
         self._talk = conversation
         self._thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="conversation")
         self._reply: asyncio.Task[None] | None = None
+        self._timer: asyncio.Task[None] | None = None  # waits for the running timer's end
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
@@ -115,11 +120,23 @@ class CookingProcessor(FrameProcessor):
             await self.push_frame(to_page("heard", text=event.text, command=event.command))
         elif isinstance(event, Said):
             await self.push_frame(to_page("reply", text=event.text, step=self._talk.session.step))
+            await self._watch_timer()
         elif isinstance(event, Speak):
             frame = OutputAudioRawFrame(audio=event.pcm, sample_rate=event.sample_rate, num_channels=1)
             await self.push_frame(frame)
 
-    async def _interrupt(self) -> None:
+    async def _watch_timer(self) -> None:
+        """Starts waiting for the running timer's end, if one runs and nothing waits for it yet."""
+        ends = await self._on_thread(self._talk.timer_ends_ns)
+        if ends is not None and (self._timer is None or self._timer.done()):
+            self._timer = asyncio.create_task(timer_watch.announce_at_end(ends, self._talk.clock_ns, self._announce))
+
+    async def _announce(self) -> None:
+        await self._interrupt("the timer ended")
+        self._reply = asyncio.current_task()
+        await self._send(self._talk.timer_end())
+
+    async def _interrupt(self, reason: str = "a command was heard") -> None:
         """Stops the reply being made, if any, and the audio of any reply still playing."""
         earlier = self._reply
         if earlier is not None and not earlier.done():
@@ -130,11 +147,12 @@ class CookingProcessor(FrameProcessor):
                 pass
         await self.broadcast_interruption()  # Pipecat drops the reply audio it holds
         await self.push_frame(to_page("stop"))  # and the page drops what it holds
-        logger.info("reply stopped: a command was heard")
+        logger.info(f"reply stopped: {reason}")
 
     async def cleanup(self) -> None:
-        if self._reply is not None:
-            self._reply.cancel()
+        for task in (self._reply, self._timer):
+            if task is not None:
+                task.cancel()
         await super().cleanup()
         self._thread.shutdown(wait=False, cancel_futures=True)
 

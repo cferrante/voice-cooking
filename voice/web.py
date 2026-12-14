@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from loguru import logger
 
 from cooking.__main__ import log_path
+from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.turnlog import Turn
 from voice import pipeline
 from voice.control import HOST
@@ -58,7 +59,7 @@ def turn_writer(path: Path) -> Callable[[Turn], None]:
     return write
 
 
-def make_app(port: int, speech: Callable[[], Speech], turn_log: Path) -> FastAPI:
+def make_app(port: int, speech: Callable[[], Speech], turn_log: Path, recipe: Recipe = SCRAMBLED_EGGS) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     origins = allowed_origins(port)
     write_turn = turn_writer(turn_log)
@@ -100,7 +101,9 @@ def make_app(port: int, speech: Callable[[], Speech], turn_log: Path) -> FastAPI
             await websocket.send_json({"type": "error", "text": text})
             await websocket.close(code=1011)  # 1011: the server hit an error
             return
-        await pipeline.run(websocket, sorted(origins), Conversation(transcriber, synthesizer, write_turn))
+        await pipeline.run(
+            websocket, sorted(origins), Conversation(transcriber, synthesizer, write_turn, recipe=recipe)
+        )
 
     return app
 
@@ -108,11 +111,17 @@ def make_app(port: int, speech: Callable[[], Speech], turn_log: Path) -> FastAPI
 class Agent:
     """The agent's web server on `port`, loopback only."""
 
-    def __init__(self, port: int, speech: Callable[[], Speech] = local_speech, turn_log: Path | None = None) -> None:
+    def __init__(
+        self,
+        port: int,
+        speech: Callable[[], Speech] = local_speech,
+        turn_log: Path | None = None,
+        recipe: Recipe = SCRAMBLED_EGGS,  # the built-in one (decision 007); tests pass a shorter one
+    ) -> None:
         log = turn_log or Path(log_path(None, os.environ))
         # A message is at most one second of audio (voice.wire); uvicorn refuses anything far larger.
         config = uvicorn.Config(
-            make_app(port, speech, log), host=HOST, port=port, log_level="info", ws_max_size=64 * 1024
+            make_app(port, speech, log, recipe), host=HOST, port=port, log_level="info", ws_max_size=64 * 1024
         )
         self._server = uvicorn.Server(config)
 

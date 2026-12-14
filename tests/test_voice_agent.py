@@ -14,7 +14,7 @@ import pytest
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import ClientConnection, connect
 
-from cooking.recipe import SCRAMBLED_EGGS
+from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import Session
 from tests.speech import spoken
 from tests.standins import StandInSynthesizer, StandInTranscriber
@@ -41,9 +41,9 @@ class Loader:
         return self.make()  # type: ignore[no-any-return]
 
 
-def run_agent(loader: Loader, log: Path) -> Iterator[int]:
+def run_agent(loader: Loader, log: Path, recipe: Recipe = SCRAMBLED_EGGS) -> Iterator[int]:
     port = spare_port()
-    agent = web.Agent(port, speech=loader, turn_log=log)
+    agent = web.Agent(port, speech=loader, turn_log=log, recipe=recipe)
     thread = threading.Thread(target=agent.run, daemon=True)
     thread.start()
     deadline = time.monotonic() + 10
@@ -271,3 +271,78 @@ def test_a_command_inside_background_speech_is_answered(models: tuple[int, Synth
         heard.wait_for("reply")
         heard.say(spoken("Good night. Next.", piper) + b"\x00\x00" * SAMPLE_RATE)
         assert heard.wait_for("reply", count=2)["step"] == 2
+
+
+# A recipe whose first step times 6 seconds, and whose second takes far longer than that to say,
+# so the timer ends while step 2 is being spoken (step 003, AC 6, 7 and 10).
+TIMED = Recipe(
+    title="Timer check",
+    ingredients=(),
+    steps=(
+        "Leave it for 6 seconds.",
+        "Stir it slowly from the edge to the centre, then all the way round the pan, then once more "
+        "from the edge to the centre, keeping the heat low and the spoon moving, and taste it twice "
+        "before you take the pan off the heat and set it down on a board to rest.",
+    ),
+)
+TIMED_DONE = "The step 1 timer is done."
+
+
+@pytest.fixture(scope="module")
+def timed(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[int, Synthesizer, Path]]:
+    """One agent on the timed recipe, with Whisper and Piper."""
+    from voice.stt_whisper import WhisperTranscriber
+    from voice.tts_piper import PiperSynthesizer
+
+    piper = PiperSynthesizer.installed()
+    log = tmp_path_factory.mktemp("timed") / "turns.jsonl"
+    for port in run_agent(Loader(lambda: (WhisperTranscriber.installed(), piper)), log, recipe=TIMED):
+        yield port, piper, log
+
+
+def timer_lines(log: Path, timeout: float = 10) -> list[dict[str, Any]]:
+    """The log's timer lines, once there is one: it is written when the announcement ends or is
+    cut short, which may be after the page has closed."""
+    deadline = time.monotonic() + timeout
+    while not (found := [x for x in lines(log) if x["source"] == "timer"]) and time.monotonic() < deadline:
+        time.sleep(0.1)
+    return found
+
+
+def at(heard: Listening, kind: str, text: str) -> float:
+    """When the first message of `kind` whose text starts with `text` arrived."""
+    return next(t for t, m in heard.messages if m["type"] == kind and m.get("text", "").startswith(text))
+
+
+@pytest.mark.model
+def test_the_timer_end_is_heard_on_time_and_stops_a_reply(timed: tuple[int, Synthesizer, Path]) -> None:  # AC 6, 7
+    port, piper, log = timed
+    with page(port) as ws:
+        heard = Listening(ws)
+        heard.wait_for("reply")
+        heard.say(spoken("start the timer", piper) + b"\x00\x00" * SAMPLE_RATE)
+        heard.wait_for("reply", count=2)
+        heard.say(spoken("next", piper) + b"\x00\x00" * SAMPLE_RATE)
+        heard.wait_for("reply", count=3)  # step 2, long to say, playing when the timer ends
+        heard.wait_for("reply", count=4, timeout=30)
+        started = at(heard, "reply", "Timer started for step 1: 6 seconds.")
+        step_2 = at(heard, "reply", "Step 2 of 2")
+        ended = at(heard, "reply", TIMED_DONE)
+        assert 6.0 - 0.5 <= ended - started <= 6.0 + 1.0  # within 1 s of its end
+        assert any(step_2 < t <= ended for t, m in heard.messages if m["type"] == "stop")  # step 2 cut short
+        (line,) = timer_lines(log)  # the page still open: the announcement runs to its end
+    assert (line["action"], line["reply"], line["timer_step"], line["step_before"]) == ("timer_done", TIMED_DONE, 1, 2)
+
+
+@pytest.mark.model
+def test_a_closed_page_leaves_its_timer_unspoken(timed: tuple[int, Synthesizer, Path]) -> None:  # AC 10
+    port, piper, log = timed
+    before = len(lines(log))
+    with page(port) as ws:
+        heard = Listening(ws)
+        heard.wait_for("reply")
+        heard.say(spoken("start the timer", piper) + b"\x00\x00" * SAMPLE_RATE)
+        heard.wait_for("reply", count=2)
+    time.sleep(8.0)  # past the timer's end
+    after = lines(log)[before:]
+    assert [x["action"] for x in after] == ["timer_start"], "a closed page's timer was spoken or logged"

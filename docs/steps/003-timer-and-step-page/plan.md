@@ -37,7 +37,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 003.9 | A timer past its end isn't running, and no time is spoken negative | `tests/test_session_timer.py`: a start 0 s, 2 s and 3 h after the end starts a new timer; `spoken` refuses a negative time (AC 4) | Tests pass; one break caught; the manual check that found it passes | ✅ |
 | 003.4 | Timer lines in the turn log | `tests/test_turnlog_timer.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | ✅ |
 | 003.5 | The timer in text mode | `tests/test_text_mode_timer.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | ✅ |
-| 003.6 | The agent announces the timer's end | `tests/test_voice_conversation.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | Not started |
+| 003.6 | The agent announces the timer's end | `tests/test_voice_timer.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | ✅ |
 | 003.7 | The step page | `tests/test_voice_wire.py`: the messages carry the step's text and the timer's step and end on start, every reply, and the timer's start and end (AC 8) | Tests pass; one break caught | Not started |
 | 003.8 | The recipe cooked end to end by voice | None: a manual check, every step and the timer by voice, the page beside it; README's commands and Status | Manual check passed (AC 6, 7, 8); M1's outcome holds | Not started |
 
@@ -96,6 +96,15 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.5 | Break: the failed timer-line write ignored | 1 failed: the error printed twice |
 | 003.5 | Real clock | 21 s wait through `python3 -B -m cooking`: the end printed and logged before the next reply |
 | 003.5 | Manual check | Passed 2026-12-14; its steps are in the pull request |
+| 003.6 | Failed first | 9 failed: no `timer_ends_ns`, `timer_end`; `announce_at_end` not written. Spoken: no fourth reply, the end never said |
+| 003.6 | Passes | 10 fast tests, `make verify-fast` 249 passed; 2 spoken tests, `make verify` green in 73 s |
+| 003.6 | Measured | Spoken test: the end heard within 6 s − 0.5 to + 1 of the start's reply; logged 6 s after the start |
+| 003.6 | Break: one sleep, no second wait | 1 failed: woken early, it never announces |
+| 003.6 | Break: logged only when spoken to its end | 1 failed |
+| 003.6 | Break: the cook's step logged as the timer's | 1 failed |
+| 003.6 | Break: the end stops no reply | 1 failed (spoken) |
+| 003.6 | Break: a closed page's timer task left running | 1 failed, once the check ran inside the event loop: `asyncio.run` cancels leftover tasks and hid it |
+| 003.6 | Passed first time | A closed page's timer unspoken and unlogged (spoken); the shut conversation thread also stops it, so the cancel test above is the proof |
 
 ## Deviations
 
@@ -103,6 +112,8 @@ What each row's checks showed, one check per line: results and pointers only.
 |---|---|---|
 | 1 | The Evidence table has one line per check (`ID`, `Check`, `Result`), not one cell per row as in [the plan template](../000-template/plan.md) and step 002 | A cell holding every check grew past 600 characters and wrapped; one check per line reads down the Check column. Step 002's plan stays as it is |
 | 2 | 003.3 makes `now_ns` a required argument of `respond`, so text mode and the voice handler pass their monotonic clock in this row, before 003.5 and 003.6 | A default would let a caller that forgets the time start a timer at 0; required, mypy names every caller. Text mode's and the conversation's time are first tested in 003.5 and 003.6 |
+| 3 | `web.Agent` takes a `recipe` argument, the built-in one by default | The spoken timer tests use a recipe with a 6-second step, so `make verify` waits seconds, not the built-in 20 |
+| 4 | The spoken timer tests say "start the timer", not "start timer" | Whisper hears Piper's "start timer" as "Star Timer"; how to handle it is open |
 
 ## Review findings
 

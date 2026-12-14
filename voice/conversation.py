@@ -119,6 +119,30 @@ class Conversation:
                 )
             )
 
+    @property
+    def clock_ns(self) -> Callable[[], int]:
+        """The monotonic clock the timer runs on: the one its start was read from."""
+        return self._clock
+
+    def timer_ends_ns(self) -> int | None:
+        """When the running timer ends, on `clock_ns`; None with no timer running."""
+        return None if self.session.timer is None else self.session.timer.ends_ns
+
+    def timer_end(self) -> Generator[Event]:
+        """The timer's end, said and spoken, once it has come; nothing before. It isn't the
+        cook's turn, so it is logged as a timer line, once, even when a command cuts it short."""
+        timer = self.session.timer
+        done = self.session.timer_done(self._clock())
+        if timer is None or done is None:
+            return
+        try:
+            yield Said(done.text)
+            yield from self._spoken(done.text)
+        finally:
+            self._write_turn(
+                Turn.timer_done(time=self._now(), reply=done.text, step=self.session.step, timer_step=timer.step)
+            )
+
     def _spoken(self, text: str) -> Iterator[Speak]:
         rate = self._synthesizer.sample_rate
         for pcm in self._synthesizer.synthesize(text):
