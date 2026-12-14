@@ -6,22 +6,53 @@ Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID i
 deviations and review findings; every acceptance criterion has a row and a test. A status of
 ✅ counts as Done.
 
+## Approach
+
+| Part | How |
+|---|---|
+| Layout | A new module `cooking/timer.py` reads a step's length ([023](../../decisions/023-timer-length-from-step-text.md)) and holds the one timer; `Session` gains the timer, `commands.py` the timer command ([024](../../decisions/024-timer-started-by-command.md)) |
+| Time | Monotonic nanoseconds, passed in as `now_ns` by text mode and the voice agent; `cooking/` reads no clock ([025](../../decisions/025-timer-in-core-time-passed-in.md)). Tests pass numbers |
+| Voice | The agent runs one task per connection that sleeps until the timer's end, then speaks it as a reply would be spoken, stopping one that is playing; the task is cancelled when the connection closes |
+| Page | The reply message gains the step's text and the timer (its step and its end); the page counts down from the end it is sent, so no message per second |
+| Test-first | Each row's tests are written first and seen failing for the right reason, then the code; then one break per row proves a test catches it |
+
+## Known pitfalls, handled up front
+
+| Pitfall | Handled in |
+|---|---|
+| A wall-clock change (NTP, a laptop waking) moving the timer | 003.2: monotonic time only; `datetime` stays for the log's `time` field |
+| A timer announced twice, or once per poll | 003.2: the session clears the timer when it reports the end; a test checks a second check after the end gives nothing |
+| A number in a step that isn't a length ("4 eggs", "medium-low heat") read as one | 003.1: a length needs a unit right after the number; every step of the built-in recipe is a test case |
+| A timer task left running after the page closes | 003.6: cancelled in `finally`; the test closes the connection and checks the task is done and nothing is logged (AC 10) |
+| A test that waits for real time | Fake clock throughout; the agent's sleep is injected so its test runs in milliseconds |
+| The page's countdown drifting from the agent's | 003.7: the page shows the agent's end time, and the announcement, not the page, is the signal |
+
 ## Work
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 003.1 |  |  |  | Not started |
+| 003.1 | A step's length from its text, by fixed rules | `tests/test_timer.py`: each built-in step's length (3 → 20 s, 5 → 2 min with its range, others none), and forms: "1 minute", "45 seconds", "2-3 minutes", "1 hour", "4 large eggs" none (AC 1) | Tests pass; one break caught | Not started |
+| 003.2 | One timer in the session, time passed in | `tests/test_session.py`: start with a length, start with none, start while one runs (time left), the timer survives next and back, the end reported once (AC 2-5, 11) | Tests pass; one break caught | Not started |
+| 003.3 | The timer command | `tests/test_respond.py`: the four forms start the timer through `respond`, and `is_command` takes them (AC 2) | Tests pass; one break caught | Not started |
+| 003.4 | Timer lines in the turn log | `tests/test_turnlog.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | Not started |
+| 003.5 | The timer in text mode | `tests/test_text_mode.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | Not started |
+| 003.6 | The agent announces the timer's end | `tests/test_voice_conversation.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | Not started |
+| 003.7 | The step page | `tests/test_voice_wire.py`: the messages carry the step's text and the timer's step and end on start, every reply, and the timer's start and end (AC 8) | Tests pass; one break caught | Not started |
+| 003.8 | The recipe cooked end to end by voice | None: a manual check, every step and the timer by voice, the page beside it; README's commands and Status | Manual check passed (AC 6, 7, 8); M1's outcome holds | Not started |
 
 ## Evidence
 
-What each row's checks showed: the failing run, the break, the passing run, and any
-measurement.
+What each row's checks showed, as **Failed first / Passes / Breaks caught / Measured**: results
+and pointers only.
 
 | ID | Evidence |
 |---|---|
 | 003.1 |  |
 
 ## Deviations
+
+| # | Deviation | Why |
+|---|---|---|
 
 ## Review findings
 
