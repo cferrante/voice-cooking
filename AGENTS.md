@@ -8,6 +8,9 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - `python3 -B -m cooking [--log PATH]`: a session in text mode on the built-in recipe; the
   turn log goes to `--log`, else `TURN_LOG`, else `./turns.jsonl`.
+- `uv run --locked python -B -m voice start|status|stop`: the voice agent in the background,
+  on `VOICE_PORT` (default 7890); its log is `.voice/agent.log`. `serve` is internal: `start`
+  runs it.
 - `make setup`: once per clone; needs mise. Installs the tools `mise.toml` pins, from
   `mise.lock` (a tool change: edit `mise.toml`, run `mise lock --platform linux-x64`,
   commit both).

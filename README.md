@@ -8,7 +8,8 @@ recipe, saying so when the recipe doesn't.
 
 ## Status
 
-A cook can follow the built-in recipe by typing commands, and by voice in the browser while voice is being finished.
+A cook can follow the built-in recipe by typing commands, or by voice in the browser; the voice
+step is in review before it merges.
 
 | Part | State |
 |---|---|
@@ -42,16 +43,31 @@ compiled files into the source folders.
 
 ## By voice
 
+The voice agent runs in the background and serves a page to the browser, on the same machine.
+It needs `make setup` first: it refuses to start, naming what's missing, until the speech
+models are installed.
+
 ```sh
-uv run --locked python -B -m voice start    # then open http://localhost:7890 and press Start
-uv run --locked python -B -m voice status
-uv run --locked python -B -m voice stop
+uv run --locked python -B -m voice start    # prints: voice: serving http://localhost:7890 (pid N)
+uv run --locked python -B -m voice status   # running, or not running
+uv run --locked python -B -m voice stop     # prints: voice: stopped (pid N)
 ```
 
-The agent listens on the loopback address only, on the port `VOICE_PORT` (default 7890), and
-serves only its own page. Speech is turned into text by Whisper and replies are spoken by
-Piper, both on the CPU in the agent's process, from the models `make setup` installs. The first connection loads the models, which takes a few seconds. Only a command gets a
-reply, so background speech is ignored; a command said over a reply stops it. The agent's own log is in `.voice/agent.log` (`VOICE_STATE_DIR`).
+1. Open `http://localhost:7890` in Chrome or Edge, press **Start** and allow the microphone.
+   The first connection loads the models, a few seconds; then the recipe's start is spoken.
+2. Say a command from the table above, in the same words: "next", "how much butter?". The page
+   lists what was heard and the reply, and shows the current step.
+3. Press **Stop** to end the session, then stop the agent.
+
+| Behaviour | Detail |
+|---|---|
+| Only a command gets a reply | Background speech is ignored, and logged as `unknown`; a command within it is still answered |
+| A command said over a reply stops it | Speech that holds no command doesn't |
+| Nothing leaves the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the loopback address only and accepts only its own page. No outside connection was seen during a session ([decision 021](docs/decisions/021-onnxruntime-telemetry-off.md) turns off a library's telemetry) |
+| A reply starts about 2 s after the cook stops | Median 2.01 s, 95th percentile 2.45 s, over 23 spoken commands on Ubuntu 26.04, x86-64, 8 cores; 0.8 s of it is the silence that ends an utterance |
+
+Settings: `VOICE_PORT` (default 7890) and `VOICE_STATE_DIR` (default `.voice/`, which holds
+the agent's log, `agent.log`). Spoken turns go to the turn log below.
 
 ## The turn log
 
