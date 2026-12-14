@@ -10,26 +10,24 @@ Each choice between real options has its own record in [decisions/](decisions/),
 %% One box per part, top to bottom; parts outside the system are dashed. Update this diagram
 %% in the same commit as a decision that adds a part or changes how data flows.
 flowchart TB
-  cook([Home cook]) -->|typed command| session[Cooking session]
-  cook -->|speaks| page[Browser page]
-  page -->|audio over a WebSocket, loopback only| agent[Voice agent: speech to text, text to speech]
-  agent -->|spoken reply| page
-  page -->|plays the reply| cook
-  agent -->|transcribed command| session
-  session -->|reply text| agent
-  session -->|reply| cook
-  session -->|one line per turn| log[(Turn log)]
-  models[(Speech models, installed by make setup)] -->|loaded once| agent
-  mealie[/Mealie, from the second milestone/]:::outside -.->|recipe, through its API| session
+  cook([Home cook]) <-->|types, reads| session[Cooking session]
+  cook <-->|speaks, hears| page[Browser page]
+  page <-->|audio| agent[Voice agent]
+  agent <-->|command, reply| session
+  models[(Speech models)] -->|loaded| agent
+  session -->|typed turns| log[(Turn log)]
+  agent -->|voice turns| log
+  mealie[/Mealie, from the second milestone/]:::outside -.->|recipes| session
   classDef outside stroke-dasharray: 5 5
 ```
 
 A home cook types a command, or says it to a page in the browser. The page streams the audio
-over a WebSocket to the voice agent, one process on the same machine, which turns speech into
-text and passes it to the cooking session; the session matches the command, moves through the
-recipe, replies, and appends the turn to the turn log. The agent speaks the reply back through
-the page. The first milestone uses one recipe built into the program; Mealie supplies recipes
-from the second.
+over a WebSocket, on the loopback address only, to the voice agent, one process on the same
+machine, which turns speech into text with the speech models `make setup` installs, loaded once,
+and passes it to the cooking session. The session matches the command, moves through the
+recipe and replies; the agent speaks the reply back through the page. Every turn is appended to
+the turn log: typed turns by text mode, spoken ones by the agent. The first milestone uses one
+recipe built into the program; Mealie supplies recipes, through its API, from the second.
 
 ## Top ten
 
