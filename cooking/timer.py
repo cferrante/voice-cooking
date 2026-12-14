@@ -27,3 +27,25 @@ def length_in(step: str) -> Length | None:
         return None
     numbers = [int(found["low"])] + ([int(found["high"])] if found["high"] else [])
     return Length(seconds=min(numbers) * _SECONDS[found["unit"].lower()], said=found[0])
+
+
+@dataclass(frozen=True)
+class Timer:
+    step: int  # the step it was started on, which the cook may since have left
+    seconds: int
+    said: str  # the recipe's words for its length
+    ends_ns: int  # on the caller's monotonic clock, in nanoseconds
+
+    def ranged(self) -> str:
+        """What a reply adds when the recipe gives a range, so the cook knows to judge."""
+        return f" The recipe says {self.said}." if spoken(self.seconds) != self.said else ""
+
+
+def spoken(seconds: int) -> str:
+    """A number of seconds as a cook hears it: "2 minutes", "1 minute 5 seconds"."""
+    parts = []
+    for unit, size in (("hour", 3600), ("minute", 60), ("second", 1)):
+        count, seconds = divmod(seconds, size)
+        if count:
+            parts.append(f"{count} {unit}" + ("s" if count != 1 else ""))
+    return " ".join(parts) or "0 seconds"

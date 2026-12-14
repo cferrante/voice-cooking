@@ -1,0 +1,121 @@
+"""The one timer in the session, with the time passed in: AC 2-5 and 11 of step 003
+(decisions 024 and 025)."""
+
+import ast
+from pathlib import Path
+
+import pytest
+
+from cooking.recipe import SCRAMBLED_EGGS
+from cooking.session import Session
+from cooking.timer import Timer
+
+S = 1_000_000_000  # nanoseconds in a second
+T0 = 5 * S  # any start time: a monotonic clock starts at no particular value
+CORE = Path(__file__).resolve().parent.parent / "cooking"
+
+
+@pytest.fixture
+def session() -> Session:
+    return Session(SCRAMBLED_EGGS)
+
+
+def on_step(session: Session, step: int) -> Session:
+    session.step = step
+    return session
+
+
+def test_start_on_a_step_with_a_length(session: Session) -> None:  # AC 2
+    reply = on_step(session, 3).start_timer(T0)
+    assert reply.action == "timer_start"
+    assert reply.text == "Timer started for step 3: 20 seconds."
+    assert session.timer == Timer(step=3, seconds=20, said="20 seconds", ends_ns=T0 + 20 * S)
+
+
+def test_start_on_a_range_times_its_shorter_end_and_says_the_range(session: Session) -> None:  # AC 1, 2
+    reply = on_step(session, 5).start_timer(T0)
+    assert reply.text == "Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes."
+    assert session.timer is not None and session.timer.ends_ns == T0 + 120 * S
+
+
+@pytest.mark.parametrize("step", [1, 2, 4, 6])
+def test_start_on_a_step_with_no_length(session: Session, step: int) -> None:  # AC 3
+    reply = on_step(session, step).start_timer(T0)
+    assert reply.action == "timer_none"
+    assert reply.text == "The recipe gives no time for this step."
+    assert session.timer is None
+
+
+@pytest.mark.parametrize(
+    ("elapsed_ns", "left"),
+    [
+        (0, "2 minutes"),
+        (1, "2 minutes"),  # time left rounds up, so it never says less than there is
+        (55 * S, "1 minute 5 seconds"),
+        (119 * S, "1 second"),
+    ],
+)
+def test_start_while_one_runs_says_time_left(session: Session, elapsed_ns: int, left: str) -> None:  # AC 4
+    on_step(session, 5).start_timer(T0)
+    running = session.timer
+    reply = on_step(session, 3).start_timer(T0 + elapsed_ns)
+    assert reply.action == "timer_running"
+    assert reply.text == f"The step 5 timer is already running: {left} left."
+    assert session.timer == running
+
+
+def test_the_timer_keeps_running_as_the_cook_moves(session: Session) -> None:  # AC 5
+    on_step(session, 3).start_timer(T0)
+    running = session.timer
+    session.next()
+    session.back()
+    session.back()
+    session.repeat()
+    assert session.timer == running
+    assert session.timer_done(T0 + 20 * S - 1) is None
+
+
+def test_the_end_is_reported_once_naming_its_step(session: Session) -> None:  # AC 2, 6
+    on_step(session, 3).start_timer(T0)
+    session.next()
+    assert session.timer_done(T0 + 20 * S - 1) is None
+    done = session.timer_done(T0 + 20 * S)
+    assert done is not None
+    assert done.action == "timer_done"
+    assert done.text == "The step 3 timer is done."
+    assert session.timer is None
+    assert session.timer_done(T0 + 21 * S) is None  # reported once, not on every check
+
+
+def test_the_end_of_a_range_says_the_range(session: Session) -> None:  # AC 1, 6
+    on_step(session, 5).start_timer(T0)
+    done = session.timer_done(T0 + 120 * S)
+    assert done is not None and done.text == "The step 5 timer is done. The recipe says 2 to 3 minutes."
+
+
+def test_a_new_timer_can_start_once_one_has_ended(session: Session) -> None:  # AC 4
+    on_step(session, 3).start_timer(T0)
+    session.timer_done(T0 + 20 * S)
+    assert on_step(session, 5).start_timer(T0 + 30 * S).action == "timer_start"
+
+
+def test_no_timer_reports_no_end(session: Session) -> None:  # AC 2
+    assert session.timer_done(T0) is None
+
+
+def test_the_core_reads_no_clock() -> None:  # AC 11, decision 025
+    clocks = {"time", "datetime"}
+    readers = {
+        f"{path.name} imports {name}"
+        for path in sorted(CORE.glob("*.py"))
+        if path.name != "__main__.py"  # text mode is an edge: it owns the clock
+        for node in ast.walk(ast.parse(path.read_text()))
+        if isinstance(node, ast.Import | ast.ImportFrom)
+        for name in (
+            [a.name.split(".")[0] for a in node.names]
+            if isinstance(node, ast.Import)
+            else [str(node.module).split(".")[0]]
+        )
+        if name in clocks
+    }
+    assert not readers, f"the session core reads a clock: {sorted(readers)}"

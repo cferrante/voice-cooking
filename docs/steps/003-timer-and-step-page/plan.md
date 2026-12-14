@@ -32,7 +32,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
 | 003.1 | A step's length from its text, by fixed rules | `tests/test_timer.py`: each built-in step's length (3 → 20 s, 5 → 2 min with its range, others none), and forms: "1 minute", "45 seconds", "2-3 minutes", "1 hour", "4 large eggs" none (AC 1) | Tests pass; one break caught | ✅ |
-| 003.2 | One timer in the session, time passed in | `tests/test_session.py`: start with a length, start with none, start while one runs (time left), the timer survives next and back, the end reported once (AC 2-5, 11) | Tests pass; one break caught | Not started |
+| 003.2 | One timer in the session, time passed in | `tests/test_session.py`: start with a length, start with none, start while one runs (time left), the timer survives next and back, the end reported once (AC 2-5, 11) | Tests pass; one break caught | ✅ |
 | 003.3 | The timer command | `tests/test_respond.py`: the four forms start the timer through `respond`, and `is_command` takes them (AC 2) | Tests pass; one break caught | Not started |
 | 003.4 | Timer lines in the turn log | `tests/test_turnlog.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | Not started |
 | 003.5 | The timer in text mode | `tests/test_text_mode.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | Not started |
@@ -50,6 +50,15 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.1 | Passes | 14 tests; `make verify-fast` 185 passed |
 | 003.1 | Break: a range's longer end | 3 failed |
 | 003.1 | Break: no check for a second length | 1 failed: "Bake 1 hour 20 minutes" |
+| 003.2 | Failed first | `ImportError: cannot import name 'Timer'`; then 15 failed: no `start_timer`, `timer_done` |
+| 003.2 | Passed first time | The no-clock guard; the clock break proves it |
+| 003.2 | Passes | 16 tests; `make verify-fast` 201 passed |
+| 003.2 | Break: the end not cleared | 2 failed |
+| 003.2 | Break: time left rounded down | 1 failed |
+| 003.2 | Break: a second start resets the timer | 4 failed |
+| 003.2 | Break: `next` clears the timer | 2 failed |
+| 003.2 | Break: `import time` in `session.py` | The no-clock guard failed |
+| 003.2 | Manual check | Passed 2026-12-14; its steps are in the pull request |
 
 ## Deviations
 
