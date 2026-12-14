@@ -11,17 +11,25 @@ Each choice between real options has its own record in [decisions/](decisions/),
 %% in the same commit as a decision that adds a part or changes how data flows.
 flowchart TB
   cook([Home cook]) -->|typed command| session[Cooking session]
+  cook -->|speaks| page[Browser page]
+  page -->|audio over a WebSocket, loopback only| agent[Voice agent: speech to text, text to speech]
+  agent -->|spoken reply| page
+  page -->|plays the reply| cook
+  agent -->|transcribed command| session
+  session -->|reply text| agent
   session -->|reply| cook
   session -->|one line per turn| log[(Turn log)]
+  models[(Speech models, installed by make setup)] -->|loaded once| agent
   mealie[/Mealie, from the second milestone/]:::outside -.->|recipe, through its API| session
   classDef outside stroke-dasharray: 5 5
 ```
 
-A home cook types a command; the cooking session matches it, moves through the recipe,
-replies, and appends the turn to the turn log. The first milestone uses one recipe built into
-the program; Mealie supplies recipes from the second. In step 002, voice joins: a browser
-page streams the cook's audio over a WebSocket to one agent process on the same machine, which
-turns speech into the same commands text mode reads and speaks the replies.
+A home cook types a command, or says it to a page in the browser. The page streams the audio
+over a WebSocket to the voice agent, one process on the same machine, which turns speech into
+text and passes it to the cooking session; the session matches the command, moves through the
+recipe, replies, and appends the turn to the turn log. The agent speaks the reply back through
+the page. The first milestone uses one recipe built into the program; Mealie supplies recipes
+from the second.
 
 ## Top ten
 
