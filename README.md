@@ -113,8 +113,8 @@ Measured on Ubuntu 26.04, x86-64. Needs:
 
 | Command | When | Result |
 |---|---|---|
-| `make setup` | Once per clone | Installs the tools pinned in `mise.toml`, Python 3.14, uv and the speech models (about 211 MB) included, ending with "setup: done" |
-| `make verify-fast` | Before each commit | Lint and tests; the first run makes `.venv` from `uv.lock` (about 600 MB) |
+| `make setup` | Once per clone | Installs the tools pinned in `mise.toml`, Python 3.14, uv and the speech models (about 211 MB) included, and the Python packages from `uv.lock` into `.venv` (about 600 MB), ending with "setup: done" |
+| `make verify-fast` | Before each commit | Lint and tests |
 | `make verify` | Before a pull request | Every check, the tests that load a speech model included, ending with "verify: all checks passed" |
 
 `make setup` currently prints a deprecation warning for actionlint, the workflow linter. It's
