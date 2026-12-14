@@ -36,7 +36,7 @@ RETIRED = {
 
 
 @pytest.mark.parametrize("module", sorted(ADAPTER_OF))
-def test_voice_package_is_installed(module: str) -> None:
+def test_voice_package_is_installed(module: str) -> None:  # AC 11
     # find_spec locates a package without importing it, so this loads no model and stays fast.
     assert importlib.util.find_spec(module) is not None, f"{module} isn't installed: run uv sync"
 
@@ -63,7 +63,7 @@ def own_files() -> list[Path]:
     return sorted(p for d in OWN_CODE if (ROOT / d).is_dir() for p in (ROOT / d).rglob("*.py"))
 
 
-def test_core_imports_only_the_standard_library() -> None:
+def test_core_imports_only_the_standard_library() -> None:  # AC 13, decision 006
     outside = {
         f"{path.name}: {name}"
         for path in sorted(CORE.glob("*.py"))
@@ -98,7 +98,7 @@ def test_no_retired_import_name_is_used() -> None:  # AC 13
     assert not retired_imports, f"a retired import name: {sorted(retired_imports)}"
 
 
-def test_the_import_check_sees_a_third_party_import() -> None:
+def test_the_import_check_sees_a_third_party_import() -> None:  # AC 13
     assert imported_modules("import numpy\nfrom pipecat.audio import vad\nfrom . import session\n") == {
         "numpy",
         "pipecat",
