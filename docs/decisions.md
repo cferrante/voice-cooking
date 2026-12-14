@@ -65,3 +65,4 @@ Every record in number order, including those superseded.
 | 017 | Voice parts behind this repo's own interfaces | Accepted | [017](decisions/017-voice-parts-behind-own-interfaces.md) |
 | 018 | The agent's web server: FastAPI and uvicorn, at Mealie's versions | Accepted | [018](decisions/018-web-server-fastapi-uvicorn.md) |
 | 019 | By voice, only a command gets a reply or interrupts one | Accepted | [019](decisions/019-voice-answers-commands-only.md) |
+| 020 | CI caches the pinned tools and models, saved from main only; zizmor audits the workflows | Accepted | [020](decisions/020-ci-cache-and-workflow-audit.md) |

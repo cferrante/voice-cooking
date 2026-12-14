@@ -17,7 +17,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
   `mise run py:check` (ruff format and lint, mypy, and pytest without the `model` tests).
 - Python tools: a change to `pyproject.toml`'s `dev` group needs `uv lock`; commit both.
   The first `uv run` makes `.venv` from `uv.lock`.
-- `make verify`: adds the full-history secret scan, workflow lint and the tests marked
+- `make verify`: adds the full-history secret scan, workflow lint and audit (zizmor), and the tests marked
   `model`, which load a speech model (`mise run py:test-models`). CI runs it; run it before
   a pull request.
 - This repo's own targets go in `repo.mk` (`REPO_CHECKS += <target>` adds one to
