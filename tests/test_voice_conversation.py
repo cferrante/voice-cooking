@@ -88,7 +88,7 @@ def test_a_voice_turn_is_logged_with_its_timings() -> None:  # AC 5
     assert turn.stt_us == 10_000
     assert turn.match_us == 10_000
     assert turn.reply_start_us == 40_000
-    assert turn.turn_us >= turn.reply_start_us
+    assert turn.turn_us is not None and turn.turn_us >= turn.reply_start_us
 
 
 def test_silence_is_no_turn() -> None:  # AC 2
@@ -114,7 +114,8 @@ def test_a_reply_cut_short_is_still_logged() -> None:  # AC 6
     reply.close()  # the cook spoke over it
     (turn,) = turns
     assert turn.action == "next" and talk.session.step == 2
-    assert turn.reply_start_us is not None and turn.turn_us >= turn.reply_start_us
+    assert turn.reply_start_us is not None and turn.turn_us is not None
+    assert turn.turn_us >= turn.reply_start_us
 
 
 def test_speech_after_an_interruption_is_a_new_turn() -> None:  # AC 6

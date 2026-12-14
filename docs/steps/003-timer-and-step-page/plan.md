@@ -35,7 +35,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 003.2 | One timer in the session, time passed in | `tests/test_session_timer.py`: start with a length, start with none, start while one runs (time left), the timer survives next and back, the end reported once (AC 2-5, 11) | Tests pass; one break caught | ✅ |
 | 003.3 | The timer command | `tests/test_respond_timer.py`: the four forms start the timer through `respond`, and `is_command` takes them (AC 2) | Tests pass; one break caught | ✅ |
 | 003.9 | A timer past its end isn't running, and no time is spoken negative | `tests/test_session_timer.py`: a start 0 s, 2 s and 3 h after the end starts a new timer; `spoken` refuses a negative time (AC 4) | Tests pass; one break caught; the manual check that found it passes | ✅ |
-| 003.4 | Timer lines in the turn log | `tests/test_turnlog.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | Not started |
+| 003.4 | Timer lines in the turn log | `tests/test_turnlog_timer.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | ✅ |
 | 003.5 | The timer in text mode | `tests/test_text_mode.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | Not started |
 | 003.6 | The agent announces the timer's end | `tests/test_voice_conversation.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | Not started |
 | 003.7 | The step page | `tests/test_voice_wire.py`: the messages carry the step's text and the timer's step and end on start, every reply, and the timer's start and end (AC 8) | Tests pass; one break caught | Not started |
@@ -76,6 +76,14 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.9 | Break: an ended timer still runs | 3 failed |
 | 003.9 | Break: negative times spoken | 3 failed |
 | 003.9 | Manual check | Passed 2026-12-14: a start after the end starts a new timer |
+| 003.4 | Failed first | 6 failed: no `timer_step`, no `Turn.timer_done`, a cook's turn without timings accepted |
+| 003.4 | Passed first time | The start as a cook's turn; the action break proves it |
+| 003.4 | Passes | 7 tests; `make verify-fast` 233 passed |
+| 003.4 | Break: the cook's step logged as the timer's | 1 failed |
+| 003.4 | Break: a timer line may hold timings | 1 failed |
+| 003.4 | Break: a cook's turn may lack timings | 1 failed |
+| 003.4 | Break: the start logged as `timer` | 1 failed |
+| 003.4 | Manual check | Passed 2026-12-14; its steps are in the pull request |
 
 ## Deviations
 
