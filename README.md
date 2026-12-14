@@ -8,14 +8,14 @@ recipe, saying so when the recipe doesn't.
 
 ## Status
 
-A cook can follow the built-in recipe by typing commands, or by voice in the browser; the voice
-step is in review before it merges.
+A cook can follow the built-in recipe by typing commands, or by voice in the browser. A timer
+and a page showing the current step come next.
 
 | Part | State |
 |---|---|
 | Build, checks and CI (`make setup`, `make verify`) | Built |
 | A cooking session in text mode, on one recipe built in | Built (step 001) |
-| The same session by voice in the browser | In progress (step 002) |
+| The same session by voice in the browser | Built (step 002) |
 | One timer, and a page showing the current step | Planned (step 003) |
 | Version 1: one cook, one recipe, in the browser, with recipes from Mealie | Planned, after the first milestone |
 

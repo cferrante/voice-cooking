@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved
+Done
 
 Amended 2026-12-13 for [decision 016](../../decisions/016-pipecat-over-websocket.md), which replaces LiveKit
 with Pipecat, and [decision 017](../../decisions/017-voice-parts-behind-own-interfaces.md), which puts each voice

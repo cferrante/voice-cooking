@@ -1,6 +1,6 @@
 # Step 002: voice loop, plan
 
-Milestone: M1 · Step: 002 · Status: In progress
+Milestone: M1 · Step: 002 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
@@ -61,8 +61,8 @@ Rows are in build order; 002.15 was added with decision 016 and runs second.
 | 002.11 | Measurements: no connection leaves the machine; latency over 20 voice turns | AC 8: the agent's connections, listed during a session, are all local. Break: a stand-in that opens an outside connection | AC 9: median and 95th percentile of `reply_start_us` in Evidence | ✅ 2026-12-13 |
 | 002.16 | A missing model is reported to the cook (AC 15), found by row 002.11: `start` checks that every model is installed before launching the agent; if loading still fails, the page gets an `error` message and the connection closes | AC 15: `start` with an empty model folder fails naming `make setup`, with no agent left; a page whose speech loader fails gets `error`, then a close | The cook is told to run `make setup` | ✅ 2026-12-13 |
 | 002.12 | README (set up, start, use, stop voice; Status), `AGENTS.md` commands, the architecture diagram | None: documents | README Status matches the roadmap; the diagram shows the page and the agent | ✅ 2026-12-13 |
-| 002.13 | Review in a fresh context | Each finding gets an outcome below | All findings have outcomes | Not started |
-| 002.14 | Close the step and merge through a pull request | `make verify` green on the branch tip and in CI | Merged | Not started |
+| 002.13 | Review in a fresh context | Each finding gets an outcome below | All findings have outcomes | ✅ 2026-12-13 |
+| 002.14 | Close the step and merge through a pull request | `make verify` green on the branch tip and in CI | `make verify` green on the branch tip and in CI; the merge itself is recorded by git, since this plan isn't edited after it | ✅ 2026-12-13 |
 
 ## Evidence
 
@@ -85,6 +85,8 @@ measurement.
 | 002.11 | **Failed first:** the started agent opened HTTPS to an outside host, onnxruntime's telemetry ([021](../../decisions/021-onnxruntime-telemetry-off.md)); CI then failed the agent test on a dropped mise variable, fixed in `7bde081`. **Passes:** 4 connection tests, 3 runs in a row, and in CI. **Breaks caught:** UDP tables not read; the switch set only as a default; the switch removed. **Measured** 2026-12-13, 2 voice sessions with background speech, 23 commands: no outside connection in 1,797 samples over 456 s; `reply_start_us` median 2.01 s, 95th percentile 2.45 s; `stt_us` median 0.80 s, 95th percentile 1.28 s. **Limits:** the sockets are sampled every 0.25 s, so a connection opened and closed between two samples isn't seen; the agent test runs 3 turns, and the 20 turns of AC 8 are the voice sessions |
 | 002.16 | **Failed first:** `start` with an empty model folder returned 0; a page whose speech loader failed saw only a dropped connection. **Passes:** `start` names the missing pins and `make setup`, leaving no agent; the page gets `error`, then a close with code 1011, for a missing model and for any other load failure. **Breaks caught:** `start` skipping the check; the page not told. Break 1 at first left its agent running, since the failing test didn't stop it: the test now stops any agent it started. **Measured:** the check adds 132 ms to `start`. **Manual check** 2026-12-13: `start` and the page both say to run `make setup`; a normal start still speaks the recipe; Ctrl+C on `serve`: deviation 6 |
 | 002.12 | **Passes:** the links, README, wording, decisions and roadmap checks. README: voice set up, start, use and stop, its behaviour with the measured latency and no outside connection; Status still In progress until 002.14. `AGENTS.md`: the voice commands, 54 lines. The diagram shows the page, the WebSocket, the agent and the models |
+| 002.13 | **Passes:** the review in a fresh context, given only the branch and this folder: 8 findings, each checked (finding 1 reproduced), each fixed; see Review findings. CI green on `2ebd2c5` |
+| 002.14 | **Passes:** `make verify` on the branch tip and in CI before the merge |
 
 ## Deviations
 
@@ -101,7 +103,7 @@ measurement.
 
 | # | Finding | Outcome |
 |---|---|---|
-| 1 | A command said right after other speech was merged into it or lost: `speech_stopped` was a generator, so the utterance was taken only when the pipeline first read its events | Fixed in `9089c9e`: reproduced, then a test that failed first; the utterance is taken when speech stops |
+| 1 | A command said right after other speech was merged into it or lost: `speech_stopped` was a generator, so the utterance was taken only when the pipeline first read its events | Fixed in `9089c9e`: reproduced, then a test that failed first; the utterance is taken when speech stops. Re-checked by voice: 5 of 5 "next" answered, steps 1 to 6; no background speech was heard that time, so the race itself rests on the test |
 | 2 | `make setup` didn't install the agent's packages (AC 11); the first `uv run` downloaded them | Fixed in `2b9055d`: a test running `make setup` in a fresh copy failed first; `setup` now runs `uv sync --locked` |
 | 3 | Row 002.10 couldn't be done before the merge: its cached CI run comes after it | Fixed (this commit): its Done when is what this step shows; deviation 5 keeps the cached run |
 | 4 | The connection check samples, so a short connection can pass unseen, and decision 021 claimed more; the test runs 3 turns, not 20 | Fixed (this commit): the limits are stated in 021 and row 002.11's Evidence. A check that can't miss needs tracing every system call, not installed; running with no network would block a connection, not show one |
