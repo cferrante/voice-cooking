@@ -18,6 +18,11 @@ installed all 13 tools, the 211 MB of models included, in 8 s, and the whole job
 60 s. The download is cheaper than the Why below assumed, so the cache is kept mainly so that
 CI doesn't depend on Hugging Face being reachable; its saving is measured after the merge.
 
+Updated again 2026-12-13: the first run on `main` saved no cache. The action saves right after
+its own install unless `cache_save_post` is set, and with `install: false` it installs nothing:
+`make setup` does, in a later step. CI now sets `cache_save_post: true`, so the save comes at the
+end of the job, and the workflow test requires it. Pull requests still never save.
+
 ## Why
 
 | Force | What it means here |
