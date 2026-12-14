@@ -30,24 +30,24 @@ def session() -> Session:
     ],
 )
 def test_accepted_forms(session: Session, said: str, action: str) -> None:  # AC 9
-    assert respond(session, said).action == action
+    assert respond(session, said, now_ns=0).action == action
 
 
 @pytest.mark.parametrize(
     "said", ["NEXT", "  Next step  ", "next!", "Go back.", "Repeat that?", "again...", "go   back"]
 )
 def test_case_spaces_and_punctuation_are_ignored(session: Session, said: str) -> None:  # AC 9
-    assert respond(session, said).action != "unknown"
+    assert respond(session, said, now_ns=0).action != "unknown"
 
 
 def test_a_matched_command_moves_the_session(session: Session) -> None:  # AC 2, through respond
-    respond(session, "next")
+    respond(session, "next", now_ns=0)
     assert session.step == 4
 
 
 @pytest.mark.parametrize("said", ["", "   ", "skip ahead", "next next", "nextstep", "sing a song", "how much"])
 def test_anything_else_is_unknown_and_stays(session: Session, said: str) -> None:  # AC 8
-    reply = respond(session, said)
+    reply = respond(session, said, now_ns=0)
     assert reply.action == "unknown"
     assert reply.text == UNKNOWN_REPLY == "I can't do that yet."
     assert session.step == 3
@@ -55,7 +55,7 @@ def test_anything_else_is_unknown_and_stays(session: Session, said: str) -> None
 
 @pytest.mark.parametrize("said", ["how much do I need?", "How much do i need"])
 def test_how_much_with_no_ingredient_is_unknown(session: Session, said: str) -> None:  # AC 8
-    assert respond(session, said).action == "unknown"
+    assert respond(session, said, now_ns=0).action == "unknown"
 
 
 @pytest.mark.parametrize(
@@ -69,7 +69,7 @@ def test_how_much_with_no_ingredient_is_unknown(session: Session, said: str) -> 
     ],
 )
 def test_a_known_ingredient_quotes_its_line(session: Session, said: str, line: str) -> None:  # AC 6
-    reply = respond(session, said)
+    reply = respond(session, said, now_ns=0)
     assert reply.action == "how_much"
     assert reply.text == f"The recipe says: {line}."
     assert reply.source == line
@@ -78,7 +78,7 @@ def test_a_known_ingredient_quotes_its_line(session: Session, said: str, line: s
 
 @pytest.mark.parametrize("said", ["how much egg", "how much eggs", "how much chive", "how much chives"])
 def test_singular_or_plural_names_match(session: Session, said: str) -> None:  # AC 9
-    assert respond(session, said).action == "how_much"
+    assert respond(session, said, now_ns=0).action == "how_much"
 
 
 @pytest.mark.parametrize(
@@ -86,7 +86,7 @@ def test_singular_or_plural_names_match(session: Session, said: str) -> None:  #
 )
 def test_an_unknown_name_gives_no_quantity(session: Session, name: str) -> None:  # AC 7
     # The reply doesn't echo the cook's words, so a number or unit they said never comes back.
-    reply = respond(session, f"how much {name}?")
+    reply = respond(session, f"how much {name}?", now_ns=0)
     assert reply.action == "not_in_recipe"
     assert reply.text == NOT_IN_RECIPE_REPLY == "The recipe doesn't say how much of that."
     assert reply.source is None
@@ -106,5 +106,5 @@ def test_an_unknown_name_gives_no_quantity(session: Session, name: str) -> None:
 def test_is_command_agrees_with_respond(said: str) -> None:  # AC 14, decision 019
     # is_command asks the same rules without changing a session, so voice can pick out the
     # command in what it heard; anything it accepts, respond answers, and nothing else.
-    answered = respond(Session(SCRAMBLED_EGGS), said).action != "unknown"
+    answered = respond(Session(SCRAMBLED_EGGS), said, now_ns=0).action != "unknown"
     assert is_command(said) == answered

@@ -47,8 +47,8 @@ def text_mode_reply(*said: str) -> str:
     session = Session(SCRAMBLED_EGGS)
     session.start()
     for line in said[:-1]:
-        respond(session, line)
-    return respond(session, said[-1]).text
+        respond(session, line, now_ns=0)
+    return respond(session, said[-1], now_ns=0).text
 
 
 def test_connecting_speaks_the_recipe_start_and_logs_no_turn() -> None:  # AC 3

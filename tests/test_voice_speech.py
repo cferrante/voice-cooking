@@ -51,4 +51,4 @@ def test_each_spoken_form_reaches_its_action(
     session.start()
     session.next()  # at step 2, so "back" has somewhere to go
     heard = transcriber.transcribe(spoken(said, synthesizer))
-    assert respond(session, heard).action == action, f"said {said!r}, heard {heard!r}"
+    assert respond(session, heard, now_ns=0).action == action, f"said {said!r}, heard {heard!r}"

@@ -32,8 +32,8 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
 | 003.1 | A step's length from its text, by fixed rules | `tests/test_timer.py`: each built-in step's length (3 → 20 s, 5 → 2 min with its range, others none), and forms: "1 minute", "45 seconds", "2-3 minutes", "1 hour", "4 large eggs" none (AC 1) | Tests pass; one break caught | ✅ |
-| 003.2 | One timer in the session, time passed in | `tests/test_session.py`: start with a length, start with none, start while one runs (time left), the timer survives next and back, the end reported once (AC 2-5, 11) | Tests pass; one break caught | ✅ |
-| 003.3 | The timer command | `tests/test_respond.py`: the four forms start the timer through `respond`, and `is_command` takes them (AC 2) | Tests pass; one break caught | Not started |
+| 003.2 | One timer in the session, time passed in | `tests/test_session_timer.py`: start with a length, start with none, start while one runs (time left), the timer survives next and back, the end reported once (AC 2-5, 11) | Tests pass; one break caught | ✅ |
+| 003.3 | The timer command | `tests/test_respond_timer.py`: the four forms start the timer through `respond`, and `is_command` takes them (AC 2) | Tests pass; one break caught | ✅ |
 | 003.4 | Timer lines in the turn log | `tests/test_turnlog.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | Not started |
 | 003.5 | The timer in text mode | `tests/test_text_mode.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | Not started |
 | 003.6 | The agent announces the timer's end | `tests/test_voice_conversation.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | Not started |
@@ -59,12 +59,20 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.2 | Break: `next` clears the timer | 2 failed |
 | 003.2 | Break: `import time` in `session.py` | The no-clock guard failed |
 | 003.2 | Manual check | Passed 2026-12-14; its steps are in the pull request |
+| 003.3 | Failed first | 14 failed: `respond()` takes no `now_ns`; 4 failed: the forms aren't commands |
+| 003.3 | Passes | 19 tests; mypy names every caller missing the time; `make verify-fast` 220 passed |
+| 003.3 | Break: no timer phrases | 13 failed |
+| 003.3 | Break: `respond` starts the timer at 0 | 5 failed |
+| 003.3 | Break: the handler drops the time | 1 failed |
+| 003.3 | Break: the conversation passes 0 | Not caught: 003.6 tests the conversation's time |
+| 003.3 | Manual check | Passed 2026-12-14; its steps are in the pull request |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
 | 1 | The Evidence table has one line per check (`ID`, `Check`, `Result`), not one cell per row as in [the plan template](../000-template/plan.md) and step 002 | A cell holding every check grew past 600 characters and wrapped; one check per line reads down the Check column. Step 002's plan stays as it is |
+| 2 | 003.3 makes `now_ns` a required argument of `respond`, so text mode and the voice handler pass their monotonic clock in this row, before 003.5 and 003.6 | A default would let a caller that forgets the time start a timer at 0; required, mypy names every caller. Text mode's and the conversation's time are first tested in 003.5 and 003.6 |
 
 ## Review findings
 

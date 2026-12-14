@@ -89,7 +89,7 @@ class Conversation:
         if not transcript.strip():
             return
         before = self.session.step
-        reply = handle(self.session, transcript)
+        reply = handle(self.session, transcript, now_ns=heard)
         matched = self._clock()
         first: int | None = None
         try:

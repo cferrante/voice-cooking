@@ -18,9 +18,9 @@ class CountingRespond:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
-    def __call__(self, session: Session, said: str) -> Reply:
+    def __call__(self, session: Session, said: str, *, now_ns: int) -> Reply:
         self.calls.append(said)
-        return respond(session, said)
+        return respond(session, said, now_ns=now_ns)
 
 
 class StandInTranscriber:
@@ -53,55 +53,55 @@ def started() -> Session:
 
 def test_handle_calls_respond_once_and_returns_its_reply() -> None:  # AC 2
     session, counting = started(), CountingRespond()
-    reply = handle(session, "Next.", respond=counting)
+    reply = handle(session, "Next.", now_ns=0, respond=counting)
     assert counting.calls == ["Next."]
     assert reply is not None and reply.action == "next"
-    assert reply == respond(started(), "next")  # the same as a typed "next" in text mode
+    assert reply == respond(started(), "next", now_ns=0)  # the same as a typed "next" in text mode
 
 
 def test_a_blank_transcript_is_not_a_turn() -> None:  # AC 2
     session, counting = started(), CountingRespond()
-    assert handle(session, "  ", respond=counting) is None
+    assert handle(session, "  ", now_ns=0, respond=counting) is None
     assert counting.calls == []
 
 
 def test_speech_with_no_command_gets_no_reply() -> None:  # AC 14, decision 019
     session, counting = started(), CountingRespond()
-    assert handle(session, "We have several reports on the incident.", respond=counting) is None
+    assert handle(session, "We have several reports on the incident.", now_ns=0, respond=counting) is None
     assert counting.calls == [] and session.step == 1
 
 
 def test_the_command_sentence_is_picked_out_of_what_was_heard() -> None:  # AC 14, decision 019
     session, counting = started(), CountingRespond()
-    reply = handle(session, "Good night. Next.", respond=counting)
+    reply = handle(session, "Good night. Next.", now_ns=0, respond=counting)
     assert counting.calls == ["Next."]
-    assert reply == respond(started(), "next")
+    assert reply == respond(started(), "next", now_ns=0)
 
 
 @pytest.mark.parametrize("heard", ["Good night, next.", "Okay; next", "Good night. Next."])
 def test_a_command_joined_by_a_comma_is_picked_out(heard: str) -> None:  # AC 14, decision 019
     # Speech-to-text often joins background speech and the command with a comma.
     session, counting = started(), CountingRespond()
-    assert handle(session, heard, respond=counting) == respond(started(), "next")
+    assert handle(session, heard, now_ns=0, respond=counting) == respond(started(), "next", now_ns=0)
     assert len(counting.calls) == 1
 
 
 def test_a_clause_must_still_match_the_rules_exactly() -> None:  # AC 14, decision 019
     session, counting = started(), CountingRespond()
-    assert handle(session, "Next time, we will go back to the house.", respond=counting) is None
+    assert handle(session, "Next time, we will go back to the house.", now_ns=0, respond=counting) is None
     assert counting.calls == []
 
 
 def test_the_last_command_said_is_the_one_answered() -> None:  # AC 14, decision 019
     session, counting = started(), CountingRespond()
-    handle(session, "Next. Go back!", respond=counting)
+    handle(session, "Next. Go back!", now_ns=0, respond=counting)
     assert counting.calls == ["Go back!"]
 
 
 def test_a_voice_turn_goes_through_both_interfaces() -> None:  # AC 2
     session, counting = started(), CountingRespond()
     transcriber, synthesizer = StandInTranscriber("how much butter?"), StandInSynthesizer()
-    turn = voice_turn(session, b"\x01\x00\x02\x00", transcriber, synthesizer, respond=counting)
+    turn = voice_turn(session, b"\x01\x00\x02\x00", transcriber, synthesizer, now_ns=0, respond=counting)
     assert transcriber.heard == b"\x01\x00\x02\x00"
     assert counting.calls == ["how much butter?"]
     assert turn is not None
@@ -111,7 +111,10 @@ def test_a_voice_turn_goes_through_both_interfaces() -> None:  # AC 2
 
 def test_a_voice_turn_that_hears_nothing_says_nothing() -> None:  # AC 2
     session, counting = started(), CountingRespond()
-    assert voice_turn(session, b"\x00\x00", StandInTranscriber(""), StandInSynthesizer(), respond=counting) is None
+    assert (
+        voice_turn(session, b"\x00\x00", StandInTranscriber(""), StandInSynthesizer(), now_ns=0, respond=counting)
+        is None
+    )
     assert counting.calls == []
 
 

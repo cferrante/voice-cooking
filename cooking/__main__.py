@@ -50,7 +50,7 @@ def main(
         for raw in stdin:
             said = raw.rstrip("\n")
             began, before = time.perf_counter_ns(), session.step
-            reply = respond(session, said)
+            reply = respond(session, said, now_ns=time.monotonic_ns())
             matched = time.perf_counter_ns()
             stdout.write(reply.text + "\n")
             stdout.flush()

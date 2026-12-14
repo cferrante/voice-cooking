@@ -7,15 +7,20 @@ command in it, `respond` isn't called and nothing is said.
 """
 
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Protocol
 
 from cooking.commands import is_command
 from cooking.commands import respond as core_respond
 from cooking.session import Reply, Session
 from voice.interfaces import Synthesizer, Transcriber
 
-Respond = Callable[[Session, str], Reply]
+
+class Respond(Protocol):
+    """`respond`'s shape, so a test can pass a stand-in."""
+
+    def __call__(self, session: Session, said: str, *, now_ns: int) -> Reply: ...
 
 
 @dataclass(frozen=True)
@@ -34,9 +39,9 @@ def command_in(transcript: str) -> str | None:
     return next((c for c in reversed(_CLAUSE_END.split(transcript.strip())) if is_command(c)), None)
 
 
-def handle(session: Session, transcript: str, respond: Respond = core_respond) -> Reply | None:
+def handle(session: Session, transcript: str, *, now_ns: int, respond: Respond = core_respond) -> Reply | None:
     command = command_in(transcript)
-    return None if command is None else respond(session, command)
+    return None if command is None else respond(session, command, now_ns=now_ns)
 
 
 def voice_turn(
@@ -44,10 +49,12 @@ def voice_turn(
     pcm: bytes,
     transcriber: Transcriber,
     synthesizer: Synthesizer,
+    *,
+    now_ns: int,
     respond: Respond = core_respond,
 ) -> VoiceTurn | None:
     transcript = transcriber.transcribe(pcm)
-    reply = handle(session, transcript, respond)
+    reply = handle(session, transcript, now_ns=now_ns, respond=respond)
     if reply is None:
         return None
     return VoiceTurn(transcript, reply, synthesizer.synthesize(reply.text))

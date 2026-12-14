@@ -10,6 +10,7 @@ _PHRASES = {
     "next": ("next", "next step"),
     "back": ("back", "go back", "previous"),
     "repeat": ("repeat", "repeat that", "again"),
+    "timer": ("start timer", "start the timer", "set a timer", "set the timer"),  # decision 024
 }
 _ACTIONS = {phrase: action for action, phrases in _PHRASES.items() for phrase in phrases}
 _HOW_MUCH = re.compile(r"how much (?P<name>.+?)(?: do i need)?")
@@ -28,8 +29,9 @@ def is_command(said: str) -> bool:
     return text in _ACTIONS or (asked is not None and asked["name"] != "do i need")
 
 
-def respond(session: Session, said: str) -> Reply:
-    """The only path from the cook's words to a change in the session."""
+def respond(session: Session, said: str, *, now_ns: int) -> Reply:
+    """The only path from the cook's words to a change in the session. `now_ns` is the caller's
+    monotonic clock, for the timer: the core reads none (decision 025)."""
     text = normalize(said)
     if (asked := _HOW_MUCH.fullmatch(text)) and asked["name"] != "do i need":
         return session.how_much(asked["name"])
@@ -40,5 +42,7 @@ def respond(session: Session, said: str) -> Reply:
             return session.back()
         case "repeat":
             return session.repeat()
+        case "timer":
+            return session.start_timer(now_ns)
         case _:
             return Reply("unknown", UNKNOWN_REPLY)
