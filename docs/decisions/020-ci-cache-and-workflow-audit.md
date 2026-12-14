@@ -13,6 +13,11 @@ speech models) between runs, keyed on the mise files, and saves it only from run
 a pull request's run reads that cache but never writes one. `make verify` also runs zizmor,
 pinned in `mise.toml`, offline, over the workflow files.
 
+Updated 2026-12-13: the first CI run with the models, on the step's pull request with no cache,
+installed all 13 tools, the 211 MB of models included, in 8 s, and the whole job took about
+60 s. The download is cheaper than the Why below assumed, so the cache is kept mainly so that
+CI doesn't depend on Hugging Face being reachable; its saving is measured after the merge.
+
 ## Why
 
 | Force | What it means here |
