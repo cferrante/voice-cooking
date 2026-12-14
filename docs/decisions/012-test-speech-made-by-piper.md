@@ -12,6 +12,14 @@ The automated speech-to-text tests feed it audio of each accepted command form t
 synthesizes when the tests run; no recorded speech is kept in the repo, and real voices are
 checked by hand.
 
+Updated 2026-12-14: the speech a test says is made steady, with Piper's random variation turned
+off (`noise_scale` and `noise_w_scale` at 0), so the same text is the same audio on every run.
+With the variation on, "start the timer" was heard as the command 98 times in 100, so a spoken
+test failed now and then for no change in the code; steady, it was heard right 5 times in 5, the
+same audio each time. The agent's own voice keeps the variation. The cost: a test checks one take
+of each phrase, not a spread, so how well varied speech is heard is measured apart, as in
+[decision 024](024-timer-started-by-command.md)'s update.
+
 ## Why
 
 | Force | What it means here |

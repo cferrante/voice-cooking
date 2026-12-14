@@ -5,7 +5,7 @@
 Approved
 
 Amended 2026-12-14 for [decision 024](../../decisions/024-timer-started-by-command.md)'s update: the timer command
-has two forms, the two speech-to-text heard every time.
+has two forms, the two speech-to-text heard most reliably.
 
 Amended 2026-12-14: criterion 13 added, for a turn cut short when the page closes; every turn is
 logged (M1's outcome).

@@ -151,8 +151,8 @@ def test_a_spoken_next_is_answered_spoken_and_logged(tmp_path: Path) -> None:  #
     from voice.stt_whisper import WhisperTranscriber
     from voice.tts_piper import PiperSynthesizer
 
-    piper = PiperSynthesizer.installed()
-    loader = Loader(lambda: (WhisperTranscriber.installed(), piper))
+    piper = PiperSynthesizer.installed(steady=True)  # what the test says, the same every run
+    loader = Loader(lambda: (WhisperTranscriber.installed(), PiperSynthesizer.installed()))
     log = tmp_path / "turns.jsonl"
     for port in run_agent(loader, log):
         with page(port) as ws:
@@ -218,9 +218,9 @@ def models(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[int, Synt
     from voice.stt_whisper import WhisperTranscriber
     from voice.tts_piper import PiperSynthesizer
 
-    piper = PiperSynthesizer.installed()
+    piper = PiperSynthesizer.installed(steady=True)  # what the test says, the same every run
     log = tmp_path_factory.mktemp("spoken") / "turns.jsonl"
-    for port in run_agent(Loader(lambda: (WhisperTranscriber.installed(), piper)), log):
+    for port in run_agent(Loader(lambda: (WhisperTranscriber.installed(), PiperSynthesizer.installed())), log):
         yield port, piper, log
 
 
@@ -294,9 +294,11 @@ def timed(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[int, Synth
     from voice.stt_whisper import WhisperTranscriber
     from voice.tts_piper import PiperSynthesizer
 
-    piper = PiperSynthesizer.installed()
+    piper = PiperSynthesizer.installed(steady=True)  # what the test says, the same every run
     log = tmp_path_factory.mktemp("timed") / "turns.jsonl"
-    for port in run_agent(Loader(lambda: (WhisperTranscriber.installed(), piper)), log, recipe=TIMED):
+    for port in run_agent(
+        Loader(lambda: (WhisperTranscriber.installed(), PiperSynthesizer.installed())), log, recipe=TIMED
+    ):
         yield port, piper, log
 
 

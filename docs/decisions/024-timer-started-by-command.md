@@ -23,6 +23,11 @@ command as follows; every one of the four commands' forms was taken 20 times in 
 | "set the timer" | 19 of 20 | "Sit the timer." |
 | "start timer" | 0 of 20 | "Star Timer" 18 times, "Start Tiner", "Star Tiner"; once also "Tartiner." |
 
+Over 100 runs each, with the tests' pauses around the speech, "start the timer" was taken 98
+times ("Tarte the timer" twice) and "set a timer" 99 times ("at a timer." once); "next", for
+comparison, 100 times. Twenty runs bound a miss rate only below about 15%, so the larger count is
+the one to rely on.
+
 Accepting "Star Timer" would still miss about 1 run in 10, and each further mishearing added
 would be a guess, which [decision 005](005-commands-matched-by-rules.md) rules out; a form that misses also makes the spoken
 test fail at random.

@@ -36,7 +36,7 @@ FORMS = [
 def synthesizer() -> Synthesizer:
     from voice.tts_piper import PiperSynthesizer
 
-    return PiperSynthesizer.installed()
+    return PiperSynthesizer.installed(steady=True)  # the same audio every run (decision 012)
 
 
 @pytest.fixture(scope="module")
@@ -55,3 +55,13 @@ def test_each_spoken_form_reaches_its_action(
     session.next()  # at step 2, so "back" has somewhere to go
     heard = transcriber.transcribe(spoken(said, synthesizer))
     assert respond(session, heard, now_ns=0).action == action, f"said {said!r}, heard {heard!r}"
+
+
+def test_steady_speech_is_the_same_every_time() -> None:  # AC 4, decision 012's update
+    # Speech a test says is made steady, so a spoken test hears the same audio on every run and
+    # can't fail at random; the agent's own voice keeps Piper's variation.
+    from voice.tts_piper import PiperSynthesizer
+
+    steady, varied = PiperSynthesizer.installed(steady=True), PiperSynthesizer.installed()
+    assert len({b"".join(steady.synthesize("start the timer")) for _ in range(3)}) == 1
+    assert len({b"".join(varied.synthesize("start the timer")) for _ in range(3)}) > 1

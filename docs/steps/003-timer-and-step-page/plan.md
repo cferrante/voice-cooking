@@ -40,10 +40,11 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 003.6 | The agent announces the timer's end | `tests/test_voice_timer.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | ✅ |
 | 003.10 | The timer command takes only the forms speech-to-text hears reliably | `tests/test_respond_timer.py`: "start timer" and "set the timer" aren't commands; `tests/test_voice_speech.py`: the two forms kept, said by Piper, reach the timer (AC 2) | Tests pass; one break caught; 20 runs of each form measured | ✅ |
 | 003.11 | A turn cut short by the page closing is logged at once | `tests/test_voice_cleanup.py`: a reply and an announcement, cut short by closing the page, are each logged before cleanup returns (AC 13) | Tests pass; one break caught | ✅ |
+| 003.12 | The speech a test says is steady, the same audio every run | `tests/test_voice_speech.py`: a steady synthesizer gives one take in 3, the agent's varied voice more (AC 4 of step 002) | Tests pass; one break caught; `make verify` green | ✅ |
 | 003.7 | The step page | `tests/test_voice_wire.py`: the messages carry the step's text and the timer's step and end on start, every reply, and the timer's start and end (AC 8) | Tests pass; one break caught | Not started |
 | 003.8 | The recipe cooked end to end by voice | None: a manual check, every step and the timer by voice, the page beside it; README's commands and Status | Manual check passed (AC 6, 7, 8); M1's outcome holds | Not started |
 
-Rows run in the order they are done; 003.9 was added mid-step, after 003.3, for a gap its manual check found, and 003.10 and 003.11 after 003.6, for gaps its spoken tests found.
+Rows run in the order they are done; 003.9 was added mid-step, after 003.3, for a gap its manual check found, and 003.10 to 003.12 after 003.6, for gaps its spoken tests found.
 
 ## Evidence
 
@@ -120,6 +121,11 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.11 | Failed first | 2 failed: no line; `RuntimeError: cannot schedule new futures after shutdown` |
 | 003.11 | Passes | 2 tests; `make verify-fast` 249 passed |
 | 003.11 | Break: cleanup doesn't wait for its tasks | 2 failed |
+| 003.12 | Found by | `make verify` failed once: the agent heard "Start the tiner." |
+| 003.12 | Measured | 100 varied runs: "start the timer" 98, "set a timer" 99, "next" 100 taken; steady: 1 take in 5, heard right |
+| 003.12 | Failed first | `installed()` takes no `steady` |
+| 003.12 | Passes | `make verify` green in 76 s: 249 fast, 30 model tests |
+| 003.12 | Break: steady ignored | 1 failed |
 
 ## Deviations
 
