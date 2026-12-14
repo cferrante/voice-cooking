@@ -36,7 +36,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 003.3 | The timer command | `tests/test_respond_timer.py`: the four forms start the timer through `respond`, and `is_command` takes them (AC 2) | Tests pass; one break caught | ✅ |
 | 003.9 | A timer past its end isn't running, and no time is spoken negative | `tests/test_session_timer.py`: a start 0 s, 2 s and 3 h after the end starts a new timer; `spoken` refuses a negative time (AC 4) | Tests pass; one break caught; the manual check that found it passes | ✅ |
 | 003.4 | Timer lines in the turn log | `tests/test_turnlog_timer.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | ✅ |
-| 003.5 | The timer in text mode | `tests/test_text_mode.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | Not started |
+| 003.5 | The timer in text mode | `tests/test_text_mode_timer.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | ✅ |
 | 003.6 | The agent announces the timer's end | `tests/test_voice_conversation.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | Not started |
 | 003.7 | The step page | `tests/test_voice_wire.py`: the messages carry the step's text and the timer's step and end on start, every reply, and the timer's start and end (AC 8) | Tests pass; one break caught | Not started |
 | 003.8 | The recipe cooked end to end by voice | None: a manual check, every step and the timer by voice, the page beside it; README's commands and Status | Manual check passed (AC 6, 7, 8); M1's outcome holds | Not started |
@@ -84,6 +84,18 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.4 | Break: a cook's turn may lack timings | 1 failed |
 | 003.4 | Break: the start logged as `timer` | 1 failed |
 | 003.4 | Manual check | Passed 2026-12-14; its steps are in the pull request |
+| 003.5 | Failed first | 5 failed: `main()` takes no `clock_ns`; with it, 4 failed: no end printed or logged |
+| 003.5 | Passed first time | An input before the end prints nothing; the 1 ns early break proves it |
+| 003.5 | Passes | 6 tests; `make verify-fast` 239 passed |
+| 003.5 | Break: the end found 1 ns early | 1 failed |
+| 003.5 | Break: the end found 1 ns late | 2 failed |
+| 003.5 | Break: the end printed, not logged | 2 failed |
+| 003.5 | Break: the cook's step logged as the timer's | 1 failed |
+| 003.5 | Break: `respond` on another clock | 4 failed: closes 003.3's gap for text mode |
+| 003.5 | Passed first time | A failed write of the timer line stops the session; the next break proves it |
+| 003.5 | Break: the failed timer-line write ignored | 1 failed: the error printed twice |
+| 003.5 | Real clock | 21 s wait through `python3 -B -m cooking`: the end printed and logged before the next reply |
+| 003.5 | Manual check | Passed 2026-12-14; its steps are in the pull request |
 
 ## Deviations
 
