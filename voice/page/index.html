@@ -104,7 +104,7 @@
       } else if (message.type === "heard") {
         event(message.command ? `you: ${message.text}` : `heard, not a command: ${message.text}`);
       } else if (message.type === "reply") {
-        $("state").textContent = "Listening. Say next, back, repeat, or how much of an ingredient; other speech is ignored.";
+        $("state").textContent = "Listening. Say next, back, repeat, how much of an ingredient, or start the timer; other speech is ignored.";
         showStep(message);
         event(`assistant: ${message.text}`);
       } else if (message.type === "error") {

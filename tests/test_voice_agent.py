@@ -303,8 +303,8 @@ def timed(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[int, Synth
 
 
 def timer_lines(log: Path, timeout: float = 10) -> list[dict[str, Any]]:
-    """The log's timer lines, once there is one: it is written when the announcement ends or is
-    cut short, which may be after the page has closed."""
+    """The log's timer lines, once there is one: it is written when the announcement has been made
+    or is cut short, which can be a moment after its text reaches the page."""
     deadline = time.monotonic() + timeout
     while not (found := [x for x in lines(log) if x["source"] == "timer"]) and time.monotonic() < deadline:
         time.sleep(0.1)
