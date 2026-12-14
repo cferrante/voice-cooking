@@ -16,7 +16,7 @@ something, the spec approved before any code. This page and the step folders mus
 | Step | Milestone | Title | Status |
 |---|---|---|---|
 | 001 | M1 | [Cooking session in text mode](steps/001-text-session/) | Done |
-| 002 | M1 | [Voice loop](steps/002-voice-loop/) | In progress |
+| 002 | M1 | [Voice loop](steps/002-voice-loop/) | Done |
 
 ## Next
 
