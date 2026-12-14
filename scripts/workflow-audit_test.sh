@@ -30,6 +30,13 @@ if grep -q '^          cache: true$' "$ci" && grep -qF "cache_save: \${{ github.
 else
   fail "CI caches the installs, saved from main only"
 fi
+# The action installs nothing itself (make setup does, in a later step), so it must save in its
+# post step: saved right after its own install, the cache would hold nothing.
+if grep -q '^          cache_save_post: true$' "$ci"; then
+  ok "CI saves the cache after make setup has installed the tools"
+else
+  fail "CI saves the cache after make setup has installed the tools"
+fi
 
 zizmor=$(cd "$repo" && mise which zizmor 2>/dev/null) || zizmor=
 if [ -z "$zizmor" ]; then
