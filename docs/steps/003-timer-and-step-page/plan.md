@@ -148,3 +148,9 @@ What each row's checks showed, one check per line: results and pointers only.
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | A turn still being transcribed when the page closes isn't waited for: logged late or never (AC 13); the 003.11 test set the reply task itself | Fixed in `b92f8a4`: every turn is kept and waited for; the test starts the turn as the pipeline does |
+| 2 | By voice, a new start replaces a timer that ended unannounced: its end is never said, logged or shown (AC 6, AC 9) | Fixed in `7a6977b`: the turn tells the end first; the woken watch stops nothing and watches the new timer |
+| 3 | "1.5 hours", "2 1/2 minutes" and "1 hour, 20 minutes" give a wrong length (decision 023) | Fixed in `da6e21b`; the `ranged()` docstring corrected there too |
+| 4 | The page's prompt doesn't name the timer command | Fixed in `ac30cb3` |
+| 5 | A test docstring says a timer line may come after the page closes | Fixed in `ac30cb3` |
+| 6 | README Status says step 003 is built while the roadmap says In progress | No change needed: the closing commit sets the step Done |
