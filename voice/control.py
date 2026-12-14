@@ -1,7 +1,8 @@
 """Start, stop and report on the voice agent (decision 014), and read its settings.
 
-Standard library only. `start` launches `python -m voice serve` in the background, waits until
-it answers, and records its process ID in the state folder; `stop` and `status` read it back.
+Standard library only. `start` checks that the speech models are installed, launches
+`python -m voice serve` in the background, waits until it answers, and records its process ID
+in the state folder; `stop` and `status` read it back.
 """
 
 import os
@@ -14,6 +15,8 @@ import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
 from typing import TextIO
+
+from voice import models
 
 DEFAULT_PORT = 7890
 HOST = "127.0.0.1"  # loopback only (AC 10)
@@ -80,6 +83,10 @@ def start(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
         return 1
     if not port_is_free(port):
         err.write(f"voice: port {port} is in use; set VOICE_PORT to a free port\n")
+        return 1
+    absent = models.missing()  # the agent loads them only when the page connects (AC 15)
+    if absent:
+        err.write(f"voice: speech models aren't installed ({', '.join(absent)}): run make setup\n")
         return 1
     state.mkdir(parents=True, exist_ok=True)
     log = state / "agent.log"

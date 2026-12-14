@@ -1,6 +1,7 @@
 """Start, stop and status, the port setting, and who may connect: AC 7 and AC 10 of step 002
 (row 002.3; decisions 014 and 018). The agent runs as a real process on a spare port."""
 
+import os
 import socket
 import subprocess
 import sys
@@ -23,8 +24,11 @@ def spare_port() -> int:
         return int(s.getsockname()[1])
 
 
-def voice(command: str, port: int, state: Path) -> subprocess.CompletedProcess[str]:
-    env = {"PATH": "/usr/bin:/bin", "VOICE_PORT": str(port), "VOICE_STATE_DIR": str(state)}
+def voice(command: str, port: int, state: Path, **more: str) -> subprocess.CompletedProcess[str]:
+    # The real PATH: start finds the models through mise. HOME and mise's own settings (CI trusts
+    # the repo through one) too, so mise reads the same installs as a cook's shell.
+    keep = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME") or k.startswith("MISE_")}
+    env = {**keep, "VOICE_PORT": str(port), "VOICE_STATE_DIR": str(state), **more}
     return subprocess.run(
         [sys.executable, "-B", "-m", "voice", command],
         cwd=ROOT,
@@ -80,6 +84,20 @@ def test_start_fails_naming_a_taken_port(tmp_path: Path) -> None:  # AC 7
     assert started.returncode != 0
     assert str(port) in started.stderr and "VOICE_PORT" in started.stderr
     assert not (tmp_path / "agent.pid").exists()
+
+
+def test_start_fails_when_a_model_is_missing(tmp_path: Path) -> None:  # AC 15
+    port, state = spare_port(), tmp_path / "state"
+    try:
+        # mise reads its installs from MISE_DATA_DIR: an empty one is a clone before make setup.
+        started = voice("start", port, state, MISE_DATA_DIR=str(tmp_path / "no-installs"))
+        assert started.returncode != 0
+        assert "make setup" in started.stderr and "http:whisper-base-en-model" in started.stderr
+        assert not (state / "agent.pid").exists()
+        with pytest.raises(OSError):  # nothing was started on the port
+            socket.create_connection(("127.0.0.1", port), timeout=1).close()
+    finally:
+        voice("stop", port, state)  # if start wrongly launched one, it doesn't outlive the test
 
 
 def listening_addresses(port: int) -> set[str]:

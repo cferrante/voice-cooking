@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import ClientConnection, connect
 
 from cooking.recipe import SCRAMBLED_EGGS
@@ -19,6 +20,7 @@ from tests.speech import spoken
 from tests.standins import StandInSynthesizer, StandInTranscriber
 from voice import web
 from voice.interfaces import Synthesizer, Transcriber
+from voice.models import ModelMissing
 from voice.wire import SAMPLE_RATE
 
 
@@ -109,6 +111,32 @@ def test_own_page_origin_connects(agent: int) -> None:  # AC 10
     for origin in (f"http://localhost:{agent}", f"http://127.0.0.1:{agent}"):
         with connect(f"ws://127.0.0.1:{agent}/ws", origin=origin, open_timeout=10) as ws:  # type: ignore[arg-type]
             until(ws, "reply")
+
+
+def failing(error: Exception) -> Loader:
+    def make() -> tuple[Transcriber, Synthesizer]:
+        raise error
+
+    return Loader(make)
+
+
+@pytest.mark.parametrize(
+    ("error", "shown"),
+    [
+        (ModelMissing("http:whisper-base-en-model isn't installed: run make setup"), "run make setup"),
+        (OSError("a damaged model file"), "the agent's log"),
+    ],
+)
+def test_a_model_that_fails_to_load_is_shown_on_the_page(  # AC 15
+    tmp_path: Path, error: Exception, shown: str
+) -> None:
+    for port in run_agent(failing(error), tmp_path / "turns.jsonl"):
+        with page(port) as ws:
+            message, _ = until(ws, "error")
+            assert shown in message["text"]
+            with pytest.raises(ConnectionClosed):
+                ws.recv(timeout=5)
+            assert ws.close_code == 1011  # the server's error
 
 
 def test_the_speech_parts_are_loaded_once(agent: int, stand_in_loader: Loader) -> None:  # AC 7
