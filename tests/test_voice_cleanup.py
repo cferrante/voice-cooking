@@ -2,6 +2,7 @@
 of step 003 (decision 008). Stand-in speech, no model; the processor's frames go nowhere."""
 
 import asyncio
+import time
 from typing import Any
 
 import pytest
@@ -52,3 +53,23 @@ def test_an_announcement_cut_short_by_closing_the_page_is_logged(monkeypatch: py
     clock[0] = 20 * S
     asyncio.run(close_mid_reply(talk, monkeypatch, talk.timer_end()))
     assert [(t.action, t.source) for t in turns] == [("timer_start", "voice"), ("timer_done", "timer")]
+
+
+def test_a_turn_closed_mid_way_as_the_pipeline_starts_it_is_logged(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 13
+    # Started as the pipeline starts a turn when speech stops, not by the test: the page closes
+    # before the turn is answered, while it isn't yet the reply being played.
+    turns: list[Turn] = []
+    # The agent's own clock: the pipeline times the end of speech on it.
+    talk = Conversation(StandInTranscriber("next"), StandInSynthesizer(), turns.append)
+
+    async def close_mid_turn() -> None:
+        processor = CookingProcessor(talk)
+        monkeypatch.setattr(processor, "push_frame", never_sent)
+        talk.speech_started()
+        talk.audio(b"\x01\x00" * 160)
+        processor._start_turn(talk.speech_stopped(ended_ns=time.perf_counter_ns()))
+        await asyncio.sleep(0.2)  # the turn is now waiting on the page
+        await processor.cleanup()  # the page closed
+        assert [(t.input, t.action) for t in turns] == [("next", "next")], "not logged when cleanup returned"
+
+    asyncio.run(close_mid_turn())

@@ -78,6 +78,7 @@ class CookingProcessor(FrameProcessor):
         self._thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="conversation")
         self._reply: asyncio.Task[None] | None = None
         self._timer: asyncio.Task[None] | None = None  # waits for the running timer's end
+        self._turns: set[asyncio.Task[None]] = set()  # every turn under way, answered or not yet
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
@@ -91,7 +92,7 @@ class CookingProcessor(FrameProcessor):
             # from when the speech itself ended.
             ended = time.perf_counter_ns() - int(utterance.SILENCE_S * 1e9)
             events = await self._on_thread(self._talk.speech_stopped, ended)
-            asyncio.create_task(self._send(events))
+            self._start_turn(events)
         elif isinstance(frame, InputTransportMessageFrame):
             if frame.message.get("type") == "ping":
                 await self.push_frame(to_page("pong", t=frame.message.get("t")))
@@ -103,6 +104,12 @@ class CookingProcessor(FrameProcessor):
     async def _on_thread(self, call: Any, *args: Any) -> Any:
         """Runs on the conversation's one thread, after whatever it is doing."""
         return await asyncio.get_running_loop().run_in_executor(self._thread, call, *args)
+
+    def _start_turn(self, events: Any) -> None:
+        """Answers the cook in the background, kept until done so cleanup can wait for it."""
+        turn = asyncio.create_task(self._send(events))
+        self._turns.add(turn)
+        turn.add_done_callback(self._turns.discard)
 
     async def _send(self, events: Any) -> None:
         try:
@@ -151,7 +158,7 @@ class CookingProcessor(FrameProcessor):
         logger.info(f"reply stopped: {reason}")
 
     async def cleanup(self) -> None:
-        tasks = [task for task in (self._reply, self._timer) if task is not None]
+        tasks = {task for task in (self._reply, self._timer, *self._turns) if task is not None}
         for task in tasks:
             task.cancel()
         # Each finishes before the thread shuts: a reply cut short closes on it, which logs its turn.
