@@ -42,6 +42,10 @@ def test_forms_of_a_length(text: str, seconds: int, said: str) -> None:  # AC 1
         "Cook until golden, a few minutes.",  # no number
         "Cook for two minutes.",  # lengths in words wait for a recipe that needs them
         "Bake 1 hour 20 minutes.",  # compound: the first part alone would be wrong
+        "Bake 1 hour, 20 minutes.",  # the same, with a comma
+        "Simmer 1.5 hours.",  # a decimal: its last digits alone would be wrong
+        "Cook 2 1/2 minutes.",  # a fraction: its whole number alone would be wrong
+        "Rest for 1/2 hour.",
         "",
     ],
 )

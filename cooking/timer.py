@@ -7,11 +7,13 @@ _SECONDS = {"second": 1, "minute": 60, "hour": 3600}
 _UNIT = r"(?P<unit>second|minute|hour)s?\b"
 # A whole number, or a range of two joined by "to" or a dash, then a unit right after it.
 _LENGTH = re.compile(
-    rf"\b(?P<low>\d+)(?:\s*(?:to|-|–)\s*(?P<high>\d+))?\s+{_UNIT}",
+    # A number straight after a point, comma or slash ends a decimal or a fraction, so it isn't
+    # a length alone: "1.5 hours" and "2 1/2 minutes" give none, never their last part.
+    rf"\b(?<![\d.,/])(?P<low>\d+)(?:\s*(?:to|-|–)\s*(?P<high>\d+))?\s+{_UNIT}",
     re.IGNORECASE,
 )
 # A second length straight after the first ("1 hour 20 minutes"), which the rules don't add up.
-_MORE = re.compile(rf"\s*(?:and\s+)?\d+\s+{_UNIT}", re.IGNORECASE)
+_MORE = re.compile(rf"\s*,?\s*(?:and\s+)?\d+\s+{_UNIT}", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -37,7 +39,8 @@ class Timer:
     ends_ns: int  # on the caller's monotonic clock, in nanoseconds
 
     def ranged(self) -> str:
-        """What a reply adds when the recipe gives a range, so the cook knows to judge."""
+        """What a reply adds when the recipe's words differ from how the length is spoken: a range,
+        so the cook knows to judge, or a length such as "90 seconds" spoken as "1 minute 30 seconds"."""
         return f" The recipe says {self.said}." if spoken(self.seconds) != self.said else ""
 
 
