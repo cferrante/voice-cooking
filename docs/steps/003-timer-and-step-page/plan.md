@@ -31,7 +31,7 @@ deviations and review findings; every acceptance criterion has a row and a test.
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 003.1 | A step's length from its text, by fixed rules | `tests/test_timer.py`: each built-in step's length (3 → 20 s, 5 → 2 min with its range, others none), and forms: "1 minute", "45 seconds", "2-3 minutes", "1 hour", "4 large eggs" none (AC 1) | Tests pass; one break caught | Not started |
+| 003.1 | A step's length from its text, by fixed rules | `tests/test_timer.py`: each built-in step's length (3 → 20 s, 5 → 2 min with its range, others none), and forms: "1 minute", "45 seconds", "2-3 minutes", "1 hour", "4 large eggs" none (AC 1) | Tests pass; one break caught | ✅ |
 | 003.2 | One timer in the session, time passed in | `tests/test_session.py`: start with a length, start with none, start while one runs (time left), the timer survives next and back, the end reported once (AC 2-5, 11) | Tests pass; one break caught | Not started |
 | 003.3 | The timer command | `tests/test_respond.py`: the four forms start the timer through `respond`, and `is_command` takes them (AC 2) | Tests pass; one break caught | Not started |
 | 003.4 | Timer lines in the turn log | `tests/test_turnlog.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | Not started |
@@ -47,7 +47,7 @@ and pointers only.
 
 | ID | Evidence |
 |---|---|
-| 003.1 |  |
+| 003.1 | **Failed first:** `tests/test_timer.py` stopped at collection, `ModuleNotFoundError: No module named 'cooking.timer'`. **Passes:** 14 tests; `make verify-fast` green (185 passed). **Breaks caught:** timing a range's longer end failed 3 (the built-in steps, "2-3 minutes", "8–10 minutes"); dropping the check for a second length failed "Bake 1 hour 20 minutes". |
 
 ## Deviations
 
