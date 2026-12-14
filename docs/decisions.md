@@ -12,7 +12,7 @@ Each choice between real options has its own record in [decisions/](decisions/),
 flowchart TB
   cook([Home cook]) <-->|types, reads| session[Cooking session]
   cook <-->|speaks, hears| page[Browser page]
-  page <-->|audio| agent[Voice agent]
+  page <-->|audio, step and timer| agent[Voice agent]
   agent <-->|command, reply| session
   models[(Speech models)] -->|loaded| agent
   session -->|typed turns| log[(Turn log)]
@@ -26,7 +26,9 @@ over a WebSocket, on the loopback address only, to the voice agent, one process 
 machine, which turns speech into text with the speech models `make setup` installs, loaded once,
 and passes it to the cooking session. The session matches the command, moves through the
 recipe and replies; the agent speaks the reply back through the page. Every turn is appended to
-the turn log: typed turns by text mode, spoken ones by the agent. The first milestone uses one
+the turn log: typed turns by text mode, spoken ones by the agent. The session also holds one
+timer, started by the cook and given the time by text mode or the agent; the agent announces its
+end and keeps the page's current step and time left in step with what the cook hears. The first milestone uses one
 recipe built into the program; Mealie supplies recipes, through its API, from the second.
 
 ## Top ten
@@ -74,3 +76,6 @@ Every record in number order, including those superseded.
 | 020 | CI caches the pinned tools and models, saved from main only; zizmor audits the workflows | Accepted; cache superseded by 022 | [020](decisions/020-ci-cache-and-workflow-audit.md) |
 | 021 | The voice agent turns off onnxruntime's telemetry before anything imports it | Accepted | [021](decisions/021-onnxruntime-telemetry-off.md) |
 | 022 | CI keeps no cache: make setup installs every tool from mise.lock on each run | Accepted | [022](decisions/022-ci-keeps-no-cache.md) |
+| 023 | A timer's length read from the step's text by fixed rules | Accepted | [023](decisions/023-timer-length-from-step-text.md) |
+| 024 | The cook starts the one timer with a command | Accepted | [024](decisions/024-timer-started-by-command.md) |
+| 025 | The timer lives in the session core, with the time passed in | Accepted | [025](decisions/025-timer-in-core-time-passed-in.md) |
