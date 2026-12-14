@@ -4,6 +4,9 @@
 
 Approved
 
+Amended 2026-12-14 for [decision 024](../../decisions/024-timer-started-by-command.md)'s update: the timer command
+has two forms, the two speech-to-text heard every time.
+
 ## Outcome
 
 A home cook can start one timer for the step they are on, taking its length from the recipe's
@@ -16,7 +19,7 @@ With this step, M1's outcome holds end to end by voice.
 | Part | What it does |
 |---|---|
 | Timer length from the step | Fixed rules read a length from the current step's text ("20 seconds", "2 to 3 minutes"); a range times its shorter end, and the reply says the range; a step with none has no timer. No model, no guess ([decision 023](../../decisions/023-timer-length-from-step-text.md)) |
-| Starting the timer | One more command beside the four: "start timer", "start the timer", "set a timer", "set the timer"; the cook says it when ready, not on reaching the step ([decision 024](../../decisions/024-timer-started-by-command.md)) |
+| Starting the timer | One more command beside the four: "start the timer" or "set a timer"; the cook says it when ready, not on reaching the step ([decision 024](../../decisions/024-timer-started-by-command.md)) |
 | One timer in the session core | The session holds at most one timer: its length, the step it came from and when it started. The core reads no clock: each edge passes the time in ([decision 025](../../decisions/025-timer-in-core-time-passed-in.md)) |
 | Announcement | When the timer ends, the agent speaks it, stopping any reply playing; the cook can cut the announcement short with a command, like any reply ([decision 019](../../decisions/019-voice-answers-commands-only.md)) |
 | Step page | The agent's existing page shows "Step N of M" with the step's full text and, apart from it, the timer with the step it came from and its time left, then "done"; updated on every reply and when the timer ends. Plain HTML and JavaScript, no build step |

@@ -8,9 +8,24 @@ Accepted
 
 ## Decision
 
-The cook starts the timer for the current step by saying "start timer", "start the timer",
-"set a timer" or "set the timer", a command beside the four ([decision 005](005-commands-matched-by-rules.md)); the
-timer never starts on its own, and only one runs at a time.
+The cook starts the timer for the current step by saying "start the timer" or "set a timer", a
+command beside the four ([decision 005](005-commands-matched-by-rules.md)); the timer never starts on its own, and
+only one runs at a time.
+
+Updated 2026-12-14: "start timer" and "set the timer" were dropped, and no misheard form was
+added. Said by Piper and heard by Whisper `base.en`, 20 times each, the forms were taken as a
+command as follows; every one of the four commands' forms was taken 20 times in 20.
+
+| Form | Taken as the command | Heard otherwise |
+|---|---|---|
+| "start the timer" | 20 of 20 | |
+| "set a timer" | 20 of 20 | |
+| "set the timer" | 19 of 20 | "Sit the timer." |
+| "start timer" | 0 of 20 | "Star Timer" 18 times, "Start Tiner", "Star Tiner"; once also "Tartiner." |
+
+Accepting "Star Timer" would still miss about 1 run in 10, and each further mishearing added
+would be a guess, which [decision 005](005-commands-matched-by-rules.md) rules out; a form that misses also makes the spoken
+test fail at random.
 
 ## Why
 
@@ -41,4 +56,5 @@ timer never starts on its own, and only one runs at a time.
 ## Revisit when
 
 - M2's several named timers start.
-- Turn logs show cooks restarting or cancelling a timer, or saying a start form not in the list.
+- Turn logs show cooks restarting or cancelling a timer, or saying a start form not in the list,
+  such as "start timer": a real voice may be heard better or worse than Piper's.

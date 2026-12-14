@@ -26,6 +26,9 @@ FORMS = [
     ("how much milk do I need?", "how_much"),
     ("how much pepper?", "how_much"),
     ("how much flour?", "not_in_recipe"),
+    # Step 003, decision 024: step 2 gives no time, so a timer form understood says so.
+    ("start the timer", "timer_none"),
+    ("set a timer", "timer_none"),
 ]
 
 

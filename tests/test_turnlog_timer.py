@@ -15,9 +15,11 @@ TIMER_FIELDS = {"time", "input", "action", "reply", "step_before", "step_after",
 
 def test_the_start_is_a_cooks_turn(tmp_path: Path) -> None:  # AC 9
     log = tmp_path / "turns.jsonl"
-    assert main(["--log", str(log)], io.StringIO("next\nnext\nstart timer\n"), io.StringIO(), io.StringIO(), {}) == 0
+    assert (
+        main(["--log", str(log)], io.StringIO("next\nnext\nstart the timer\n"), io.StringIO(), io.StringIO(), {}) == 0
+    )
     start = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
-    assert (start["input"], start["action"], start["source"]) == ("start timer", "timer_start", "text")
+    assert (start["input"], start["action"], start["source"]) == ("start the timer", "timer_start", "text")
     assert start["step_before"] == start["step_after"] == 3
     assert "timer_step" not in start
 

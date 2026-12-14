@@ -38,10 +38,11 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 003.4 | Timer lines in the turn log | `tests/test_turnlog_timer.py`: `source` `"timer"`, actions `timer_start` and `timer_done`, the timer's step held (AC 9) | Tests pass; one break caught | ✅ |
 | 003.5 | The timer in text mode | `tests/test_text_mode_timer.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | ✅ |
 | 003.6 | The agent announces the timer's end | `tests/test_voice_timer.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | ✅ |
+| 003.10 | The timer command takes only the forms speech-to-text hears reliably | `tests/test_respond_timer.py`: "start timer" and "set the timer" aren't commands; `tests/test_voice_speech.py`: the two forms kept, said by Piper, reach the timer (AC 2) | Tests pass; one break caught; 20 runs of each form measured | ✅ |
 | 003.7 | The step page | `tests/test_voice_wire.py`: the messages carry the step's text and the timer's step and end on start, every reply, and the timer's start and end (AC 8) | Tests pass; one break caught | Not started |
 | 003.8 | The recipe cooked end to end by voice | None: a manual check, every step and the timer by voice, the page beside it; README's commands and Status | Manual check passed (AC 6, 7, 8); M1's outcome holds | Not started |
 
-Rows run in the order they are done; 003.9 was added mid-step, after 003.3, for a gap its manual check found.
+Rows run in the order they are done; 003.9 was added mid-step, after 003.3, for a gap its manual check found, and 003.10 after 003.6, for a gap its spoken tests found.
 
 ## Evidence
 
@@ -105,6 +106,14 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.6 | Break: the end stops no reply | 1 failed (spoken) |
 | 003.6 | Break: a closed page's timer task left running | 1 failed, once the check ran inside the event loop: `asyncio.run` cancels leftover tasks and hid it |
 | 003.6 | Passed first time | A closed page's timer unspoken and unlogged (spoken); the shut conversation thread also stops it, so the cancel test above is the proof |
+| 003.10 | Found by | 003.6's spoken test: Piper's "start timer" heard as "Star Timer", no reply |
+| 003.10 | Missed because | The spoken test of every accepted form (step 002, AC 4) didn't list the timer forms |
+| 003.10 | Measured | 20 runs per form: "start the timer" 20, "set a timer" 20, "set the timer" 19, "start timer" 0 taken; the 12 earlier forms 20 each |
+| 003.10 | Failed first | 2 failed: "start timer" and "set the timer" still commands |
+| 003.10 | Passes | `make verify-fast` 247 passed; spoken forms 14 passed |
+| 003.10 | Break: "start timer" accepted again | 1 failed |
+| 003.10 | Break: "set a timer" dropped | 3 failed |
+| 003.10 | Manual check | Passed 2026-12-14; its steps are in the pull request |
 
 ## Deviations
 
@@ -113,7 +122,7 @@ What each row's checks showed, one check per line: results and pointers only.
 | 1 | The Evidence table has one line per check (`ID`, `Check`, `Result`), not one cell per row as in [the plan template](../000-template/plan.md) and step 002 | A cell holding every check grew past 600 characters and wrapped; one check per line reads down the Check column. Step 002's plan stays as it is |
 | 2 | 003.3 makes `now_ns` a required argument of `respond`, so text mode and the voice handler pass their monotonic clock in this row, before 003.5 and 003.6 | A default would let a caller that forgets the time start a timer at 0; required, mypy names every caller. Text mode's and the conversation's time are first tested in 003.5 and 003.6 |
 | 3 | `web.Agent` takes a `recipe` argument, the built-in one by default | The spoken timer tests use a recipe with a 6-second step, so `make verify` waits seconds, not the built-in 20 |
-| 4 | The spoken timer tests say "start the timer", not "start timer" | Whisper hears Piper's "start timer" as "Star Timer"; how to handle it is open |
+| 4 | The spoken timer tests say "start the timer", not "start timer" | Whisper hears Piper's "start timer" as "Star Timer"; 003.10 then dropped that form ([decision 024](../../decisions/024-timer-started-by-command.md)'s update) |
 
 ## Review findings
 

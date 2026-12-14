@@ -10,7 +10,8 @@ _PHRASES = {
     "next": ("next", "next step"),
     "back": ("back", "go back", "previous"),
     "repeat": ("repeat", "repeat that", "again"),
-    "timer": ("start timer", "start the timer", "set a timer", "set the timer"),  # decision 024
+    # Only the forms speech-to-text hears reliably (decision 024, updated 2026-12-14).
+    "timer": ("start the timer", "set a timer"),
 }
 _ACTIONS = {phrase: action for action, phrases in _PHRASES.items() for phrase in phrases}
 _HOW_MUCH = re.compile(r"how much (?P<name>.+?)(?: do i need)?")

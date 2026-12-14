@@ -38,7 +38,7 @@ def run(tmp_path: Path, said: str, clock: FakeClock) -> tuple[list[str], list[di
 
 
 def test_an_input_after_the_end_prints_it_first(tmp_path: Path) -> None:  # AC 12
-    out, _ = run(tmp_path, "next\nnext\nstart timer\nnext\n", FakeClock(0, 0, 7 * S, 27 * S))
+    out, _ = run(tmp_path, "next\nnext\nstart the timer\nnext\n", FakeClock(0, 0, 7 * S, 27 * S))
     assert out == [
         "Step 2 of 6: Melt the butter in a nonstick pan over medium-low heat until it foams.",
         STEP_3,
@@ -49,14 +49,14 @@ def test_an_input_after_the_end_prints_it_first(tmp_path: Path) -> None:  # AC 1
 
 
 def test_an_input_before_the_end_prints_nothing_for_it(tmp_path: Path) -> None:  # AC 12
-    out, log = run(tmp_path, "next\nnext\nstart timer\nnext\n", FakeClock(0, 0, 7 * S, 27 * S - 1))
+    out, log = run(tmp_path, "next\nnext\nstart the timer\nnext\n", FakeClock(0, 0, 7 * S, 27 * S - 1))
     assert DONE not in out
     assert out[-1] == STEP_4
     assert [line["source"] for line in log] == ["text"] * 4
 
 
 def test_the_end_is_logged_before_the_input_that_found_it(tmp_path: Path) -> None:  # AC 9, 12
-    said = "next\nnext\nstart timer\nnext\nrepeat\n"
+    said = "next\nnext\nstart the timer\nnext\nrepeat\n"
     _, log = run(tmp_path, said, FakeClock(0, 0, 7 * S, 10 * S, 27 * S))
     assert [(line["source"], line["action"]) for line in log] == [
         ("text", "next"),
@@ -72,13 +72,13 @@ def test_the_end_is_logged_before_the_input_that_found_it(tmp_path: Path) -> Non
 
 
 def test_the_end_is_printed_once(tmp_path: Path) -> None:  # AC 12
-    out, log = run(tmp_path, "next\nnext\nstart timer\nnext\nrepeat\n", FakeClock(0, 0, 0, 20 * S, 60 * S))
+    out, log = run(tmp_path, "next\nnext\nstart the timer\nnext\nrepeat\n", FakeClock(0, 0, 0, 20 * S, 60 * S))
     assert out.count(DONE) == 1
     assert sum(line["source"] == "timer" for line in log) == 1
 
 
 def test_a_timer_started_after_one_ended_runs_from_its_own_start(tmp_path: Path) -> None:  # AC 4, 12
-    said = "next\nnext\nstart timer\nstart timer\nrepeat\n"
+    said = "next\nnext\nstart the timer\nstart the timer\nrepeat\n"
     out, _ = run(tmp_path, said, FakeClock(0, 0, 0, 30 * S, 49 * S))
     assert out[-3:] == [DONE, "Timer started for step 3: 20 seconds.", STEP_3]  # the second runs to 50 s
 
@@ -102,7 +102,7 @@ def test_a_failed_write_of_the_timer_line_stops_the_session(monkeypatch: pytest.
     # turns never follow, and the next input gets no reply.
     monkeypatch.setattr(cooking.__main__, "open", lambda *_args, **_kwargs: FailingLog(fail_at=4), raising=False)
     out, err = io.StringIO(), io.StringIO()
-    said = io.StringIO("next\nnext\nstart timer\nnext\n")
+    said = io.StringIO("next\nnext\nstart the timer\nnext\n")
     assert main(["--log", "turns.jsonl"], said, out, err, {}, clock_ns=FakeClock(0, 0, 7 * S, 27 * S)) == 2
     assert err.getvalue() == "cooking: can't write the turn log turns.jsonl: No space left on device\n"
     assert out.getvalue().splitlines()[-1] == DONE  # told, then stopped: step 4 never printed

@@ -26,10 +26,10 @@ class SetClock:
 
 
 def started_timer(clock: SetClock) -> tuple[Conversation, list[Turn]]:
-    """A conversation on step 3 whose cook said "start timer" at 7 s: the timer ends at 27 s."""
+    """A conversation on step 3 whose cook said "start the timer" at 7 s: the timer ends at 27 s."""
     turns: list[Turn] = []
     talk = Conversation(
-        StandInTranscriber("start timer"), StandInSynthesizer(), turns.append, clock_ns=clock, now=lambda: "t"
+        StandInTranscriber("start the timer"), StandInSynthesizer(), turns.append, clock_ns=clock, now=lambda: "t"
     )
     talk.session.step = 3
     clock.ns = 7 * S
