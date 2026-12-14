@@ -42,17 +42,20 @@ deviations and review findings; every acceptance criterion has a row and a test.
 
 ## Evidence
 
-What each row's checks showed, as **Failed first / Passes / Breaks caught / Measured**: results
-and pointers only.
+What each row's checks showed, one check per line: results and pointers only.
 
-| ID | Evidence |
-|---|---|
-| 003.1 | **Failed first:** `tests/test_timer.py` stopped at collection, `ModuleNotFoundError: No module named 'cooking.timer'`. **Passes:** 14 tests; `make verify-fast` green (185 passed). **Breaks caught:** timing a range's longer end failed 3 (the built-in steps, "2-3 minutes", "8–10 minutes"); dropping the check for a second length failed "Bake 1 hour 20 minutes". |
+| ID | Check | Result |
+|---|---|---|
+| 003.1 | Failed first | `ModuleNotFoundError: No module named 'cooking.timer'` |
+| 003.1 | Passes | 14 tests; `make verify-fast` 185 passed |
+| 003.1 | Break: a range's longer end | 3 failed |
+| 003.1 | Break: no check for a second length | 1 failed: "Bake 1 hour 20 minutes" |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
+| 1 | The Evidence table has one line per check (`ID`, `Check`, `Result`), not one cell per row as in [the plan template](../000-template/plan.md) and step 002 | A cell holding every check grew past 600 characters and wrapped; one check per line reads down the Check column. Step 002's plan stays as it is |
 
 ## Review findings
 
