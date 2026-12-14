@@ -80,6 +80,9 @@
         $("state").textContent = "Listening. Say next, back, repeat, or how much of an ingredient; other speech is ignored.";
         $("step").textContent = message.step;
         event(`assistant: ${message.text}`);
+      } else if (message.type === "error") {
+        event(message.text);
+        stop(message.text);
       } else if (message.type === "stop") {
         if (sources.length > 0) event("(reply stopped)");
         silence();

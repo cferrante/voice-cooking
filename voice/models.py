@@ -32,3 +32,14 @@ def installed(tool: str, filename: str) -> Path:
     if found.returncode != 0 or not path.is_file():
         raise ModelMissing(f"{tool} isn't installed: run make setup")
     return path
+
+
+def missing() -> list[str]:
+    """The model pins that aren't installed, so start can refuse before it launches the agent."""
+    absent = []
+    for tool, filename in (*WHISPER_FILES, PIPER_VOICE, PIPER_VOICE_CONFIG):
+        try:
+            installed(tool, filename)
+        except ModelMissing:
+            absent.append(tool)
+    return absent

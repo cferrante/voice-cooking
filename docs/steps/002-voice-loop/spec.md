@@ -57,6 +57,7 @@ account and no network at run time.
 | 12 | A reply playing through the speakers, the cook silent | The microphone picks up the reply | Voice detection doesn't take it for the cook: the reply plays to its end and no turn is logged. Manual check in the spike, before the speech models |
 | 13 | Any change | The tests run | Each outside voice library is imported only by its adapter module (`pipecat` by the pipeline, `faster_whisper` by the speech-to-text adapter, `piper_tts` by the text-to-speech adapter), and every adapter passes its interface's contract tests, as does a stand-in |
 | 14 | Background speech that holds no command, alone or around a command | It is heard | It gets no spoken reply and is logged as `unknown`; a command within it is answered. Tested with speech made by Piper, plus a manual check with background speech playing |
+| 15 | A speech model that isn't installed | The cook starts the agent, or a model goes missing once it runs | Start fails, saying to run `make setup`, and no agent is left running; once running, the page shows the same message and the connection closes. Tested with an empty model folder and with a loader that fails |
 
 ## Constraints
 

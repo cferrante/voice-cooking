@@ -25,6 +25,7 @@ from voice import pipeline
 from voice.control import HOST
 from voice.conversation import Conversation
 from voice.interfaces import Synthesizer, Transcriber
+from voice.models import ModelMissing
 
 Speech = tuple[Transcriber, Synthesizer]
 
@@ -88,7 +89,17 @@ def make_app(port: int, speech: Callable[[], Speech], turn_log: Path) -> FastAPI
             await websocket.close()  # closed before accepting: the client gets HTTP 403
             return
         await websocket.accept()
-        transcriber, synthesizer = await speech_parts()
+        try:
+            transcriber, synthesizer = await speech_parts()
+        except Exception as e:  # the page is told, not just dropped (AC 15); the next page tries again
+            if isinstance(e, ModelMissing):
+                text = f"Can't load the speech models: {e}."
+            else:
+                logger.exception("the speech models couldn't be loaded")
+                text = "The speech models couldn't be loaded: see the agent's log."
+            await websocket.send_json({"type": "error", "text": text})
+            await websocket.close(code=1011)  # 1011: the server hit an error
+            return
         await pipeline.run(websocket, sorted(origins), Conversation(transcriber, synthesizer, write_turn))
 
     return app
