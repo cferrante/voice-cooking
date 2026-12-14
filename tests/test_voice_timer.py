@@ -172,3 +172,47 @@ def test_a_closed_page_cancels_its_timer_task() -> None:  # AC 10: no task left 
         assert waiting.cancelled()
 
     asyncio.run(close_the_page())
+
+
+def started_again_on_step_5(clock: SetClock) -> tuple[Conversation, list[Turn], list[object]]:
+    """The step 3 timer ended at 27 s, unannounced, when the cook, now on step 5, says "start the
+    timer": transcribing finishes at 28 s, before the announcement could run."""
+    talk, turns = started_timer(clock)
+    talk.session.step = 5
+    clock.ns = 28 * S
+    talk.speech_started()
+    talk.audio(b"\x01\x00" * 160)
+    return talk, turns, list(talk.speech_stopped(ended_ns=clock.ns))
+
+
+def test_an_end_not_yet_announced_is_told_before_the_cooks_reply() -> None:  # AC 6, AC 9
+    clock = SetClock()
+    talk, turns, events = started_again_on_step_5(clock)
+    said = [e.text for e in events if isinstance(e, Said)]
+    assert said == [DONE, "Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes."]
+    assert [(t.action, t.timer_step) for t in turns] == [("timer_done", 3), ("timer_start", None)]
+    assert talk.view()["timer"] == {"step": 5, "left_ms": 120_000}
+
+
+def test_a_watch_woken_for_an_end_already_told_stops_nothing_and_watches_the_new_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # AC 6, AC 7
+    from voice.pipeline import CookingProcessor  # Pipecat itself is imported only by voice.pipeline
+
+    clock = SetClock()
+    talk, _, _ = started_again_on_step_5(clock)
+    sent: list[object] = []
+
+    async def capture(frame: object, *_args: object) -> None:
+        sent.append(frame)
+
+    async def old_watch_wakes() -> None:
+        processor = CookingProcessor(talk)
+        monkeypatch.setattr(processor, "push_frame", capture)
+        await processor._announce()  # the step 3 watch, waking at its end
+        assert sent == [], "a reply was stopped, or something said, for an end already told"
+        watch = processor._timer
+        assert watch is not None and not watch.done(), "nothing watches the step 5 timer"
+        await processor.cleanup()
+
+    asyncio.run(old_watch_wakes())

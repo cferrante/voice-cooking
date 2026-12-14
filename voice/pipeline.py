@@ -140,6 +140,14 @@ class CookingProcessor(FrameProcessor):
             self._timer = asyncio.create_task(timer_watch.announce_at_end(ends, self._talk.clock_ns, self._announce))
 
     async def _announce(self) -> None:
+        # The cook's turn may have told this end already, and started another timer: then there
+        # is nothing to stop a reply for, only the new timer to watch.
+        ends = await self._on_thread(self._talk.timer_ends_ns)
+        if ends is None:
+            return
+        if ends > self._talk.clock_ns():
+            self._timer = asyncio.create_task(timer_watch.announce_at_end(ends, self._talk.clock_ns, self._announce))
+            return
         await self._interrupt("the timer ended")
         self._reply = asyncio.current_task()
         await self._send(self._talk.timer_end())

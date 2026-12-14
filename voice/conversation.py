@@ -91,11 +91,19 @@ class Conversation:
         if not transcript.strip():
             return
         before = self.session.step
+        # A timer that ended while the cook spoke is told first, as text mode does, so a new
+        # start can't replace it unannounced (decision 025).
+        timer = self.session.timer
+        done = self.session.timer_done(heard)
         reply = handle(self.session, transcript, now_ns=heard)
         matched = self._clock()
         first: int | None = None
         try:
             yield Heard(transcript, command=reply is not None)
+            if timer is not None and done is not None:
+                self._done_step = timer.step
+                yield Said(done.text)
+                yield from self._spoken(done.text)
             if reply is None:
                 return
             yield Said(reply.text)
@@ -104,6 +112,8 @@ class Conversation:
                     first = self._clock()
                 yield chunk
         finally:
+            if timer is not None and done is not None:  # once, before the cook's own line
+                self._write_turn(Turn.timer_done(time=self._now(), reply=done.text, step=before, timer_step=timer.step))
             ended = self._clock()
             self._write_turn(
                 Turn(
