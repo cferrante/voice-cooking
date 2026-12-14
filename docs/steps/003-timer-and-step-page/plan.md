@@ -39,10 +39,11 @@ deviations and review findings; every acceptance criterion has a row and a test.
 | 003.5 | The timer in text mode | `tests/test_text_mode_timer.py`: with a fake clock, an input after the end prints the end and logs it before its reply; one before prints nothing (AC 12) | Tests pass; one break caught; a manual check in text mode | ✅ |
 | 003.6 | The agent announces the timer's end | `tests/test_voice_timer.py`: with a fake clock and stand-in speech, the end is spoken within 1 s, stops a reply playing, a command stops it, and a closed connection leaves no task and logs nothing (AC 6, 7, 10) | Tests pass; one break caught | ✅ |
 | 003.10 | The timer command takes only the forms speech-to-text hears reliably | `tests/test_respond_timer.py`: "start timer" and "set the timer" aren't commands; `tests/test_voice_speech.py`: the two forms kept, said by Piper, reach the timer (AC 2) | Tests pass; one break caught; 20 runs of each form measured | ✅ |
+| 003.11 | A turn cut short by the page closing is logged at once | `tests/test_voice_cleanup.py`: a reply and an announcement, cut short by closing the page, are each logged before cleanup returns (AC 13) | Tests pass; one break caught | ✅ |
 | 003.7 | The step page | `tests/test_voice_wire.py`: the messages carry the step's text and the timer's step and end on start, every reply, and the timer's start and end (AC 8) | Tests pass; one break caught | Not started |
 | 003.8 | The recipe cooked end to end by voice | None: a manual check, every step and the timer by voice, the page beside it; README's commands and Status | Manual check passed (AC 6, 7, 8); M1's outcome holds | Not started |
 
-Rows run in the order they are done; 003.9 was added mid-step, after 003.3, for a gap its manual check found, and 003.10 after 003.6, for a gap its spoken tests found.
+Rows run in the order they are done; 003.9 was added mid-step, after 003.3, for a gap its manual check found, and 003.10 and 003.11 after 003.6, for gaps its spoken tests found.
 
 ## Evidence
 
@@ -114,6 +115,11 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.10 | Break: "start timer" accepted again | 1 failed |
 | 003.10 | Break: "set a timer" dropped | 3 failed |
 | 003.10 | Manual check | Passed 2026-12-14; its steps are in the pull request |
+| 003.11 | Found by | 003.6's spoken test: a timer line written about 20 s late, when its reply was garbage-collected |
+| 003.11 | Missed because | No test closed a page mid-reply; since step 002, cleanup shut the conversation's thread before a cancelled reply could close on it |
+| 003.11 | Failed first | 2 failed: no line; `RuntimeError: cannot schedule new futures after shutdown` |
+| 003.11 | Passes | 2 tests; `make verify-fast` 249 passed |
+| 003.11 | Break: cleanup doesn't wait for its tasks | 2 failed |
 
 ## Deviations
 

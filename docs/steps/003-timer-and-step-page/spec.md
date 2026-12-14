@@ -7,6 +7,9 @@ Approved
 Amended 2026-12-14 for [decision 024](../../decisions/024-timer-started-by-command.md)'s update: the timer command
 has two forms, the two speech-to-text heard every time.
 
+Amended 2026-12-14: criterion 13 added, for a turn cut short when the page closes; every turn is
+logged (M1's outcome).
+
 ## Outcome
 
 A home cook can start one timer for the step they are on, taking its length from the recipe's
@@ -53,6 +56,7 @@ With this step, M1's outcome holds end to end by voice.
 | 10 | The page closed, or the agent stopped, with a timer running | The timer's time passes | Nothing is spoken or logged for it, and no task is left running |
 | 11 | Any change | The tests run | The session core still reads no clock, and imports the standard library only |
 | 12 | Text mode, a timer started | The cook's next input comes after the timer's end | The timer's end is printed, and logged as in 9, before that input's reply; an input before the end prints nothing for the timer. Tested with a fake clock |
+| 13 | A reply or an announcement being made or played | The page closes | Its line is in the turn log once, before the agent lets the page go: not later, and not lost |
 
 ## Constraints
 

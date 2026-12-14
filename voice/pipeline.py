@@ -150,9 +150,11 @@ class CookingProcessor(FrameProcessor):
         logger.info(f"reply stopped: {reason}")
 
     async def cleanup(self) -> None:
-        for task in (self._reply, self._timer):
-            if task is not None:
-                task.cancel()
+        tasks = [task for task in (self._reply, self._timer) if task is not None]
+        for task in tasks:
+            task.cancel()
+        # Each finishes before the thread shuts: a reply cut short closes on it, which logs its turn.
+        await asyncio.gather(*tasks, return_exceptions=True)
         await super().cleanup()
         self._thread.shutdown(wait=False, cancel_futures=True)
 
