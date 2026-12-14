@@ -62,7 +62,7 @@ class Session:
     def start_timer(self, now_ns: int) -> Reply:
         """Start the one timer for the current step, its length as the step's text gives it.
         `now_ns` is the caller's monotonic clock: the core reads none (decision 025)."""
-        if self.timer is not None:
+        if self.timer is not None and now_ns < self.timer.ends_ns:  # one past its end runs no more
             left = -(-(self.timer.ends_ns - now_ns) // _NS)  # rounded up: never less than there is
             return Reply("timer_running", f"The step {self.timer.step} timer is already running: {spoken(left)} left.")
         length = length_in(self.recipe.steps[self.step - 1])

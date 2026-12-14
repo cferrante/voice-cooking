@@ -8,7 +8,7 @@ import pytest
 
 from cooking.recipe import SCRAMBLED_EGGS
 from cooking.session import Session
-from cooking.timer import Timer
+from cooking.timer import Timer, spoken
 
 S = 1_000_000_000  # nanoseconds in a second
 T0 = 5 * S  # any start time: a monotonic clock starts at no particular value
@@ -97,6 +97,22 @@ def test_a_new_timer_can_start_once_one_has_ended(session: Session) -> None:  # 
     on_step(session, 3).start_timer(T0)
     session.timer_done(T0 + 20 * S)
     assert on_step(session, 5).start_timer(T0 + 30 * S).action == "timer_start"
+
+
+@pytest.mark.parametrize("late_ns", [0, 2 * S, 3 * 3600 * S])
+def test_a_timer_past_its_end_is_not_running(session: Session, late_ns: int) -> None:  # AC 4
+    # Its end not yet reported: the edges report it before each reply, but the core never
+    # says a timer is running with no time left, nor a negative time.
+    on_step(session, 3).start_timer(T0)
+    reply = on_step(session, 5).start_timer(T0 + 20 * S + late_ns)
+    assert reply.action == "timer_start"
+    assert session.timer is not None and session.timer.step == 5
+
+
+@pytest.mark.parametrize("seconds", [-1, -2, -3600])
+def test_a_negative_time_is_never_spoken(seconds: int) -> None:  # AC 4
+    with pytest.raises(ValueError, match="negative"):
+        spoken(seconds)
 
 
 def test_no_timer_reports_no_end(session: Session) -> None:  # AC 2

@@ -43,6 +43,8 @@ class Timer:
 
 def spoken(seconds: int) -> str:
     """A number of seconds as a cook hears it: "2 minutes", "1 minute 5 seconds"."""
+    if seconds < 0:
+        raise ValueError(f"a negative time can't be spoken: {seconds}")
     parts = []
     for unit, size in (("hour", 3600), ("minute", 60), ("second", 1)):
         count, seconds = divmod(seconds, size)
