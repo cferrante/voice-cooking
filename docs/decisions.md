@@ -32,12 +32,12 @@ The decisions a new reader most needs, most important first. Each links its reco
 | 1 | Build on Mealie, as a separate add-on that uses its API | Real recipes cooks already keep, with no change to Mealie | None; a Mealie instance from the second milestone | [001](decisions/001-build-on-mealie.md) |
 | 2 | Commands matched by fixed rules, with no language model | No made-up answers; one step per command; testable and free | Words outside the table get "I can't do that yet." | [005](decisions/005-commands-matched-by-rules.md) |
 | 3 | Pipecat in one process, audio over a WebSocket | One process, one port; interruptions and end of speech provided; all licences open | None; about 182 MB of packages; echo cancellation proved in the step's spike | [016](decisions/016-pipecat-over-websocket.md) |
-| 4 | Local speech inside the agent: faster-whisper and Piper | No account, no network at run time, no extra services | None in money; Piper is GPL-3.0 | [010](decisions/010-local-speech-in-process.md) |
+| 4 | Local speech inside the agent: faster-whisper and Piper | No account, no network at run time, no extra services | None in money; Piper is GPL-3.0; onnxruntime's telemetry turned off before its import, or it connects out ([021](decisions/021-onnxruntime-telemetry-off.md)) | [010](decisions/010-local-speech-in-process.md) |
 | 5 | A session core with no input or output | Text and voice use the same core; deterministic tests | Edges pass time and streams in | [006](decisions/006-session-core-without-io.md) |
 | 6 | Voice parts behind this repo's own interfaces | Any speech engine or framework swaps in one file; the tests carry over | Two thin glue classes; contract and import-boundary tests | [017](decisions/017-voice-parts-behind-own-interfaces.md) |
 | 7 | Python for the cooking session core | Runs in the voice agent's process; no second service | None; Python tooling in the checks | [003](decisions/003-python-session-core.md) |
 | 8 | The turn log as JSON Lines in one file | The log is the test data; append-only, no service | A few hundred bytes a turn | [008](decisions/008-turn-log-json-lines.md) |
-| 9 | One recipe built into the program for the first milestone | Voice first, with nothing to run | A recipe loader in the second milestone | [007](decisions/007-one-recipe-built-in.md) |
+| 9 | By voice, only a command gets a reply or interrupts one | Background speech in a kitchen is neither answered nor allowed to cut a reply short | Speech that isn't a command goes unanswered; it is logged as `unknown` | [019](decisions/019-voice-answers-commands-only.md) |
 | 10 | Test speech made by Piper at test time, no recordings in the repo | No one's voice in git history; every command form tested by speech, no files to re-record | A synthetic voice is easier to transcribe than a real cook; a manual check with a real voice covers that | [012](decisions/012-test-speech-made-by-piper.md) |
 
 ## Appendix: every decision
@@ -66,3 +66,4 @@ Every record in number order, including those superseded.
 | 018 | The agent's web server: FastAPI and uvicorn, at Mealie's versions | Accepted | [018](decisions/018-web-server-fastapi-uvicorn.md) |
 | 019 | By voice, only a command gets a reply or interrupts one | Accepted | [019](decisions/019-voice-answers-commands-only.md) |
 | 020 | CI caches the pinned tools and models, saved from main only; zizmor audits the workflows | Accepted | [020](decisions/020-ci-cache-and-workflow-audit.md) |
+| 021 | The voice agent turns off onnxruntime's telemetry before anything imports it | Accepted | [021](decisions/021-onnxruntime-telemetry-off.md) |
