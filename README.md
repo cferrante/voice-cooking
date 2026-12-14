@@ -3,20 +3,20 @@
 A hands-free voice cooking assistant that guides a cook through a Mealie recipe, answering only from the recipe.
 
 It is for a home cook whose hands are busy: it reads a recipe one step at a time, takes
-short commands ("next", "back", "repeat", "how much butter?"), and answers only from that
-recipe, saying so when the recipe doesn't.
+short commands ("next", "back", "repeat", "how much butter?", "start the timer"), and answers
+only from that recipe, saying so when the recipe doesn't.
 
 ## Status
 
-A cook can follow the built-in recipe by typing commands, or by voice in the browser. A timer
-and a page showing the current step come next.
+A cook can follow the built-in recipe by typing commands, or by voice in the browser, with one
+timer taken from the step's own words and a page showing the current step and the timer.
 
 | Part | State |
 |---|---|
 | Build, checks and CI (`make setup`, `make verify`) | Built |
 | A cooking session in text mode, on one recipe built in | Built (step 001) |
 | The same session by voice in the browser | Built (step 002) |
-| One timer, and a page showing the current step | Planned (step 003) |
+| One timer, and a page showing the current step | Built (step 003) |
 | Version 1: one cook, one recipe, in the browser, with recipes from Mealie | Planned, after the first milestone |
 
 Where the work stands: [docs/roadmap.md](docs/roadmap.md).
@@ -36,10 +36,15 @@ python3 -B -m cooking --log /tmp/t.jsonl < script.txt
 | Back | `back`, `go back`, `previous` | The step before; on the first step, says so |
 | Repeat | `repeat`, `repeat that`, `again` | The current step again |
 | Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The ingredient line, or "The recipe doesn't say how much of that." |
+| Timer | `start the timer`, `set a timer` | Starts the one timer for the current step, as long as the step says; a range times its shorter end. On a step with no time, or while a timer runs, says so |
 | Anything else | | "I can't do that yet." |
 
 Case, surrounding spaces and trailing punctuation are ignored. `-B` keeps Python from writing
-compiled files into the source folders.
+compiled files into the source folders. Text mode waits on the cook's typing, so a timer that
+has ended is told before the reply to the next line typed.
+
+The timer takes only the two forms speech-to-text hears reliably: "start timer" is often heard
+as "Star Timer" ([decision 024](docs/decisions/024-timer-started-by-command.md)).
 
 ## By voice
 
@@ -56,13 +61,15 @@ uv run --locked python -B -m voice stop     # prints: voice: stopped (pid N)
 1. Open `http://localhost:7890` in Chrome or Edge, press **Start** and allow the microphone.
    The first connection loads the models, a few seconds; then the recipe's start is spoken.
 2. Say a command from the table above, in the same words: "next", "how much butter?". The page
-   lists what was heard and the reply, and shows the current step.
+   shows the current step and the timer with the step it came from, and lists what was heard
+   and the reply.
 3. Press **Stop** to end the session, then stop the agent.
 
 | Behaviour | Detail |
 |---|---|
 | Only a command gets a reply | Background speech is ignored, and logged as `unknown`; a command within it is still answered |
 | A command said over a reply stops it | Speech that holds no command doesn't |
+| The timer's end is spoken when it comes | Even over a reply, which stops; a command said over the announcement stops it in turn |
 | Nothing leaves the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the loopback address only and accepts only its own page. No outside connection was seen during a session ([decision 021](docs/decisions/021-onnxruntime-telemetry-off.md) turns off a library's telemetry) |
 | A reply starts about 2 s after the cook stops | Median 2.01 s, 95th percentile 2.45 s, over 23 spoken commands on Ubuntu 26.04, x86-64, 8 cores; 0.8 s of it is the silence that ends an utterance |
 
@@ -78,14 +85,15 @@ as unset. Times ending `_us` are in microseconds.
 | Field | On | Holds |
 |---|---|---|
 | `time` | Every line | When the turn ended, RFC 3339 with its offset |
-| `input` | Every line | What the cook typed, or what speech-to-text heard |
+| `input` | Every line | What the cook typed, or what speech-to-text heard; empty on a timer line |
 | `action`, `reply` | Every line | What the session did, and what the cook was told |
 | `step_before`, `step_after` | Every line | The step before and after the turn |
-| `match_us` | Every line | Time to choose the action |
-| `turn_us` | Every line | The whole turn: typed, from reading the line to writing the reply; spoken, from the end of speech to the last of the reply's audio |
-| `source` | Every line | `text` (typed) or `voice` (spoken) |
+| `match_us` | Cook's turns | Time to choose the action |
+| `turn_us` | Cook's turns | The whole turn: typed, from reading the line to writing the reply; spoken, from the end of speech to the last of the reply's audio |
+| `source` | Every line | `text` (typed), `voice` (spoken), or `timer` (the timer's end, which is no cook's turn) |
 | `stt_us` | Voice lines | Speech-to-text (STT) time: Whisper transcribing the utterance |
 | `reply_start_us` | Voice lines | The cook's wait: from the end of speech to the first reply audio, text-to-speech (TTS) included |
+| `timer_step` | Timer lines | The step the timer came from; `step_before` and `step_after` are where the cook was |
 
 ## How it behaves
 
