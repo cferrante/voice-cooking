@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable, Generator, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import Session
@@ -59,6 +60,7 @@ class Conversation:
         self._transcriber, self._synthesizer = transcriber, synthesizer
         self._write_turn, self._clock, self._now = write_turn, clock_ns, now
         self._utterance = Utterance()
+        self._done_step: int | None = None  # the step of the timer that ended last, for the page
 
     def greeting(self) -> Iterator[Event]:
         reply = self.session.start()
@@ -135,6 +137,7 @@ class Conversation:
         done = self.session.timer_done(self._clock())
         if timer is None or done is None:
             return
+        self._done_step = timer.step
         try:
             yield Said(done.text)
             yield from self._spoken(done.text)
@@ -142,6 +145,17 @@ class Conversation:
             self._write_turn(
                 Turn.timer_done(time=self._now(), reply=done.text, step=self.session.step, timer_step=timer.step)
             )
+
+    def view(self) -> dict[str, Any]:
+        """What the step page shows: the current step, and the timer with the step it came from.
+        Time left is in milliseconds, not a clock time: the page counts from when it is told."""
+        timer: dict[str, Any] | None = None
+        if (running := self.session.timer) is not None:
+            timer = {"step": running.step, "left_ms": max(0, running.ends_ns - self._clock()) // 1_000_000}
+        elif self._done_step is not None:
+            timer = {"step": self._done_step, "done": True}
+        step = self.session.step
+        return {"step": step, "total": self.session.total, "step_text": self.session.current(), "timer": timer}
 
     def _spoken(self, text: str) -> Iterator[Speak]:
         rate = self._synthesizer.sample_rate

@@ -10,14 +10,17 @@
     dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
     dt { font-weight: 600; }
     ol { font-family: ui-monospace, monospace; font-size: 0.9rem; }
+    #step { font-size: 1.4rem; line-height: 1.4; margin: 1.5rem 0 0.5rem; }
+    #timer { font-size: 1.2rem; font-weight: 600; min-height: 1.5em; }
   </style>
 </head>
 <body>
   <h1>Voice cooking</h1>
   <p id="state">The agent is running. Press Start and allow the microphone.</p>
   <p><button id="start">Start</button> <button id="stop" disabled>Stop</button></p>
+  <p id="step">The current step shows here once the session starts.</p>
+  <p id="timer"></p>
   <dl>
-    <dt>Step</dt><dd id="step">–</dd>
     <dt>Echo cancellation</dt><dd id="aec">–</dd>
     <dt>Connection round trip</dt><dd id="rtt">–</dd>
     <dt>Heard while playing</dt><dd id="overlap">0</dd>
@@ -67,6 +70,30 @@
       playingUntil = 0;
     }
 
+    // The current step, and the timer with the step it came from (step 003). The agent sends the
+    // time left, not a clock time, so the page counts down from when it was told.
+    let ticker = null;
+
+    function showStep(message) {
+      $("step").textContent = message.step_text;
+      clearInterval(ticker);
+      const timer = message.timer;
+      if (timer === null) {
+        $("timer").textContent = "";
+      } else if (timer.done) {
+        $("timer").textContent = `Step ${timer.step} timer: done`;
+      } else {
+        const end = performance.now() + timer.left_ms;
+        const tick = () => {
+          const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+          const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+          $("timer").textContent = `Step ${timer.step} timer: ${clock} left`;
+        };
+        tick();
+        ticker = setInterval(tick, 250);
+      }
+    }
+
     function control(message) {
       if (message.type === "pong") {
         rtts.push(performance.now() - message.t);
@@ -78,7 +105,7 @@
         event(message.command ? `you: ${message.text}` : `heard, not a command: ${message.text}`);
       } else if (message.type === "reply") {
         $("state").textContent = "Listening. Say next, back, repeat, or how much of an ingredient; other speech is ignored.";
-        $("step").textContent = message.step;
+        showStep(message);
         event(`assistant: ${message.text}`);
       } else if (message.type === "error") {
         event(message.text);

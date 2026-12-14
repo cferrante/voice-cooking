@@ -119,7 +119,8 @@ class CookingProcessor(FrameProcessor):
         if isinstance(event, Heard):
             await self.push_frame(to_page("heard", text=event.text, command=event.command))
         elif isinstance(event, Said):
-            await self.push_frame(to_page("reply", text=event.text, step=self._talk.session.step))
+            view = await self._on_thread(self._talk.view)  # the step page's view (step 003, AC 8)
+            await self.push_frame(to_page("reply", text=event.text, **view))
             await self._watch_timer()
         elif isinstance(event, Speak):
             frame = OutputAudioRawFrame(audio=event.pcm, sample_rate=event.sample_rate, num_channels=1)
