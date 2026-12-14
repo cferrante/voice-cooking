@@ -22,20 +22,14 @@ else
   fail "make verify runs zizmor offline"
 fi
 
-# The cache CI reads is written only by runs on main: an install read from it isn't checked
-# against mise.lock again, so a pull request mustn't be able to plant one.
+# CI keeps no cache (decision 022): make setup installs every tool from mise.lock on each run,
+# and nothing restored from a cache skips that check. The mise action caches only what it
+# installs itself, so a cache would also need a second installer.
 ci="$repo/.github/workflows/ci.yml"
-if grep -q '^          cache: true$' "$ci" && grep -qF "cache_save: \${{ github.ref == 'refs/heads/main' }}" "$ci"; then
-  ok "CI caches the installs, saved from main only"
+if grep -q '^          cache: false$' "$ci" && ! grep -q 'cache_save' "$ci"; then
+  ok "CI keeps no cache"
 else
-  fail "CI caches the installs, saved from main only"
-fi
-# The action installs nothing itself (make setup does, in a later step), so it must save in its
-# post step: saved right after its own install, the cache would hold nothing.
-if grep -q '^          cache_save_post: true$' "$ci"; then
-  ok "CI saves the cache after make setup has installed the tools"
-else
-  fail "CI saves the cache after make setup has installed the tools"
+  fail "CI keeps no cache"
 fi
 
 zizmor=$(cd "$repo" && mise which zizmor 2>/dev/null) || zizmor=

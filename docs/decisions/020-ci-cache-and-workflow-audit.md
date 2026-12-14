@@ -4,7 +4,9 @@ Date: 2026-12-13
 
 ## Status
 
-Accepted
+Accepted; cache superseded by 022
+
+The workflow audit stands; CI no longer keeps a cache ([decision 022](022-ci-keeps-no-cache.md)).
 
 ## Decision
 

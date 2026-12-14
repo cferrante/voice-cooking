@@ -1,8 +1,8 @@
 # Runs make verify, this repo's own gate (its lint and tests, the speech tests, the workflow
 # audit and the full-history secret scan), on a clean machine. mise comes from its action at a
 # pinned version; make setup installs the tools and models mise.toml pins, from mise.lock's
-# checksummed downloads. The action caches those installs between runs (decision 020), saved
-# only from runs on main, since a cached install isn't checked against mise.lock again.
+# checksummed downloads, on every run: CI keeps no cache (decision 022), so nothing installed
+# skips that check.
 name: ci
 on:
   pull_request:
@@ -27,11 +27,7 @@ jobs:
         with:
           version: 2026.12.6
           install: false
-          cache: true
-          cache_save: ${{ github.ref == 'refs/heads/main' }}
-          # Saved at the end of the job: the action installs nothing itself (make setup does),
-          # so a save right after its own install would hold nothing.
-          cache_save_post: true
+          cache: false
       - name: make setup
         run: make setup
       - name: make verify
