@@ -74,8 +74,13 @@ class Conversation:
     def speech_stopped(self, ended_ns: int) -> Generator[Event]:
         """The turn for the utterance that ended at `ended_ns` (on `clock_ns`): nothing for silence
         or a blank transcript. `stt_us` times the transcribing alone; `reply_start_us` and
-        `turn_us` are from `ended_ns`, so they are the cook's wait."""
-        pcm = self._utterance.speech_stopped()
+        `turn_us` are from `ended_ns`, so they are the cook's wait.
+
+        The utterance is taken now, while the turn runs only when its events are read: the
+        pipeline reads them later, and by then the cook may be speaking again."""
+        return self._turn(self._utterance.speech_stopped(), ended_ns)
+
+    def _turn(self, pcm: bytes, ended_ns: int) -> Generator[Event]:
         if not pcm:
             return
         hearing = self._clock()
