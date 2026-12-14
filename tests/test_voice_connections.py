@@ -54,9 +54,12 @@ def test_the_agent_makes_no_outside_connection(tmp_path: Path) -> None:  # AC 8
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = int(s.getsockname()[1])
+    # The test's own environment, as a cook's shell would give (mise's trust in CI is one of
+    # its variables), with the telemetry asked for: pytest has already imported voice, which
+    # set it to 1, and the agent must turn it off itself (decision 021).
     env = {
-        "PATH": os.environ["PATH"],
-        "HOME": os.environ["HOME"],
+        **os.environ,
+        "ORT_DISABLE_TELEMETRY": "0",
         "VOICE_PORT": str(port),
         "VOICE_STATE_DIR": str(tmp_path / "state"),
         "TURN_LOG": str(tmp_path / "turns.jsonl"),
@@ -88,6 +91,10 @@ def test_the_agent_makes_no_outside_connection(tmp_path: Path) -> None:  # AC 8
         while time.monotonic() - began < WATCH_S:
             seen |= outside_connections(agent)
             time.sleep(0.25)
+    except Exception as error:  # the agent's log says why it dropped the connection
+        log = tmp_path / "state" / "agent.log"
+        error.add_note("agent log:\n" + (log.read_text() if log.exists() else "(none)"))
+        raise
     finally:
         subprocess.run([*voice, "stop"], cwd=ROOT, env=env, capture_output=True, timeout=30)
     assert len(_lines(tmp_path)) == 3, "the agent didn't answer three spoken turns"
