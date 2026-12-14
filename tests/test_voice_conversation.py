@@ -143,3 +143,33 @@ def test_a_command_around_background_speech_is_answered() -> None:  # AC 14
     assert events[0] == Heard("Good night. Next.", command=True)
     assert events[1] == Said(text_mode_reply("next"))
     assert turns[0].input == "Good night. Next." and turns[0].action == "next"
+
+
+class Recording(StandInTranscriber):
+    """A stand-in that keeps the audio of each utterance it is given."""
+
+    def __init__(self) -> None:
+        super().__init__("next")
+        self.utterances: list[bytes] = []
+
+    def transcribe(self, pcm: bytes) -> str:
+        self.utterances.append(pcm)
+        return super().transcribe(pcm)
+
+
+def test_speech_after_a_stop_is_the_next_utterance_however_late_the_turn_runs() -> None:  # AC 2, AC 14
+    # The pipeline asks for the turn as soon as speech stops but runs it later, on its one thread:
+    # by then the cook may have started speaking again.
+    first, second = b"\x01\x00" * 160, b"\x02\x00" * 160
+    heard = Recording()
+    talk = Conversation(heard, StandInSynthesizer(), lambda turn: None, clock_ns=Clock())
+    talk.speech_started()
+    talk.audio(first)
+    earlier = talk.speech_stopped(ended_ns=0)
+    talk.speech_started()  # the next utterance begins before the earlier turn has run
+    talk.audio(second)
+    list(earlier)
+    assert heard.utterances[0].endswith(first) and second not in heard.utterances[0]
+    later = list(talk.speech_stopped(ended_ns=0))
+    assert Heard("next", command=True) in later
+    assert heard.utterances[1].endswith(second)
