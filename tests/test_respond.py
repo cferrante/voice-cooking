@@ -103,7 +103,7 @@ def test_an_unknown_name_gives_no_quantity(session: Session, name: str) -> None:
         *("Good night.", "Good night. Next."),
     ],
 )
-def test_is_command_agrees_with_respond(said: str) -> None:  # step 002, decision 019
+def test_is_command_agrees_with_respond(said: str) -> None:  # AC 14, decision 019
     # is_command asks the same rules without changing a session, so voice can pick out the
     # command in what it heard; anything it accepts, respond answers, and nothing else.
     answered = respond(Session(SCRAMBLED_EGGS), said).action != "unknown"
