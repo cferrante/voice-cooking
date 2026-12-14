@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved
+Done
 
 Amended 2026-12-14 for [decision 024](../../decisions/024-timer-started-by-command.md)'s update: the timer command
 has two forms, the two speech-to-text heard most reliably.

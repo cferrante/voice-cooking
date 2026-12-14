@@ -1,6 +1,6 @@
 # Step 003: one timer and the step page, plan
 
-Milestone: M1 · Step: 003 · Status: In progress
+Milestone: M1 · Step: 003 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
@@ -121,6 +121,7 @@ What each row's checks showed, one check per line: results and pointers only.
 | 003.11 | Failed first | 2 failed: no line; `RuntimeError: cannot schedule new futures after shutdown` |
 | 003.11 | Passes | 2 tests; `make verify-fast` 249 passed |
 | 003.11 | Break: cleanup doesn't wait for its tasks | 2 failed |
+| 003.11 | Manual check | Not done: the window is about 0.5 s, too short to aim a tab close at, and a miss reads as a pass; the three cleanup tests hold the turn at each point instead |
 | 003.12 | Found by | `make verify` failed once: the agent heard "Start the tiner." |
 | 003.12 | Measured | 100 varied runs: "start the timer" 98, "set a timer" 99, "next" 100 taken; steady: 1 take in 5, heard right |
 | 003.12 | Failed first | `installed()` takes no `steady` |
