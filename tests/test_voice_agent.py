@@ -1,4 +1,4 @@
-"""The agent over its WebSocket (row 002.9), run in this process on a spare port. With the stand-in
+"""The agent over its WebSocket, run in this process on a spare port. With the stand-in
 speech it loads no model; the end-to-end turn with Whisper and Piper is marked `model` and runs
 in make verify only (decision 015)."""
 

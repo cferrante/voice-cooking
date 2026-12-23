@@ -1,4 +1,4 @@
-"""The page's wire format (row 002.4): audio as binary messages of 16-bit PCM, control as JSON
+"""The page's wire format: audio as binary messages of 16-bit PCM, control as JSON
 text. Each message is bounded, so a page can't make the agent hold unbounded data."""
 
 import json

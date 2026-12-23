@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The workflow audit (step 002, row 002.10, decision 020): zizmor, pinned in mise.toml, runs
+# The workflow audit (decision 020): zizmor, pinned in mise.toml, runs
 # offline in make verify; it passes this repo's workflows and fails one with known flaws.
 set -euo pipefail
 
@@ -33,7 +33,7 @@ else
 fi
 
 # A merge rule finds a check by its name alone. A job with no name of its own reports as its key,
-# so the check is called verify and a display name can't change it (step 004, row 004.3).
+# so the check is called verify and a display name can't change it.
 if grep -q '^  verify:$' "$ci" && ! grep -q '^    name:' "$ci"; then
   ok "the CI check is called verify"
 else

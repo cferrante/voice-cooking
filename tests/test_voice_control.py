@@ -1,5 +1,5 @@
 """Start, stop and status, the port setting, and who may connect: AC 7 and AC 10 of step 002
-(row 002.3; decisions 014 and 018). The agent runs as a real process on a spare port."""
+(decisions 014 and 018). The agent runs as a real process on a spare port."""
 
 import os
 import socket

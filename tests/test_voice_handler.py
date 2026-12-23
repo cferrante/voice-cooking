@@ -1,4 +1,4 @@
-"""The turn handler (row 002.5): a transcript in, `respond` called once, the reply text out; and a
+"""The turn handler: a transcript in, `respond` called once, the reply text out; and a
 voice turn through stand-in speech-to-text and text-to-speech, with no audio or model (AC 2)."""
 
 from collections.abc import Iterator

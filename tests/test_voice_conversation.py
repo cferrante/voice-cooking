@@ -1,4 +1,4 @@
-"""One cook's conversation (row 002.9): the start spoken on connecting, then each utterance heard,
+"""One cook's conversation: the start spoken on connecting, then each utterance heard,
 answered through `respond` once, spoken, and logged as a voice turn. Pure: stand-in speech, a
 fake clock, no Pipecat, no model (AC 2, AC 3, AC 5, AC 6)."""
 

@@ -2,7 +2,7 @@
 # make setup installs the agent's Python packages from uv.lock (AC 11 of step 002), so the
 # first start of the agent downloads nothing. Runs make setup in a fresh copy of the repo, then
 # imports the voice libraries with the copy's own interpreter, outside uv. Setup also names no tool
-# as deprecated (step 004, row 004.2).
+# as deprecated.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)

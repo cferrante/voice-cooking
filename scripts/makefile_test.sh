@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Makefile's own behaviour (step 004, row 004.1): it refuses a make or bash too old to stop
+# The Makefile's own behaviour: it refuses a make or bash too old to stop
 # at a failing command, runs with the tools a Mac has, and stops on a file or folder it can't
 # read. Each case is a scratch folder holding the Makefile alone, with stand-ins for the tools
 # of another system first on the PATH, so no Mac is needed.

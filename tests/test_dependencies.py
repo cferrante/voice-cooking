@@ -1,6 +1,6 @@
 """Run-time dependencies and their boundaries: the voice packages are installed, the session core
 uses none of them, and each outside voice library is imported by its adapter module only
-(step 002, row 002.2, AC 13; decisions 006, 016 and 017)."""
+(AC 13 of step 002; decisions 006, 016 and 017)."""
 
 import ast
 import importlib.util
