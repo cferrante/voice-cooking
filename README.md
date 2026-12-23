@@ -126,4 +126,4 @@ Measured on Ubuntu 26.04, x86-64. Needs:
 | `make verify` | Before a pull request | Every check, the tests that load a speech model included, ending with "verify: all checks passed" |
 
 How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md). Decisions:
-[docs/decisions.md](docs/decisions.md).
+[docs/decisions.md](docs/decisions.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
