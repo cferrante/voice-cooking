@@ -14,10 +14,12 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 - **Setup:** `make` refuses to run when `make` is older than 3.82 or `bash` older than 5, and gives the
   command that installs a newer one on a Mac
+  ([#8](https://github.com/cferrante/voice-cooking/pull/8))
 
 ### Fixed
 
 - **Setup:** `make setup` no longer prints a deprecation warning
+  ([#8](https://github.com/cferrante/voice-cooking/pull/8))
 
 ## [0.1.0] - 2026-12-14
 

@@ -33,6 +33,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `docs/steps/`: a folder per step: its spec, approved before any code, and its
   plan with checks, deviations and review outcomes.
 - `docs/decisions/`: one record per decision, never renumbered.
+- `CHANGELOG.md`: what changed for someone running the assistant, by version.
 - `.claude/rules/`: rules for some files only, each with a `paths:` header (`python.md`).
 
 ## Invariants
@@ -40,8 +41,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 | Rule | How it is checked |
 |---|---|
 | Every step moves the current milestone's outcome; a tooling-only step names the step that needs it | Branch review compares the step's outcome with its milestone row |
-| No new milestone starts before M1 runs end to end by voice | Branch review checks that only M1 is In progress and has steps until M1 is Done |
-| A Mealie convention arrives only in the step that [decision 002](docs/decisions/002-mealie-conventions-when-needed.md) names as its trigger | Branch review compares the diff with decision 002's table |
+| A Mealie convention arrives only in the step that [decision 002](docs/decisions/002-mealie-conventions-when-needed.md) names as its trigger, or by a record that changes the trigger | Branch review compares the diff with decision 002's table and notes |
 | Existing code changes step by step; a restart needs its own decision record | Branch review flags a rewrite with no record |
 | Every tool a step adds is installed by `make setup`; no step adds a separate setup command | Branch review checks the diff's new tools against the `setup` target |
 | README "Status" says what is built, in progress and planned | Branch review compares it with the roadmap; each step's closing commit updates it |
