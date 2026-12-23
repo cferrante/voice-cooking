@@ -99,12 +99,17 @@ if [ "$(id -u)" -ne 0 ]; then
   run lint
   expect "lint stops on a script it can't read, naming it" stop "can't read scripts/closed"
   folder
+  script "$d/scripts/closed/tool" $'#!/usr/bin/env bash\necho $1'
+  chmod 000 "$d/scripts/closed"
+  run lint
+  expect "lint stops on a folder it can't search, naming it" stop "scripts/closed"
+  folder
   script "$d/scripts/closed/b_test.sh" $'#!/usr/bin/env bash\nexit 1'
   chmod 000 "$d/scripts/closed"
   run test-shell
   expect "test-shell stops on a folder it can't search, naming it" stop "scripts/closed"
 else
-  echo "skip the two cases of what can't be read: root can read everything"
+  echo "skip the three cases of what can't be read: root can read everything"
 fi
 
 [ "$fails" -eq 0 ]
