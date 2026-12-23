@@ -22,6 +22,14 @@ trigger names, and nothing on the list arrives before its trigger.
 Updated 2026-12-12: the pull request template moved from "the first pull request a second
 person reviews" to step 001, so every pull request with code reads the same from the start.
 
+Updated 2026-12-23: changed in part by [027](027-mealies-writing-style-now.md), which adopts the writing
+style now. The CI check on pull request titles keeps its trigger.
+
+Updated 2026-12-23: what a pull request to Mealie must meet, read that day in its
+`pull-request-lint.yml` and pull request template. It uses Mealie's own template, whose required headings
+are checked word for word. Its title starts with `feat`, `fix`, `docs`, `chore` or `dev`, and has no scope
+apart from `deps`, `auto`, `l10n` or `config`. This repo's types `test`, `refactor` and `ci` aren't accepted there.
+
 ## Why
 
 | Driver | What it means for this decision |

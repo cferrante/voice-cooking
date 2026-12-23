@@ -1,66 +1,42 @@
 <!--
-  The sections Mealie's pull request template uses (decision 002), so a change offered there
-  reads the same.
-
-  The title follows Conventional Commits, prefixed with one of:
-  - `feat: `
-  - `fix: `
-  - `docs: `
-  - `chore: `
-  - `dev: `
-
-  If a section doesn't apply and isn't marked "required", delete it.
-
-  Every pull request leaves `main` ready to run: new behaviour comes with tests, and the work
-  is complete and usable.
+  Title: a Conventional Commits subject, as in CONTRIBUTING.md. If a section marked
+  "fill in or delete" doesn't apply, delete it. Every pull request leaves `main` ready to run:
+  new behaviour comes with tests, and the work is complete and usable.
 -->
 
-## What this PR does / why we need it:
+## What this PR does / why we need it
 
-_(REQUIRED)_
+_(required)_
 
-<!--
-  What goal is this change working towards? Name the step (docs/steps/NNN-short-title/) and
-  its plan rows (NNN.N).
-  Provide a bullet pointed summary of how each file was changed.
-  Briefly explain any decisions made, linking their records in docs/decisions/.
--->
+<!-- The step's folder, docs/steps/NNN-short-title/, and the plan rows (NNN.N) this covers.
+A short list of how each file changed, and the decisions made, linking their records in
+docs/decisions/. For a change someone running the system would notice, its line in
+CHANGELOG.md, under Unreleased. -->
 
-## Which issue(s) this PR fixes:
+## Which issue(s) this PR fixes
 
-_(REQUIRED)_
+_(required)_
 
-<!--
-  One per line, like so:
-  Fixes #123
+<!-- One per line, "Fixes #123", so the issue closes; "None" if there is none. -->
 
-  Include the word "fixes", or the issue won't be closed. "None" if there is none.
--->
+## Special notes for review
 
-## Special notes for review:
+_(fill in or delete)_
 
-_(fill-in or delete this section)_
-
-<!--
-  Is there any particular feedback you would / wouldn't like? Which parts of the code
-  should a review focus on? List the fresh-context review's findings and their outcomes, as
-  in the step's plan.
--->
+<!-- Where review should look hardest. Each finding from the fresh-context review and its
+outcome, as in the step's plan: fixed (with the commit), skipped (with why) or no change
+needed (with why). -->
 
 ## Testing
 
-_(fill-in or delete this section)_
+_(fill in or delete)_
 
-<!--
-  Describe how this change was tested: make verify, and for a change anyone can run, the
-  numbered steps to try it and what each one shows.
--->
+<!-- make verify, and any check run by hand with its result. For a change anyone can run, the
+numbered steps to try it and what each one shows. -->
 
-## AI / LLM Assistance
+## AI / LLM assistance
 
-_(REQUIRED)_
+_(required)_
 
-<!--
-  Describe to which degree an LLM was used in creating this pull request: code, tests,
-  docs, this text, and which parts a person checked by hand.
--->
+<!-- How much of this change an LLM wrote (code, tests, docs, this text), and which parts a
+person checked by hand. -->

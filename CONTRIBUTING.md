@@ -125,7 +125,7 @@ Review checks each of these.
 Titles, descriptions and commit messages follow the writing style in
 [Mealie's contribution guide](https://github.com/mealie-recipes/mealie/blob/mealie-next/CONTRIBUTING.md)
 (read 2026-12-23), so a change offered there needs no rewriting
-([decision 002](docs/decisions/002-mealie-conventions-when-needed.md)).
+([decision 027](docs/decisions/027-mealies-writing-style-now.md)).
 
 A person writes naturally: short to medium sentences, active voice, direct language. Text that a
 language model writes uses Mealie's subset of ASD-STE100 Simplified Technical English:
@@ -138,4 +138,5 @@ language model writes uses Mealie's subset of ASD-STE100 Simplified Technical En
 - Put one instruction in each sentence.
 - Do not use idioms, metaphors or hedging. State what is not verified as a fact: "Not tested on a Mac."
 
-Review reads for this; no tool checks it. The other documents keep their own style.
+A person reviews each commit message and pull request that a language model drafts, before it is used.
+That review also checks the style, since no tool does. The other documents keep their own style.
