@@ -130,7 +130,7 @@ Titles, descriptions and commit messages follow the writing style in
 A person writes naturally: short to medium sentences, active voice, direct language. Text that a
 language model writes uses Mealie's subset of ASD-STE100 Simplified Technical English:
 
-- Use the standard's approved words, and technical names as they are.
+- Use plain, common words, and technical names as they are.
 - Use one word for one meaning.
 - Use the active voice, and the present or simple past tense.
 - Do not use an "-ing" form as a noun.
@@ -140,3 +140,12 @@ language model writes uses Mealie's subset of ASD-STE100 Simplified Technical En
 
 A person reviews each commit message and pull request that a language model drafts, before it is used.
 That review also checks the style, since no tool does. The other documents keep their own style.
+
+## Code comments
+
+A comment gives a lasting reason, or says what the code can't say itself. It doesn't say what
+changed, when, or in which plan row: git holds that. Two references belong in a comment, since they
+stay true:
+
+- a decision that explains the code: "(decision 005)";
+- the acceptance criterion a test checks: "AC 6", with its step when the file covers several.
