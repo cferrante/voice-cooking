@@ -6,7 +6,7 @@ Outcome: the build stops with a clear message where it used to skip a check and 
 contribution guide, templates and changelog say how work is done now. Nothing changes for the cook.
 
 This step builds nothing for the cook, so it has no spec. The next two steps need it: truthful
-replies use the new spec and plan templates and add the first changelog entry, and setup on a Mac needs
+replies use the new spec and plan templates and add the first changelog entry, and running on a Mac needs
 a build that refuses the old `make` and `bash` a Mac comes with. Each Work row is one logical change,
 cited by its ID in commits, deviations and review findings. A status of ✅ counts as Done. Rows run in
 the order the work is done; a row added mid-step goes where it is done, and numbers never change.
@@ -74,6 +74,7 @@ named Failed first, Passed first time, Passes, Break: *what was broken*, and Mea
 
 | # | Deviation | Why |
 |---|---|---|
+| 1 | 004.1 sets the oldest `make` and `bash` the build accepts, with no decision record; the step for running on a Mac writes it | The choice is wider than the build: that step lets a person run the assistant with neither, so they are needed only to change the code. Its record covers both |
 
 ## Review findings
 

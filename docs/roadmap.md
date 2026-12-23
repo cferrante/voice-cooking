@@ -24,6 +24,7 @@ something, the spec approved before any code. This page and the step folders mus
 
 - Truthful replies: a question the assistant doesn't understand is never answered as if the
   recipe were silent, and a question it hears gets a reply.
-- Setup on a Mac: a new person with an Apple-chip Mac sets it up and runs it as on Linux.
+- Running on a Mac: a new person with an Apple-chip Mac installs one tool and runs one command,
+  which says how much it will download before it starts. Linux works the same way.
 
 M1 ran end to end by voice in step 003. The rest of M2 is broken into steps as these finish.
