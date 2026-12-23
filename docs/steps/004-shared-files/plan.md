@@ -45,7 +45,7 @@ the order the work is done; a row added mid-step goes where it is done, and numb
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
 | 004.1 | The `Makefile` refuses an old `make` or `bash`, uses flags both systems have, and stops on a file or folder it can't read | `scripts/makefile_test.sh`: an old `make` and an old `bash` are refused with the command that installs a newer one; an unreadable script stops `lint`; an unreadable folder stops `test-shell`; current tools pass | Tests pass; one break caught; `make verify` passes | ✅ |
-| 004.2 | actionlint named by its source, `aqua:rhysd/actionlint`, so setup prints no deprecation warning; the README's note on it goes | `scripts/py-setup_test.sh`: the output of `make setup` holds no "deprecated" | Test passes; the lock's other entries are unchanged; fixes issue 3 | Not started |
+| 004.2 | actionlint named by its source, `aqua:rhysd/actionlint`, so setup prints no deprecation warning, with [decision 026](../../decisions/026-actionlint-named-by-source.md); the README's note on it goes | `scripts/py-setup_test.sh`: the output of `make setup` holds no "deprecated" | Test passes; the lock's other entries are unchanged; fixes issue 3 | ✅ |
 | 004.3 | The CI check is called `verify`, a short name a merge rule can require | `scripts/workflow-audit_test.sh`: the `verify` job sets no other name | Test passes; the pull request lists the check as `verify` | Not started |
 | 004.4 | `CHANGELOG.md`, with the first milestone as version 0.1.0, dated 2026-12-14 | None: a document | Each entry matches a merged pull request; after the merge, `98a2982` is tagged `v0.1.0` | Not started |
 | 004.5 | `CONTRIBUTING.md`: a branch that falls behind merges `main` in, so the commit IDs that plans cite stay valid; a writing section for commit messages and pull requests, with Mealie's rules for text a language model writes; what counts as a failing test; when a changelog line is due; a Mac build looked up for each new tool | None: a document | The guide gives one way to update a branch, with its reason; the writing rules match Mealie's `CONTRIBUTING.md` on the date read; every link works | Not started |
@@ -69,12 +69,17 @@ named Failed first, Passed first time, Passes, Break: *what was broken*, and Mea
 | 004.1 | Break: *`bash` 5 refused too* | Caught by the case for current tools, and seven more |
 | 004.1 | Break: *an unreadable script skipped* | Caught by the `lint` case that names it |
 | 004.1 | Break: *search errors hidden in `test-shell`* | Caught by the case of a folder it can't search |
+| 004.2 | Failed first | `scripts/py-setup_test.sh`: "make setup warns of no deprecated tool" failed on the notice quoted in issue 3 |
+| 004.2 | Passes | The setup test; every check `make verify` runs |
+| 004.2 | Measured | `mise.lock`: the actionlint entry changes only its name, and the other 12 tools' entries are identical |
+| 004.2 | Measured | actionlint still reads the CI workflow without a finding, and fails a flawed one |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
 | 1 | 004.1 sets the oldest `make` and `bash` the build accepts, with no decision record; the step for running on a Mac writes it | The choice is wider than the build: that step lets a person run the assistant with neither, so they are needed only to change the code. Its record covers both |
+| 2 | 004.2 gains decision 026 | Issue 3 is done only when the choice is recorded; the plan had missed it |
 
 ## Review findings
 

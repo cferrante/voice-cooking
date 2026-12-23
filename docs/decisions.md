@@ -79,3 +79,4 @@ Every record in number order, including those superseded.
 | 023 | A timer's length read from the step's text by fixed rules | Accepted | [023](decisions/023-timer-length-from-step-text.md) |
 | 024 | The cook starts the one timer with a command | Accepted | [024](decisions/024-timer-started-by-command.md) |
 | 025 | The timer lives in the session core, with the time passed in | Accepted | [025](decisions/025-timer-in-core-time-passed-in.md) |
+| 026 | actionlint stays the workflow linter, named by its source | Accepted | [026](decisions/026-actionlint-named-by-source.md) |

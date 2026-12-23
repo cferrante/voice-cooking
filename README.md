@@ -125,9 +125,5 @@ Measured on Ubuntu 26.04, x86-64. Needs:
 | `make verify-fast` | Before each commit | Lint and tests |
 | `make verify` | Before a pull request | Every check, the tests that load a speech model included, ending with "verify: all checks passed" |
 
-`make setup` currently prints a deprecation warning for actionlint, the workflow linter. It's
-harmless; the replacement is tracked in
-[issue 3](https://github.com/cferrante/voice-cooking/issues/3).
-
 How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md). Decisions:
 [docs/decisions.md](docs/decisions.md).

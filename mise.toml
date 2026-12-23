@@ -4,7 +4,8 @@
 [tools]
 gitleaks = "8.30.1"
 shfmt = "3.12.0"
-actionlint = "1.7.12"
+# Named by its source: the registry's short name prints a deprecation notice (decision 026).
+"aqua:rhysd/actionlint" = "1.7.12"
 # A security audit of the workflow files, run offline by make verify (decision 020).
 zizmor = "1.33.1"
 shellcheck = "0.12.0"

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # make setup installs the agent's Python packages from uv.lock (AC 11 of step 002), so the
 # first start of the agent downloads nothing. Runs make setup in a fresh copy of the repo, then
-# imports the voice libraries with the copy's own interpreter, outside uv.
+# imports the voice libraries with the copy's own interpreter, outside uv. Setup also names no tool
+# as deprecated (step 004, row 004.2).
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -26,6 +27,14 @@ if (cd "$work" && MISE_TRUSTED_CONFIG_PATHS="$work" make setup >"$work/setup.out
 else
   fail "make setup passes in a fresh copy"
   tail -5 "$work/setup.out"
+fi
+
+# A deprecated tool still installs, so only setup's own output says that a pin needs a decision
+# (decision 026).
+if grep -i 'deprecated' "$work/setup.out"; then
+  fail "make setup warns of no deprecated tool"
+else
+  ok "make setup warns of no deprecated tool"
 fi
 
 if "$work/.venv/bin/python" -I -c "import fastapi, faster_whisper, piper, pipecat, uvicorn" 2>"$work/import.err"; then
