@@ -47,9 +47,9 @@ the order the work is done; a row added mid-step goes where it is done, and numb
 |---|---|---|---|---|
 | 004.1 | The `Makefile` refuses an old `make` or `bash`, uses flags both systems have, and stops on a file or folder it can't read | `scripts/makefile_test.sh`: an old `make` and an old `bash` are refused with the command that installs a newer one; an unreadable script stops `lint`; an unreadable folder stops `test-shell`; current tools pass | Tests pass; one break caught; `make verify` passes | ✅ |
 | 004.2 | actionlint named by its source, `aqua:rhysd/actionlint`, so setup prints no deprecation warning, with [decision 026](../../decisions/026-actionlint-named-by-source.md); the README's note on it goes | `scripts/py-setup_test.sh`: the output of `make setup` holds no "deprecated" | Test passes; the lock's other entries are unchanged; fixes issue 3 | ✅ |
-| 004.3 | The CI check is called `verify`, a short name a merge rule can require | `scripts/workflow-audit_test.sh`: the `verify` job sets no other name | Test passes; the pull request lists the check as `verify` | ✅ |
+| 004.3 | The CI check is called `verify`, a short name a merge rule can require | `scripts/workflow-audit_test.sh`: the `verify` job sets no other name | Test passes; the pull request lists the check as `verify` | In progress |
 | 004.4 | `CHANGELOG.md`, with the first milestone as version 0.1.0, dated 2026-12-14; the README links it. The tag `v0.1.0` is set on `98a2982` after the merge | None: a document | Each 0.1.0 entry matches its merged pull request; the layout is Keep a Changelog's | ✅ |
-| 004.5 | `CONTRIBUTING.md`: a branch that falls behind merges `main` in, so the commit IDs that plans cite stay valid; a writing section for commit messages and pull requests, with Mealie's rules for text a language model writes; what counts as a failing test; when a changelog line is due; a Mac build looked up for each new tool | None: a document | The guide gives one way to update a branch, with its reason; the writing rules match Mealie's `CONTRIBUTING.md` on the date read; every link works | ✅ |
+| 004.5 | `CONTRIBUTING.md`: a branch that falls behind merges `main` in, so the commit IDs that plans cite stay valid; a writing section for commit messages and pull requests, with Mealie's rules for text a language model writes; what counts as a failing test; when a changelog line is due; a Mac build looked up for each new tool | None: a document | The guide gives one way to update a branch, with its reason; the writing rules follow Mealie's `CONTRIBUTING.md` on the date read, apart from the differences decision 027 names; every link works | ✅ |
 | 004.6 | The spec and plan templates: approach, pitfalls, what happens when it goes wrong, one evidence line per check | None: a document | This plan has the new shape | ✅ |
 | 004.7 | The decision template gains "Context" and tables; "Force" becomes "Driver" in the 25 records | None: wording only | No "Force" heading is left; each record's diff is its heading line | ✅ |
 | 004.8 | A shorter pull request template with the same five sections, asking for the changelog line and each finding's outcome. Decision 002 gains a dated note with two parts: Mealie's subset of Simplified Technical English is adopted now, and why its trigger changed; a pull request to Mealie uses Mealie's own template, title types and scopes | None: a document | The five sections are there in order; the note cites Mealie's files with the date read, and the check on pull request titles keeps its trigger | ✅ |
@@ -70,6 +70,7 @@ named Failed first, Passed first time, Passes, Break: *what was broken*, and Mea
 | 004.1 | Break: *`bash` 5 refused too* | Caught by the case for current tools, and seven more |
 | 004.1 | Break: *an unreadable script skipped* | Caught by the `lint` case that names it |
 | 004.1 | Break: *search errors hidden in `test-shell`* | Caught by the case of a folder it can't search |
+| 004.1 | Break: *search errors hidden in `lint`* | Missed by the first 10 cases; caught by an eleventh, added after the review |
 | 004.2 | Failed first | `scripts/py-setup_test.sh`: "make setup warns of no deprecated tool" failed on the notice quoted in issue 3 |
 | 004.2 | Passes | The setup test; every check `make verify` runs |
 | 004.2 | Measured | `mise.lock`: the actionlint entry changes only its name, and the other 12 tools' entries are identical |
@@ -90,6 +91,7 @@ named Failed first, Passed first time, Passes, Break: *what was broken*, and Mea
 | 1 | 004.1 sets the oldest `make` and `bash` the build accepts, with no decision record; the step for running on a Mac writes it | The choice is wider than the build: that step lets a person run the assistant with neither, so they are needed only to change the code. Its record covers both |
 | 2 | 004.2 gains decision 026 | Issue 3 is done only when the choice is recorded; the plan had missed it |
 | 3 | 004.8 writes decision 027 for the writing style, where the plan had a dated note in decision 002 | `CONTRIBUTING.md` (004.5) now asks for a new record when a decision changes in part; a note alone may only add facts |
+| 4 | Decision 027 and `CONTRIBUTING.md` cover code comments too, where the plan covered commits and pull requests | Mealie's guide has rules for both, and the code nearly follows them already |
 
 ## Review findings
 
@@ -98,3 +100,9 @@ Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipp
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | No case covers a folder that `lint` can't read: hiding that error passed every case | Fixed in `94f1703`: a new case, seen failing on that break |
+| 2 | The guide asks for the standard's approved words; decision 027 says the word list isn't used. Neither says why Mealie's rules for comments are left out | Fixed in `d752a10`: the guide asks for common words, 027 names each difference, and both cover comments. `fa41f84` takes plan row numbers out of the comments |
+| 3 | 004.3 is ticked before a pull request shows the check's name | Fixed in the commit that adds this table: back to In progress until it does |
+| 4 | The changelog promises an install command that only a Mac gets, and the README gives no oldest `make` or `bash` | Fixed in `1a79c6a` |
+| 5 | With `scripts` a link to another folder, `lint` and `test-shell` pass and check nothing | Skipped: this repo holds no link, and the earlier `Makefile` did the same. Reproduced, and kept as a known limit |
+| 6 | The README's status, the changelog's pull request number and `AGENTS.md` are behind the roadmap | Fixed in 004.9's commit, which the plan already held; a rule in `AGENTS.md` that the first milestone has met goes too |
