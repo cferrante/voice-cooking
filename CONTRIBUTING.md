@@ -12,19 +12,29 @@
 
 1. **Spec, then plan.** [docs/roadmap.md](docs/roadmap.md) lists the milestones, every step
    and at most two next ones. A step starts as a folder in `docs/steps/`, copied from
-   `docs/steps/000-template/` and listed in the roadmap, whose `spec.md` (outcome, scope, acceptance criteria, constraints, decisions) is agreed before
-   anything else, then its `plan.md`. Every plan has one shape: a header line (Milestone ·
-   Step · Status, the status matching the roadmap row); `## Work`, a table of ID (`NNN.N`,
-   cited by commits, deviations and findings) | Work | Test that must fail first | Done
-   when | Status; `## Evidence`, a table of ID | Evidence, a row per ID; `## Deviations`; `## Review findings`. A
-   status of ✅ counts as Done.
+   `docs/steps/000-template/` and listed in the roadmap, whose `spec.md` (outcome, scope,
+   acceptance criteria, what happens when it goes wrong, constraints, decisions) is agreed
+   before anything else, then its `plan.md`, which is shown before the first commit. Every plan has
+   one shape: a header line (Milestone · Step · Status, the status matching the roadmap
+   row); `## Approach` and `## Known pitfalls, handled up front`, tables of how each part is
+   built and which row handles each risk; `## Work`, a table of ID (`NNN.N`, cited by
+   commits, deviations and findings) | Work | Test that must fail first | Done when |
+   Status; `## Evidence`, one line per check (ID | Check | Result), each check named
+   Failed first, Passed first time, Passes, Break: *what was broken*, or Measured;
+   `## Deviations`; `## Review findings`. A status of ✅ counts as Done. Rows run in the
+   order the work is done and are never renumbered. A gap found mid-step that is part of the
+   step's outcome becomes a new row (and a criterion, once agreed), fixed in its own commit. "Done when"
+   must be checkable before the merge; anything measurable only later goes in a decision
+   record's update note.
    A step that builds nothing has a plan with its outcome and no spec. While a spec is a
    Draft, each point not yet settled is marked `[NEEDS CLARIFICATION]`; an Approved spec
    holds none.
 2. **A branch and pull request per step.** Nothing is committed to `main` directly.
 3. **Test first.** A new test is seen failing for the right reason before the code that
-   makes it pass. A test that passes on its first run is suspect: break the code on purpose
-   to prove the test catches it.
+   makes it pass. A red run counts only when its own assertion fails: a panic, a build error or
+   a timeout shows that something broke, not that the test checks the right thing, so a stub
+   returns a well-formed wrong value. A test that passes on its first run is suspect: break the
+   code on purpose to prove the test catches it. Such a break counts only once it builds.
 4. **One logical change per commit,** each leaving `make verify-fast` green. The subject
    follows [Conventional Commits](https://www.conventionalcommits.org):
    `type(scope): description` or `type: description`, imperative, lower-case after the colon,
@@ -37,19 +47,35 @@
    holds only the common targets. A warning a script must keep is disabled in the script
    itself, with its reason, where review sees it.
 5. **Review in a fresh context** at the end of each step, by someone or an agent that
-   didn't write the change. Every finding gets an
-   outcome in the step's plan: fixed (with the commit), skipped (with why) or no change needed
-   (with why).
-6. **Close the step, then merge only green.** Before the merge, the step's roadmap row and
-   spec are set to Done, and its milestone too if it was the last step; the step's plan
-   isn't edited after. CI runs `make setup verify` on every pull request. In a clone with
-   no remote there is no pull request: with `make verify` green on the step's branch, it
-   reaches `main` by fast-forward, `git switch main && git merge --ff-only <branch>`. A
-   fast-forward adds no commit, so every commit on `main` was checked on its branch: `main`
-   gets no merge commits, cherry-picks or reverts. A branch that has fallen behind is rebased
-   first.
+   didn't write the change. Each finding is reproduced (or shown not to hold) before it is
+   fixed, test-first, one commit per change, and gets an outcome in the step's plan: fixed
+   (with the commit), skipped (with why) or no change needed (with why).
+6. **Show how to try it.** A change anyone can run comes with numbered steps and the output
+   each one shows, run exactly as written first; they go in the pull request's `## Testing`
+   section, not in committed files.
+7. **Close the step, then merge only green.** Before the merge, the step's roadmap row and
+   spec are set to Done, and its milestone too if it was the last step, which also releases a
+   version ([Changelog](#changelog)); the step's plan isn't edited after. CI runs
+   `make setup verify` on every pull request. In a clone with no remote there is no pull
+   request, so `make verify` is green on the step's branch instead. Either way it reaches `main` by fast-forward, `git switch main && git merge --ff-only <branch>`,
+   then `git push`, which also marks the pull request merged. A fast-forward adds no commit, so
+   what lands on `main` is what was checked on the branch. GitHub's merge buttons make new ones, so
+   they aren't used, and no merge, cherry-pick or revert is made on `main` itself. A branch that
+   has fallen behind merges `main` in (`git merge --no-ff main`) and is checked again; it is
+   not rebased, since that gives its commits new IDs and plans cite them.
 
 Anything not done as planned is recorded as a deviation in the step it belongs to.
+
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md) is for someone running the system, so it holds only what they
+would notice, in their terms: one line an entry, with the pull request. Refactors, tests and
+notes stay out.
+
+- The pull request that makes a change adds its line under Unreleased.
+- Closing a milestone releases a version: in the closing commit, the Unreleased entries move
+  to a new section, `## [X.Y.Z] - YYYY-MM-DD`; once merged, that commit is tagged `vX.Y.Z`.
+  Every version tag has a section.
 
 ## Files that gate a merge
 
@@ -66,11 +92,17 @@ then.
 [docs/decisions.md](docs/decisions.md) is the front page: the architecture diagram, the ten
 decisions a new reader most needs, and an appendix linking every record.
 
-- A choice between real options gets a record in `docs/decisions/` (from
-  `000-template.md`), and a row in the appendix. Costs are measured or quoted from a dated
-  source. A record that is replaced stays, marked "Superseded by NNN".
+- A choice between real options gets an architecture decision record (ADR) in
+  `docs/decisions/` (from `000-template.md`), and a row in the appendix. Costs are measured or
+  quoted from a dated source. A record that is replaced stays, marked "Superseded by NNN".
+- A decision that changes gets a new record. One changed only in part stays accepted, with a
+  dated note ("Updated YYYY-MM-DD: changed in part by NNN") linking the new record. Any other
+  dated note only adds facts, such as a later measurement. Dated notes go oldest first, each
+  below the one before.
 - A milestone or next step names only the outcome it must reach, never the tool. Its records
   are written with its spec, so their costs are current, and the spec links them.
+- A step that adds a tool or package looks up whether it has an Apple-chip Mac build, and says so in
+  its decision record or plan. Having none doesn't stop the step; it is only known early.
 - A decision that adds a part or changes how data flows updates the diagram in the same commit.
 - The tables must stay complete; review checks them, and whether the top ten and the diagram
   still hold.
@@ -87,3 +119,23 @@ The repo, its history and its pull requests are written to be read by anyone:
 - No working notes: unanswered questions and drafts are kept outside the repo.
 
 Review checks each of these.
+
+## Commit messages and pull requests
+
+Titles, descriptions and commit messages follow the writing style in
+[Mealie's contribution guide](https://github.com/mealie-recipes/mealie/blob/mealie-next/CONTRIBUTING.md)
+(read 2026-12-23), so a change offered there needs no rewriting
+([decision 002](docs/decisions/002-mealie-conventions-when-needed.md)).
+
+A person writes naturally: short to medium sentences, active voice, direct language. Text that a
+language model writes uses Mealie's subset of ASD-STE100 Simplified Technical English:
+
+- Use the standard's approved words, and technical names as they are.
+- Use one word for one meaning.
+- Use the active voice, and the present or simple past tense.
+- Do not use an "-ing" form as a noun.
+- Write at most 20 words in an instruction and 25 in a description.
+- Put one instruction in each sentence.
+- Do not use idioms, metaphors or hedging. State what is not verified as a fact: "Not tested on a Mac."
+
+Review reads for this; no tool checks it. The other documents keep their own style.
