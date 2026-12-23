@@ -26,6 +26,7 @@ the order the work is done; a row added mid-step goes where it is done, and numb
 | Left out | Why |
 |---|---|
 | Mac entries in `mise.lock`, a Mac check in CI, the README's Mac setup | They belong to the step that makes setup work on a Mac. Until then the lock command in `CONTRIBUTING.md` names Linux only |
+| A GitHub rule that blocks a merge until `verify` and the Mac check pass | It needs a public repository and that check, so it comes with them, with its own record |
 | A guide to documenting a data model | There is no database; it comes with the first one |
 | The new writing style in existing documents and commits | Rewriting 25 decision records and three finished steps is a large change for little gain |
 | A "Context" section in the 25 existing decision records | The template gains it for new records. Writing it for old ones would be hindsight |
@@ -46,7 +47,7 @@ the order the work is done; a row added mid-step goes where it is done, and numb
 |---|---|---|---|---|
 | 004.1 | The `Makefile` refuses an old `make` or `bash`, uses flags both systems have, and stops on a file or folder it can't read | `scripts/makefile_test.sh`: an old `make` and an old `bash` are refused with the command that installs a newer one; an unreadable script stops `lint`; an unreadable folder stops `test-shell`; current tools pass | Tests pass; one break caught; `make verify` passes | ✅ |
 | 004.2 | actionlint named by its source, `aqua:rhysd/actionlint`, so setup prints no deprecation warning, with [decision 026](../../decisions/026-actionlint-named-by-source.md); the README's note on it goes | `scripts/py-setup_test.sh`: the output of `make setup` holds no "deprecated" | Test passes; the lock's other entries are unchanged; fixes issue 3 | ✅ |
-| 004.3 | The CI check is called `verify`, a short name a merge rule can require | `scripts/workflow-audit_test.sh`: the `verify` job sets no other name | Test passes; the pull request lists the check as `verify` | Not started |
+| 004.3 | The CI check is called `verify`, a short name a merge rule can require | `scripts/workflow-audit_test.sh`: the `verify` job sets no other name | Test passes; the pull request lists the check as `verify` | ✅ |
 | 004.4 | `CHANGELOG.md`, with the first milestone as version 0.1.0, dated 2026-12-14 | None: a document | Each entry matches a merged pull request; after the merge, `98a2982` is tagged `v0.1.0` | Not started |
 | 004.5 | `CONTRIBUTING.md`: a branch that falls behind merges `main` in, so the commit IDs that plans cite stay valid; a writing section for commit messages and pull requests, with Mealie's rules for text a language model writes; what counts as a failing test; when a changelog line is due; a Mac build looked up for each new tool | None: a document | The guide gives one way to update a branch, with its reason; the writing rules match Mealie's `CONTRIBUTING.md` on the date read; every link works | Not started |
 | 004.6 | The spec and plan templates: approach, pitfalls, what happens when it goes wrong, one evidence line per check | None: a document | This plan has the new shape | Not started |
@@ -73,6 +74,9 @@ named Failed first, Passed first time, Passes, Break: *what was broken*, and Mea
 | 004.2 | Passes | The setup test; every check `make verify` runs |
 | 004.2 | Measured | `mise.lock`: the actionlint entry changes only its name, and the other 12 tools' entries are identical |
 | 004.2 | Measured | actionlint still reads the CI workflow without a finding, and fails a flawed one |
+| 004.3 | Failed first | `scripts/workflow-audit_test.sh`: "the CI check is called verify" failed while the job was named `make verify` |
+| 004.3 | Passes | The workflow test; every check `make verify` runs. The name on a pull request is seen when this step's opens |
+| 004.3 | Break: *the job's key renamed to `build`* | Caught by the same case |
 
 ## Deviations
 

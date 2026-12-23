@@ -32,6 +32,14 @@ else
   fail "CI keeps no cache"
 fi
 
+# A merge rule finds a check by its name alone. A job with no name of its own reports as its key,
+# so the check is called verify and a display name can't change it (step 004, row 004.3).
+if grep -q '^  verify:$' "$ci" && ! grep -q '^    name:' "$ci"; then
+  ok "the CI check is called verify"
+else
+  fail "the CI check is called verify"
+fi
+
 zizmor=$(cd "$repo" && mise which zizmor 2>/dev/null) || zizmor=
 if [ -z "$zizmor" ]; then
   fail "zizmor is installed (run make setup)"
