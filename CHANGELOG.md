@@ -12,8 +12,8 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ### Changed
 
-- **Setup:** `make` stops with the command to install a newer version when `make` is older than 3.82
-  or `bash` older than 5
+- **Setup:** `make` refuses to run when `make` is older than 3.82 or `bash` older than 5, and gives the
+  command that installs a newer one on a Mac
 
 ### Fixed
 

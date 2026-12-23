@@ -116,7 +116,8 @@ Measured on Ubuntu 26.04, x86-64. Needs:
 
 | Tool | Install |
 |---|---|
-| git, make, jq | `sudo apt install git make jq` |
+| git, make (3.82 or newer), jq | `sudo apt install git make jq` |
+| bash (5 or newer) | Part of Ubuntu 26.04 |
 | mise, which installs the pinned tools | `curl -fsSL https://mise.run \| sh` ([mise.jdx.dev](https://mise.jdx.dev)) |
 
 | Command | When | Result |
