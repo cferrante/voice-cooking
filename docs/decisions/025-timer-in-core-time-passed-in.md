@@ -16,7 +16,7 @@ input.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | One timer, two edges | Text mode and voice share the session core, so the timer's rules (one at a time, which step, what the reply says) are written and tested once |
 | Deterministic tests ([decision 006](006-session-core-without-io.md)) | With the time an argument, a test of the timer passes two numbers and checks the reply; no test waits for real time |

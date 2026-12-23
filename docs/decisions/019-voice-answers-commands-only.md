@@ -17,7 +17,7 @@ unchanged: a typed line that isn't a command still gets "I can't do that yet."
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | A kitchen isn't quiet | A manual check with background speech playing gave ten voice turns in a row, every one the background's words, each answered "I can't do that yet."; voice detection fired 26 times |
 | The cook's command reaches the session | The cook's "next", said over the background speech, was heard as "Good night. Next." and refused whole; in later runs speech-to-text wrote "Good night, next.", so a comma marks a clause as a full stop marks a sentence |

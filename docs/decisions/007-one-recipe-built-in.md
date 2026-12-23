@@ -13,7 +13,7 @@ ingredients, six steps); recipes come from Mealie from the second milestone.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | Voice first | The first milestone proves a cook can follow a recipe by voice; where the recipe comes from doesn't change that |
 | Nothing to run | No Mealie instance, token or API format is needed before the voice loop works |

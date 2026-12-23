@@ -22,7 +22,7 @@ JavaScript, so the speech model files are the only downloads pinned this way.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | One setup command | Every tool a step adds is installed by `make setup`; the models need no second command |
 | Pinned and checked | A fixed revision and a checksum in the lock: a changed or damaged file is refused, not used |

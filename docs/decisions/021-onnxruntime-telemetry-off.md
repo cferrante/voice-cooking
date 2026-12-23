@@ -16,7 +16,7 @@ first.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The cook's kitchen stays private | Acceptance criterion 8 of step 002: no connection leaves the machine during a session |
 | onnxruntime sends telemetry on import | onnxruntime 1.32.0, which Silero VAD and Piper run on, opens HTTPS to `mobile.events.data.microsoft.com` about 7 s after it is imported, with no model loaded and no audio heard (measured in step 002, row 002.11). Its library holds that endpoint and the `ORT_DISABLE_TELEMETRY` switch |

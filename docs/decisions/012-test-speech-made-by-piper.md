@@ -22,7 +22,7 @@ of each phrase, not a spread, so how well varied speech is heard is measured apa
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | A test per command form, kept in step | The forms live in the command rules ([decision 005](005-commands-matched-by-rules.md)); audio made from the same list covers a new form with no new recording |
 | No one's voice in a public repo | A recording is personal data that would stay in git history; synthesized speech is no one's |

@@ -13,7 +13,7 @@ with only the standard library at run time.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The voice step runs on LiveKit Agents | Published for Python (`livekit-agents` on PyPI) and Node (`@livekit/agents` on npm), with no Go module (checked on PyPI, npm and pkg.go.dev, 2026-12-10). A Python core runs in the agent's own process, with no second service and no protocol between them |
 | Mealie is written in Python | Code offered to Mealie later ([decision 001](001-build-on-mealie.md)) fits its tooling ([decision 002](002-mealie-conventions-when-needed.md)) |

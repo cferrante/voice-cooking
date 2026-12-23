@@ -19,7 +19,7 @@ and keys applied to the design this replaced; the choice of Python stands on the
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The agent has to be Python | LiveKit Agents and faster-whisper are Python libraries ([decision 010](010-local-speech-in-process.md)), so the repo's setup already installs Python and its checks already cover it |
 | One toolchain | The commands share the agent's settings, key handling and tests; ruff, mypy and pytest already check them ([decision 004](004-python-tooling-like-mealie.md)) |

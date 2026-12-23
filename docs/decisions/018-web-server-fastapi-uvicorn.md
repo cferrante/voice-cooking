@@ -15,7 +15,7 @@ Pipecat's FastAPI transport; FastAPI and uvicorn are imported only by the agent'
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | One port for the page and the WebSocket | The step's spec allows one; Pipecat's own WebSocket server can't serve a page beside it |
 | A transport Pipecat maintains | Pipecat ships a FastAPI WebSocket transport (`pipecat-ai[websocket]`), so this repo writes no transport of its own |

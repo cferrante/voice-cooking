@@ -15,7 +15,7 @@ same machine as the agent, with a LiveKit Agents worker in Python as the voice a
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | A voice loop needs more than speech models | WebRTC audio from the browser, end-of-speech detection and interruptions come with LiveKit; this repo doesn't rebuild them |
 | The core runs in the agent's process | LiveKit Agents is Python, so the agent calls `respond` directly ([decision 003](003-python-session-core.md)) with no second service |

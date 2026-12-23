@@ -13,7 +13,7 @@ no files and reads no clock; text mode and later voice pass words in and get a r
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | Text now, voice next | The same core sits behind text mode in step 001 and voice in step 002, unchanged |
 | Deterministic tests | With no clock or files inside, a test of the core is a function call and an equality check |

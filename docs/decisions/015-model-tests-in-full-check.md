@@ -14,7 +14,7 @@ test runs in both.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The fast check runs constantly | `make verify-fast` runs before each commit and at the end of each change made by a coding agent; it has to stay in seconds to be run at all |
 | Models are slow to load | Whisper and Piper load hundreds of megabytes before the first test can run; their tests are measured in step 002 |

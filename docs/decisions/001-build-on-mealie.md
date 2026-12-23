@@ -13,7 +13,7 @@ assistant that runs as a separate add-on and changes nothing in Mealie itself.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | Real recipe data | Cooks who already keep their recipes in Mealie can cook any of them, instead of a set written for this assistant |
 | An API meant for other programs | Mealie's README: "Mealie also provides an API for interactions from 3rd party applications." Each instance serves its own API reference at `/docs` |

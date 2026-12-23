@@ -19,7 +19,7 @@ interfaces ([decision 017](017-voice-parts-behind-own-interfaces.md)); Silero co
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | No account, no network at run time | Both models run on the CPU from files fetched once at setup |
 | No more services | LiveKit publishes no Whisper or Piper plugin. Running each model as its own speech server means two more processes and ports; calling the libraries in the agent gives the same result |

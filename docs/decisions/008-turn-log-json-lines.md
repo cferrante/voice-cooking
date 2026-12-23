@@ -14,7 +14,7 @@ empty setting names no file, so it counts as unset and the next one applies.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The log is the test data | What was heard, the action, the reply and the timings of each turn are what later steps measure against |
 | Append-only and readable | One line per turn is safe to append, easy to read with standard tools, and parsed one line at a time |

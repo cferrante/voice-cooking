@@ -15,7 +15,7 @@ says the range as the recipe gives it.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | Answers only from the recipe | The length is the recipe's own words, never a default or a guess; a step with none gets no timer, and the reply says so |
 | Steps are free text | The built-in recipe gives "20 seconds" and "2 to 3 minutes" inside sentences; Mealie's recipe steps are free text too, so the same rules carry over in M2 |

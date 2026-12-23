@@ -16,7 +16,7 @@ tests hold every adapter to its interface.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The voice stack is the part most likely to change | The framework ([decision 016](016-pipecat-over-websocket.md)), the speech engines and the models ([decision 010](010-local-speech-in-process.md)) are chosen on today's measurements and licences; each has a revisit trigger |
 | A change should be one file | With the library confined to its adapter, replacing Whisper, Piper or Pipecat rewrites that adapter and nothing else |

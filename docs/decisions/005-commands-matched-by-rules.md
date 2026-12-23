@@ -13,7 +13,7 @@ code alone changes the session, and nothing is guessed.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | Four commands | "next", "back", "repeat" and "how much X?" are short and known in advance; rules match them exactly |
 | No made-up answers | An answer comes from the recipe's own lines, or the reply says the recipe doesn't say |

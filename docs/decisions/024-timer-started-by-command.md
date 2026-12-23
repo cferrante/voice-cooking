@@ -34,7 +34,7 @@ test fail at random.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The cook decides when time starts | Step 3 reads "Pour in the eggs and leave them for 20 seconds": the time starts once the eggs are in the pan, not when the cook hears the step |
 | Moving through steps stays safe | "next" and "back" only move; going back over a step to hear it again never starts or restarts a timer |

@@ -24,7 +24,7 @@ person reviews" to step 001, so every pull request with code reads the same from
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The assistant may be offered to Mealie ([decision 001](001-build-on-mealie.md)) | Code, commits and pull requests written to Mealie's conventions move there without being rewritten |
 | Tooling ahead of features slows delivery | Each convention costs setup and upkeep, and pays off only when something uses it: a linter needs code, a template needs someone reading pull requests |

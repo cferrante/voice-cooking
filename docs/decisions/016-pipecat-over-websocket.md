@@ -17,7 +17,7 @@ server and agent ([decision 009](009-livekit-native.md)) and the key pair it nee
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | Fewer moving parts | One process and one page, against a server, an agent, a token endpoint and a key pair: nothing to start in order, no secret to hold |
 | One TCP port | The page reaches the agent on one port, a setting. A browser on a host reaches a Linux virtual machine behind NAT on `localhost` over TCP; WebRTC needs UDP and more ports |

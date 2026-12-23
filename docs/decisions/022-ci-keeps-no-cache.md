@@ -14,7 +14,7 @@ the cache of [decision 020](020-ci-cache-and-workflow-audit.md); its workflow au
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The download is cheap | Measured on the first CI run with the models, with no cache: `make setup` installed all 13 tools, the 211 MB of models included, in 8 s; the whole job took about 60 s |
 | A cache is a trusted shortcut | An install restored from the cache isn't checked against `mise.lock` again. Without a cache, every install on every run is |

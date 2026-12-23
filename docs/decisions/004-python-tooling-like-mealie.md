@@ -14,7 +14,7 @@ in `uv.lock`, at the versions and settings Mealie uses, and a `py:check` mise ta
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | [Decision 002](002-mealie-conventions-when-needed.md)'s trigger | The first Python code brings in Mealie's Python tooling |
 | Mealie's own layout | `mise.toml` pins Python and uv; `pyproject.toml` lists ruff, mypy and pytest in its `dev` group, locked in `uv.lock`; `mise run py:check` runs them (Mealie's `mealie-next` branch, read 2026-12-12) |

@@ -17,7 +17,7 @@ receives a join token for one room that expires within 15 minutes.
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | Secrets stay off disk and out of output | A pair that lives only as long as the processes needs no store and can't leak from one |
 | The hosted path changes only the source | LiveKit Agents reads `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` from the environment; a hosted run fills them from a secret manager, with no code change |

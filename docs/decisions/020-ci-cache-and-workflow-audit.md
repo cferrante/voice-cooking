@@ -27,7 +27,7 @@ end of the job, and the workflow test requires it. Pull requests still never sav
 
 ## Why
 
-| Force | What it means here |
+| Driver | What it means for this decision |
 |---|---|
 | The models are large | Each CI run downloads about 211 MB of models from Hugging Face before the speech tests (step 002, row 002.7) |
 | A cache is trusted | An install read from the cache isn't checked against `mise.lock` again, so only runs on `main`, which hold reviewed code, may write it |
