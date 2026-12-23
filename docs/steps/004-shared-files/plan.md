@@ -2,7 +2,7 @@
 
 Milestone: M2 · Step: 004 · Status: In progress
 
-Outcome: the build stops with a clear message where it used to skip a check in silence, and the
+Outcome: the build stops with a clear message where it used to skip a check and pass, and the
 contribution guide, templates and changelog say how work is done now. Nothing changes for the cook.
 
 This step builds nothing for the cook, so it has no spec. The next two steps need it: truthful
@@ -44,7 +44,7 @@ the order the work is done; a row added mid-step goes where it is done, and numb
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 004.1 | The `Makefile` refuses an old `make` or `bash`, uses flags both systems have, and stops on a file or folder it can't read | `scripts/makefile_test.sh`: an old `make` and an old `bash` are refused with the command that installs a newer one; an unreadable script stops `lint`; an unreadable folder stops `test-shell`; current tools pass | Tests pass; one break caught; `make verify` passes | Not started |
+| 004.1 | The `Makefile` refuses an old `make` or `bash`, uses flags both systems have, and stops on a file or folder it can't read | `scripts/makefile_test.sh`: an old `make` and an old `bash` are refused with the command that installs a newer one; an unreadable script stops `lint`; an unreadable folder stops `test-shell`; current tools pass | Tests pass; one break caught; `make verify` passes | ✅ |
 | 004.2 | actionlint named by its source, `aqua:rhysd/actionlint`, so setup prints no deprecation warning; the README's note on it goes | `scripts/py-setup_test.sh`: the output of `make setup` holds no "deprecated" | Test passes; the lock's other entries are unchanged; fixes issue 3 | Not started |
 | 004.3 | The CI check is called `verify`, a short name a merge rule can require | `scripts/workflow-audit_test.sh`: the `verify` job sets no other name | Test passes; the pull request lists the check as `verify` | Not started |
 | 004.4 | `CHANGELOG.md`, with the first milestone as version 0.1.0, dated 2026-12-14 | None: a document | Each entry matches a merged pull request; after the merge, `98a2982` is tagged `v0.1.0` | Not started |
@@ -61,6 +61,14 @@ named Failed first, Passed first time, Passes, Break: *what was broken*, and Mea
 
 | ID | Check | Result |
 |---|---|---|
+| 004.1 | Failed first | 9 of 10 cases in `scripts/makefile_test.sh`: the old `make`, the old `bash`, the script and the folder that can't be read all passed with exit 0; the five cases with a Mac's tools broke or gave Linux advice |
+| 004.1 | Passed first time | "a current make and bash are accepted", which guards against refusing too much |
+| 004.1 | Passes | All 10 cases; `make verify`, with 261 fast tests and 30 that load a speech model |
+| 004.1 | Break: *the `make` refusal removed* | Caught by the old `make` case |
+| 004.1 | Break: *the `bash` limit lowered to 2* | Caught by the old `bash` case |
+| 004.1 | Break: *`bash` 5 refused too* | Caught by the case for current tools, and seven more |
+| 004.1 | Break: *an unreadable script skipped* | Caught by the `lint` case that names it |
+| 004.1 | Break: *search errors hidden in `test-shell`* | Caught by the case of a folder it can't search |
 
 ## Deviations
 
