@@ -50,7 +50,7 @@ the order the work is done; a row added mid-step goes where it is done, and numb
 | 004.3 | The CI check is called `verify`, a short name a merge rule can require | `scripts/workflow-audit_test.sh`: the `verify` job sets no other name | Test passes; the pull request lists the check as `verify` | ✅ |
 | 004.4 | `CHANGELOG.md`, with the first milestone as version 0.1.0, dated 2026-12-14; the README links it. The tag `v0.1.0` is set on `98a2982` after the merge | None: a document | Each 0.1.0 entry matches its merged pull request; the layout is Keep a Changelog's | ✅ |
 | 004.5 | `CONTRIBUTING.md`: a branch that falls behind merges `main` in, so the commit IDs that plans cite stay valid; a writing section for commit messages and pull requests, with Mealie's rules for text a language model writes; what counts as a failing test; when a changelog line is due; a Mac build looked up for each new tool | None: a document | The guide gives one way to update a branch, with its reason; the writing rules match Mealie's `CONTRIBUTING.md` on the date read; every link works | ✅ |
-| 004.6 | The spec and plan templates: approach, pitfalls, what happens when it goes wrong, one evidence line per check | None: a document | This plan has the new shape | Not started |
+| 004.6 | The spec and plan templates: approach, pitfalls, what happens when it goes wrong, one evidence line per check | None: a document | This plan has the new shape | ✅ |
 | 004.7 | The decision template gains "Context" and tables; "Force" becomes "Driver" in the 25 records | None: wording only | No "Force" heading is left; each record's diff is its heading line | Not started |
 | 004.8 | A shorter pull request template with the same five sections, asking for the changelog line and each finding's outcome. Decision 002 gains a dated note with two parts: Mealie's subset of Simplified Technical English is adopted now, and why its trigger changed; a pull request to Mealie uses Mealie's own template, title types and scopes | None: a document | The five sections are there in order; the note cites Mealie's files with the date read, and the check on pull request titles keeps its trigger | Not started |
 | 004.9 | Close the step: README status, roadmap, repository guide, and this pull request's number on the changelog's Unreleased entries | None: a document | All three agree; `make verify` passes; every review finding has an outcome | Not started |
@@ -79,6 +79,7 @@ named Failed first, Passed first time, Passes, Break: *what was broken*, and Mea
 | 004.3 | Break: *the job's key renamed to `build`* | Caught by the same case |
 | 004.4 | Passes | The six 0.1.0 entries against pull requests 1, 4 and 7; 2, 5 and 6 changed nothing a cook would notice, so they have none |
 | 004.5 | Passes | One way to update a branch, with its reason; the writing rules compared with Mealie's guide, read 2026-12-23; the links resolve |
+| 004.6 | Passes | This plan's sections are the new template's, in the same order |
 
 ## Deviations
 
