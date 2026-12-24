@@ -3,7 +3,7 @@
 import re
 
 from cooking.recipe import Recipe
-from cooking.session import Reply, Session
+from cooking.session import NOT_UNDERSTOOD_REPLY, Reply, Session
 
 UNKNOWN_REPLY = "I can't do that yet."
 
@@ -16,12 +16,21 @@ _PHRASES = {
 }
 _ACTIONS = {phrase: action for action, phrases in _PHRASES.items() for phrase in phrases}
 _HOW_MUCH = re.compile(r"how much (?P<name>.+?)(?: do i need)?")
+_QUESTION_WORD = re.compile(r"(?:how|what|when|which|who|where|why|can|do|should|is)\b")
+_THE_COOK = re.compile(r"\bi\b")
+# Speech-to-text joins background speech and the cook's words with a full stop or a comma alike.
+_CLAUSE_END = re.compile(r"(?<=[.!?,;])\s+")
 
 
 def normalize(said: str) -> str:
     """Lower case and trimmed, with trailing punctuation and repeated spaces removed."""
     text = re.sub(r"[.!?,;:]+$", "", said.strip().lower()).strip()
     return re.sub(r"\s+", " ", text)
+
+
+def clauses(said: str) -> list[str]:
+    """The sentences and clauses of `said`, in order."""
+    return _CLAUSE_END.split(said.strip())
 
 
 def _asked_how_much(text: str, recipe: Recipe) -> str | None:
@@ -31,7 +40,7 @@ def _asked_how_much(text: str, recipe: Recipe) -> str | None:
     if asked is None or asked["name"] == "do i need":
         return None
     name = asked["name"]
-    meant = re.search(r"\bi\b", text) or recipe.names_ingredient(name) or len(name.split()) <= 2
+    meant = _THE_COOK.search(text) or recipe.names_ingredient(name) or len(name.split()) <= 2
     return name if meant else None
 
 
@@ -39,6 +48,14 @@ def is_command(said: str, recipe: Recipe) -> bool:
     """Whether `respond` would take `said` as a command, without changing any session."""
     text = normalize(said)
     return text in _ACTIONS or _asked_how_much(text, recipe) is not None
+
+
+def is_question(clause: str, recipe: Recipe) -> bool:
+    """Whether one clause seems to ask the assistant something: it starts with a question word, and
+    holds "I" or the name of a listed ingredient (decision 028)."""
+    text = normalize(clause)
+    asks = _QUESTION_WORD.match(text) and (_THE_COOK.search(text) or recipe.names_ingredient(text))
+    return bool(asks)
 
 
 def respond(session: Session, said: str, *, now_ns: int) -> Reply:
@@ -56,5 +73,7 @@ def respond(session: Session, said: str, *, now_ns: int) -> Reply:
             return session.repeat()
         case "timer":
             return session.start_timer(now_ns)
+        case _ if any(is_question(clause, session.recipe) for clause in clauses(said)):
+            return Reply("not_understood", NOT_UNDERSTOOD_REPLY)
         case _:
             return Reply("unknown", UNKNOWN_REPLY)

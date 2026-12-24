@@ -53,11 +53,6 @@ def test_anything_else_is_unknown_and_stays(session: Session, said: str) -> None
     assert session.step == 3
 
 
-@pytest.mark.parametrize("said", ["how much do I need?", "How much do i need"])
-def test_how_much_with_no_ingredient_is_unknown(session: Session, said: str) -> None:  # AC 8
-    assert respond(session, said, now_ns=0).action == "unknown"
-
-
 @pytest.mark.parametrize(
     ("said", "line"),
     [
@@ -130,13 +125,13 @@ def test_an_ingredient_inside_a_longer_word_is_not_named(session: Session, asked
     [
         *("next", "next step", "back", "go back", "previous", "repeat", "repeat that", "again"),
         *("NEXT", "Go back.", "how much butter?", "How much flour?", "how much milk do I need"),
-        *("", "   ", "skip ahead", "next next", "sing a song", "how much", "how much do I need?"),
+        *("", "   ", "skip ahead", "next next", "sing a song", "how much"),
         *("Good night.", "Good night. Next."),
         *("How much butter do I put in?", "How much flour do I put in?", "How much does it cost?"),
     ],
 )
 def test_is_command_agrees_with_respond(said: str) -> None:  # AC 14, decision 019
     # is_command asks the same rules without changing a session, so voice can pick out the
-    # command in what it heard; anything it accepts, respond answers, and nothing else.
+    # command in what it heard. test_questions.py covers the questions it leaves out.
     answered = respond(Session(SCRAMBLED_EGGS), said, now_ns=0).action != "unknown"
     assert is_command(said, SCRAMBLED_EGGS) == answered

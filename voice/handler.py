@@ -6,12 +6,11 @@ spoken command and a typed one behave the same, and its reply comes back to be s
 command in it, `respond` isn't called and nothing is said.
 """
 
-import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Protocol
 
-from cooking.commands import is_command
+from cooking.commands import clauses, is_command
 from cooking.commands import respond as core_respond
 from cooking.recipe import Recipe
 from cooking.session import Reply, Session
@@ -31,13 +30,9 @@ class VoiceTurn:
     audio: Iterator[bytes]  # the reply spoken, at the synthesizer's sample rate
 
 
-# Speech-to-text joins background speech and a command with a full stop or a comma alike.
-_CLAUSE_END = re.compile(r"(?<=[.!?,;])\s+")
-
-
 def command_in(transcript: str, recipe: Recipe) -> str | None:
     """The last sentence or clause of `transcript` that the rules take as a command, if any."""
-    return next((c for c in reversed(_CLAUSE_END.split(transcript.strip())) if is_command(c, recipe)), None)
+    return next((c for c in reversed(clauses(transcript)) if is_command(c, recipe)), None)
 
 
 def handle(session: Session, transcript: str, *, now_ns: int, respond: Respond = core_respond) -> Reply | None:
