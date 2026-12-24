@@ -2,9 +2,9 @@
 Pure: no Pipecat, no audio device; the pipeline drives it and sends what it yields to the page.
 
 On connecting, the recipe's start is spoken, as text mode prints it, and isn't a turn. Each
-utterance is then transcribed and logged as a voice turn; one that holds a command is answered
-through `respond` once (`voice.handler`) and spoken, and any other gets no reply (decision 019).
-The command is applied before anything is yielded, so a reply the cook cuts short (the pipeline
+utterance is then transcribed and logged as a voice turn; one that holds a command, or a question,
+is answered through `respond` once (`voice.handler`) and spoken, and any other gets no reply
+(decisions 019 and 028). The command is applied before anything is yielded, so a reply the cook cuts short (the pipeline
 closes the generator) has still moved the session and is still logged.
 """
 
@@ -25,7 +25,7 @@ from voice.utterance import Utterance
 @dataclass(frozen=True)
 class Heard:
     text: str  # what was heard
-    command: bool  # whether it held a command, which stops a reply playing (decision 019)
+    command: bool  # whether it gets a reply, which stops one that is playing
 
 
 @dataclass(frozen=True)

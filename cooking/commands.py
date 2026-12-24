@@ -45,24 +45,38 @@ def _asked_how_much(text: str, recipe: Recipe) -> str | None:
 
 
 def is_command(said: str, recipe: Recipe) -> bool:
-    """Whether `respond` would take `said` as a command, without changing any session."""
+    """Whether the assistant can do what `said` asks: a listed phrase, or "how much" of a listed
+    ingredient. Changes no session."""
     text = normalize(said)
-    return text in _ACTIONS or _asked_how_much(text, recipe) is not None
+    asked = _asked_how_much(text, recipe)
+    return text in _ACTIONS or (asked is not None and recipe.ingredient(asked) is not None)
 
 
 def is_question(clause: str, recipe: Recipe) -> bool:
-    """Whether one clause seems to ask the assistant something: it starts with a question word, and
-    holds "I" or the name of a listed ingredient (decision 028)."""
+    """Whether one clause seems to ask the assistant something it can't answer: a "how much", or a
+    question word with "I" or the name of a listed ingredient (decision 028)."""
+    if is_command(clause, recipe):
+        return False
     text = normalize(clause)
-    asks = _QUESTION_WORD.match(text) and (_THE_COOK.search(text) or recipe.names_ingredient(text))
-    return bool(asks)
+    if _asked_how_much(text, recipe) is not None:
+        return True
+    return bool(_QUESTION_WORD.match(text) and (_THE_COOK.search(text) or recipe.names_ingredient(text)))
+
+
+def last_question(said: str, recipe: Recipe) -> str | None:
+    """The last clause of `said` that is a question, if any."""
+    return next((clause for clause in reversed(clauses(said)) if is_question(clause, recipe)), None)
 
 
 def respond(session: Session, said: str, *, now_ns: int) -> Reply:
     """The only path from the cook's words to a change in the session. `now_ns` is the caller's
     monotonic clock, for the timer: the core reads none (decision 025)."""
-    text = normalize(said)
-    if (asked := _asked_how_much(text, session.recipe)) is not None:
+    recipe = session.recipe
+    clause = said if is_command(said, recipe) else last_question(said, recipe)
+    if clause is None:
+        return Reply("unknown", UNKNOWN_REPLY)
+    text = normalize(clause)
+    if (asked := _asked_how_much(text, recipe)) is not None:
         return session.how_much(asked)
     match _ACTIONS.get(text):
         case "next":
@@ -73,7 +87,5 @@ def respond(session: Session, said: str, *, now_ns: int) -> Reply:
             return session.repeat()
         case "timer":
             return session.start_timer(now_ns)
-        case _ if any(is_question(clause, session.recipe) for clause in clauses(said)):
+        case _:  # no command, so the question found above
             return Reply("not_understood", NOT_UNDERSTOOD_REPLY)
-        case _:
-            return Reply("unknown", UNKNOWN_REPLY)

@@ -2,7 +2,7 @@
 
 import pytest
 
-from cooking.commands import UNKNOWN_REPLY, is_command, respond
+from cooking.commands import UNKNOWN_REPLY, respond
 from cooking.recipe import SCRAMBLED_EGGS
 from cooking.session import NOT_UNDERSTOOD_REPLY, Session
 
@@ -105,5 +105,9 @@ def test_a_typed_line_that_is_no_question_gets_the_fixed_reply(said: str) -> Non
     assert (reply.action, reply.text) == ("unknown", UNKNOWN_REPLY)
 
 
-def test_a_question_is_not_a_command() -> None:  # AC 3
-    assert not is_command("How many eggs do I use?", SCRAMBLED_EGGS)
+@pytest.mark.parametrize("said", ["Okay, how much flour?", "Next. How much flour?"])
+def test_a_typed_question_after_other_words_gets_its_own_reply(said: str) -> None:  # AC 1
+    # A typed line is a command only when the whole line is one, so this "next" moves nothing.
+    session = Session(SCRAMBLED_EGGS)
+    assert respond(session, said, now_ns=0).action == "not_found"
+    assert session.step == 1

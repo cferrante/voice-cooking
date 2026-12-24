@@ -56,9 +56,8 @@ class Session:
     def how_much(self, asked: str) -> Reply:
         """The quantity, only as the recipe's own ingredient line gives it. A question that holds a
         listed name in another form isn't told "not found": the recipe has it (decision 028)."""
-        for ingredient in self.recipe.ingredients:
-            if ingredient.called(asked):
-                return Reply("how_much", f"The recipe says: {ingredient.line}.", source=ingredient.line)
+        if (ingredient := self.recipe.ingredient(asked)) is not None:
+            return Reply("how_much", f"The recipe says: {ingredient.line}.", source=ingredient.line)
         if self.recipe.names_ingredient(asked):
             return Reply("not_understood", NOT_UNDERSTOOD_REPLY)
         return Reply("not_found", NOT_FOUND_REPLY)

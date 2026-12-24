@@ -22,11 +22,15 @@ A question that seems meant for the assistant gets a short, true reply, which ne
 | "How much" of something that isn't a listed ingredient | "I didn't find that ingredient.", if it holds "I" or has at most two words after "how much" | "How much flour?" gets the reply and "How much does it cost?" doesn't. Neither does "How much all purpose flour?" |
 | "How much" that names a listed ingredient in a form the rules can't read | "I didn't understand that question." | A cook who asks "How much butter do I put in?" isn't told that butter is missing. "How much peanut butter?" gets the same reply, which is vague but true |
 | A reply is already playing | The question's reply waits, and only the newest one is kept. A command or the timer's end drops it; its turn is still logged, with an empty reply | Background speech can't cut a step short. A cook who asks during a reply waits for it to end |
-| A command and a question together | Only the command is answered | "Next. How much flour?" moves to the next step. The question goes unanswered |
+| By voice, a command and a question together | Only the command is answered | "Next. How much flour?" moves to the next step. The question goes unanswered |
 
 The question words are "how", "what", "when", "which", "who", "where", "why", "can", "do", "should" and
-"is". Text mode uses the same rules; any other typed line still gets "I can't do that yet." The rest of
-decision 019 holds.
+"is".
+
+Text mode uses the same rules for questions. A typed line is still a command only when the whole line is
+one ([decision 019](019-voice-answers-commands-only.md)). So "Next. How much flour?", typed as one line,
+gets the question's reply and stays on the same step. A line that is neither still gets "I can't do that
+yet." The rest of decision 019 holds.
 
 ## Why
 

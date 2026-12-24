@@ -29,6 +29,10 @@ class Recipe:
     ingredients: tuple[Ingredient, ...]
     steps: tuple[str, ...]
 
+    def ingredient(self, asked: str) -> Ingredient | None:
+        """The ingredient the cook's words name exactly, if the recipe lists it."""
+        return next((ingredient for ingredient in self.ingredients if ingredient.called(asked)), None)
+
     def names_ingredient(self, text: str) -> bool:
         return any(ingredient.named_in(text) for ingredient in self.ingredients)
 

@@ -77,6 +77,33 @@ def test_a_how_much_that_is_not_about_an_ingredient_gets_no_reply() -> None:  # 
     assert counting.calls == []
 
 
+@pytest.mark.parametrize(
+    ("heard", "action"),
+    [
+        ("How many eggs do I use?", "not_understood"),
+        ("How much butter do I put in?", "not_understood"),
+        ("How much flour?", "not_found"),
+        ("Good night. How long do I cook it for?", "not_understood"),
+        ("How do I stir it? How much flour?", "not_found"),  # the last question
+    ],
+)
+def test_a_question_the_rules_cannot_answer_is_told_so(heard: str, action: str) -> None:  # AC 3
+    session, counting = started(), CountingRespond()
+    reply = handle(session, heard, now_ns=0, respond=counting)
+    assert reply is not None and reply.action == action
+    assert len(counting.calls) == 1 and session.step == 1
+
+
+@pytest.mark.parametrize(
+    "heard",
+    ["Next. How much flour?", "How much flour? Next.", "How do I stir it, next.", "Next. How many eggs do I use?"],
+)
+def test_a_command_wins_over_a_question(heard: str) -> None:  # AC 4
+    session, counting = started(), CountingRespond()
+    assert handle(session, heard, now_ns=0, respond=counting) == respond(started(), "next", now_ns=0)
+    assert len(counting.calls) == 1 and session.step == 2
+
+
 def test_the_command_sentence_is_picked_out_of_what_was_heard() -> None:  # AC 14, decision 019
     session, counting = started(), CountingRespond()
     reply = handle(session, "Good night. Next.", now_ns=0, respond=counting)

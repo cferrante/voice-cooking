@@ -34,7 +34,7 @@ done, and numbers never change.
 |---|---|---|---|---|
 | 005.1 | A "how much" the rules can't answer gets a true reply and its new label | `tests/test_respond.py`: "flour" and "flour do I put in" give "I didn't find that ingredient." and `not_found`; "butter do I put in" gives "I didn't understand that question." and `not_understood`; "How much does it cost?" isn't answered as an ingredient; a listed one still quotes its line (AC 1-3) | Tests pass; one break caught | ✅ |
 | 005.2 | The rule for a question, in the core and in text mode | `tests/test_questions.py`: the 43 sentences, each answered or not as decision 028 says, with totals of 19 of 24 and 5 of 19; the questions of AC 3 in text mode; any other line as before (AC 3, 5, 9) | Tests pass; one break caught; the totals recorded in Evidence | ✅ |
-| 005.3 | By voice, a command wins over a question, and a question over silence | `tests/test_voice_handler.py`: a command before or after a question is the one answered; a question alone is answered; other speech isn't. `tests/test_voice_conversation.py`: each is logged with its action (AC 3, 4, 5) | Tests pass; one break caught | Not started |
+| 005.3 | By voice, a command wins over a question, and a question over silence | `tests/test_voice_handler.py`: a command before or after a question is the one answered; a question alone is answered; other speech isn't. `tests/test_voice_conversation.py`: each is logged with its action (AC 3, 4, 5) | Tests pass; one break caught | ✅ |
 | 005.4 | A question's reply waits for the one playing | `tests/test_voice_waiting.py`, with stand-in speech: the first reply's audio is all sent before the second's; a command, the timer's end and a newer question each drop the waiting one, logged once with an empty reply (AC 6, 7) | Tests pass; one break caught | Not started |
 | 005.5 | The page shows a question as a question | `tests/test_voice_page.py`: the message for what was heard says "question", and the reply follows (AC 8) | Tests pass; one break caught; a manual check in the browser | Not started |
 | 005.6 | README and changelog give the new replies | None: text only | The link, README and wording checks pass; each quoted reply matches the code | Not started |
@@ -61,6 +61,13 @@ problem was found goes in the commit body, not here.
 | 005.2 | Break: *a question word alone is enough (028's rule B)* | 21 failed |
 | 005.2 | Break: *only "how", "what", "when" and "which" (028's rule A)* | 9 failed |
 | 005.2 | Break: *the whole line read as one clause* | 3 failed |
+| 005.3 | Failed first | 10 failed: by voice a question got no reply, and "Next. How much flour?" answered the question, not "next" |
+| 005.3 | Passed first time | The cases where row 005.1 or the order of the words already gave the right answer, such as "How much flour? Next."; the first break proves that one |
+| 005.3 | Passes | `make verify-fast` 352 passed; the voice agent and spoken-command tests pass with the speech models |
+| 005.3 | Break: *a question chosen before a command* | 4 failed |
+| 005.3 | Break: *questions not answered by voice* | 7 failed |
+| 005.3 | Break: *the first question answered, not the last* | 1 failed |
+| 005.3 | Break: *a command picked out of a typed line* | 2 failed |
 | 005.7 | Measured: minutes run, voice turns logged, turns that aren't `unknown` by action |  |
 
 ## Deviations

@@ -4,6 +4,8 @@ fake clock, no Pipecat, no model (AC 2, AC 3, AC 5, AC 6)."""
 
 from collections.abc import Generator
 
+import pytest
+
 from cooking.commands import respond
 from cooking.recipe import SCRAMBLED_EGGS
 from cooking.session import Session
@@ -135,6 +137,21 @@ def test_speech_with_no_command_is_heard_logged_unknown_and_not_answered() -> No
     (turn,) = turns
     assert (turn.action, turn.reply, turn.step_after) == ("unknown", "", 1)
     assert turn.stt_us is not None and turn.reply_start_us is not None
+
+
+@pytest.mark.parametrize(
+    ("heard", "action", "reply"),
+    [
+        ("How many eggs do I use?", "not_understood", "I didn't understand that question."),
+        ("How much flour?", "not_found", "I didn't find that ingredient."),
+    ],
+)
+def test_a_question_is_answered_and_logged_with_its_action(  # AC 1, AC 3
+    heard: str, action: str, reply: str
+) -> None:
+    talk, turns = conversation(heard)
+    assert Said(reply) in list(say(talk))
+    assert [(t.input, t.action, t.reply, t.step_after) for t in turns] == [(heard, action, reply, 1)]
 
 
 def test_a_command_around_background_speech_is_answered() -> None:  # AC 14

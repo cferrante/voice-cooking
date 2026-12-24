@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from cooking.commands import UNKNOWN_REPLY, is_command, respond
+from cooking.commands import UNKNOWN_REPLY, is_command, is_question, respond
 from cooking.recipe import SCRAMBLED_EGGS
 from cooking.session import NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY, Reply, Session
 
@@ -128,10 +128,13 @@ def test_an_ingredient_inside_a_longer_word_is_not_named(session: Session, asked
         *("", "   ", "skip ahead", "next next", "sing a song", "how much"),
         *("Good night.", "Good night. Next."),
         *("How much butter do I put in?", "How much flour do I put in?", "How much does it cost?"),
+        *("How many eggs do I use?", "how much do I need?", "How hot should the pan be?"),
     ],
 )
-def test_is_command_agrees_with_respond(said: str) -> None:  # AC 14, decision 019
-    # is_command asks the same rules without changing a session, so voice can pick out the
-    # command in what it heard. test_questions.py covers the questions it leaves out.
-    answered = respond(Session(SCRAMBLED_EGGS), said, now_ns=0).action != "unknown"
-    assert is_command(said, SCRAMBLED_EGGS) == answered
+def test_what_is_said_is_a_command_a_question_or_neither(said: str) -> None:  # AC 4, decision 028
+    # Voice asks these two of each clause it heard, without changing a session, to choose the one to
+    # answer: they must agree with what `respond` then does.
+    action = respond(Session(SCRAMBLED_EGGS), said, now_ns=0).action
+    unanswered = ("not_understood", "not_found")
+    assert is_command(said, SCRAMBLED_EGGS) == (action not in ("unknown", *unanswered))
+    assert is_question(said, SCRAMBLED_EGGS) == (action in unanswered)
