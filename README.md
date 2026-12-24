@@ -35,9 +35,20 @@ python3 -B -m cooking --log /tmp/t.jsonl < script.txt
 | Next | `next`, `next step` | The next step; on the last step, says so |
 | Back | `back`, `go back`, `previous` | The step before; on the first step, says so |
 | Repeat | `repeat`, `repeat that`, `again` | The current step again |
-| Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The ingredient line, or "The recipe doesn't say how much of that." |
+| Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The recipe's own line for a listed ingredient |
 | Timer | `start the timer`, `set a timer` | Starts the one timer for the current step, as long as the step says; a range times its shorter end. On a step with no time, or while a timer runs, says so |
-| Anything else | | "I can't do that yet." |
+| A question it can't answer | `how much flour?`, when the recipe lists no flour | "I didn't find that ingredient." |
+| | `how many eggs do I use?`, `how much butter do I put in?` | "I didn't understand that question." |
+| Anything else | | "I can't do that yet." By voice, silence |
+
+A question is a sentence, or part of one, that starts with a word such as "how", "what", "can" or "is", and
+holds "I" or the name of a listed ingredient. A short "how much flour?" counts too. Fixed rules decide this,
+so some real questions are missed: "How hot should the pan be?" is one
+([decision 028](docs/decisions/028-questions-answered-by-rule-and-wait.md)).
+
+Type one command on each line: a line counts as a command only when it holds nothing else. "Next. How much
+flour?", typed as one line, answers the question and stays on the same step; [by voice](#by-voice), the
+command wins.
 
 Case, surrounding spaces and trailing punctuation are ignored. `-B` keeps Python from writing
 compiled files into the source folders. Text mode waits on the cook's typing, so a timer that
@@ -67,8 +78,10 @@ uv run --locked python -B -m voice stop     # prints: voice: stopped (pid N)
 
 | Behaviour | Detail |
 |---|---|
-| Only a command gets a reply | Background speech is ignored, and logged as `unknown`; a command within it is still answered |
-| A command said over a reply stops it | Speech that holds no command doesn't |
+| Commands and questions get a reply | Other speech in the room is ignored, and logged as `unknown`; a command within it is still answered. A few background questions, such as "How do I look?", get a short reply by mistake |
+| A command wins over a question | "Next. How much flour?" moves to the next step, and the question goes unanswered |
+| A command said over a reply stops it | Other speech doesn't |
+| A question said over a reply waits | It is answered when that reply ends. Only the newest question waits, and a command or the timer's end drops it |
 | The timer's end is spoken when it comes | Even over a reply, which stops; a command said over the announcement stops it in turn |
 | Nothing leaves the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the loopback address only and accepts only its own page. No outside connection was seen during a session ([decision 021](docs/decisions/021-onnxruntime-telemetry-off.md) turns off a library's telemetry) |
 | A reply starts about 2 s after the cook stops | Median 2.01 s, 95th percentile 2.45 s, over 23 spoken commands on Ubuntu 26.04, x86-64, 8 cores; 0.8 s of it is the silence that ends an utterance |
@@ -90,7 +103,8 @@ as unset. Times ending `_us` are in microseconds.
 |---|---|---|
 | `time` | Every line | When the turn ended, RFC 3339 with its offset |
 | `input` | Every line | What the cook typed, or what speech-to-text heard; empty on a timer line |
-| `action`, `reply` | Every line | What the session did, and what the cook was told |
+| `action` | Every line | What the session did, such as `next`. `not_found` is a "how much" of something not listed, `not_understood` any other question it can't answer, and `unknown` anything else |
+| `reply` | Every line | What the cook was told; empty when nothing was said, as for a waiting reply that was dropped |
 | `step_before`, `step_after` | Every line | The step before and after the turn |
 | `match_us` | Cook's turns | Time to choose the action |
 | `turn_us` | Cook's turns | The whole turn: typed, from reading the line to writing the reply; spoken, from the end of speech to the last of the reply's audio |
@@ -104,8 +118,8 @@ as unset. Times ending `_us` are in microseconds.
 | Rule | Example |
 |---|---|
 | Answers come only from the recipe, quoting the line used | "How much butter?" gets "The recipe says: 2 tablespoons butter." |
-| When the recipe doesn't say, it says so and doesn't guess | "How much flour?" gets "The recipe doesn't say how much of that." |
-| Commands are matched by simple rules; anything else gets a fixed reply | "Sing a song" gets "I can't do that yet." |
+| It says only what it knows, and doesn't guess | "How much flour?" gets "I didn't find that ingredient."; "How much butter do I put in?" gets "I didn't understand that question.", since butter is in the recipe |
+| Commands are matched by simple rules; anything else gets a fixed reply, or silence by voice | Typed, "Sing a song" gets "I can't do that yet." |
 | Code changes the session, never a model | One "next" moves exactly one step |
 | Everything runs on one machine, at no cost, with no account | |
 

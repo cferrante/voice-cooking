@@ -37,7 +37,7 @@ done, and numbers never change.
 | 005.3 | By voice, a command wins over a question, and a question over silence | `tests/test_voice_handler.py`: a command before or after a question is the one answered; a question alone is answered; other speech isn't. `tests/test_voice_conversation.py`: each is logged with its action (AC 3, 4, 5) | Tests pass; one break caught | ✅ |
 | 005.4 | A question's reply waits for the one playing | `tests/test_voice_waiting.py`, with stand-in speech: the first reply's audio is all sent before the second's; a command, the timer's end and a newer question each drop the waiting one, logged once with an empty reply (AC 6, 7). `tests/test_voice_agent.py`: the same with real speech and real time (AC 6) | Tests pass; one break caught | ✅ |
 | 005.5 | The page shows a question as a question | `tests/test_voice_page.py`: the message for what was heard says "question", and the reply follows (AC 8) | Tests pass; one break caught; a manual check in the browser | ✅ |
-| 005.6 | README and changelog give the new replies | None: text only | The link, README and wording checks pass; each quoted reply matches the code | Not started |
+| 005.6 | README and changelog give the new replies | None: text only | The link, README and wording checks pass; each quoted reply matches the code | ✅ |
 | 005.7 | The background conversation test, and a question asked over a reply | None: a manual check (AC 6, 10) | Ten minutes run; the counts in Evidence; at most two turns that aren't `unknown` | Not started |
 
 ## Evidence
@@ -82,6 +82,7 @@ problem was found goes in the commit body, not here.
 | 005.5 | Passes | `make verify-fast` 367 passed; the voice agent's 7 tests pass with the speech models; the page, given one message of each kind in Chrome, shows "you", "you asked" and "heard, not for the assistant" |
 | 005.5 | Break: *a question sent as a command* | 2 failed |
 | 005.5 | Manual check in the browser, by voice | 2026-12-24: as expected. Two questions shown as "you asked" and answered, "How much does it cost?" shown as "heard, not for the assistant" with no reply, "next" shown as "you" and done |
+| 005.6 | Passes | The link, README, wording and changelog checks; the 11 example questions and commands in the README and changelog, run through the code typed and by voice, get the replies those pages give |
 | 005.7 | Measured: minutes run, voice turns logged, turns that aren't `unknown` by action |  |
 
 ## Deviations

@@ -10,14 +10,31 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ## [Unreleased]
 
+### Added
+
+- **Questions:** a question the assistant can't answer gets "I didn't understand that question.", by voice
+  too, where there was silence. By voice, the reply waits until the one playing ends
+  ([#9](https://github.com/cferrante/voice-cooking/pull/9))
+- **Page:** the list of what was heard tells a question from a command and from other speech
+  ([#9](https://github.com/cferrante/voice-cooking/pull/9))
+
 ### Changed
 
+- **Turn log:** the action `not_in_recipe` is replaced by `not_found` and `not_understood`
+  ([#9](https://github.com/cferrante/voice-cooking/pull/9))
+- **Background speech:** by voice, a longer "how much" that names no listed ingredient, such as "How much
+  does it cost?", gets no reply ([#9](https://github.com/cferrante/voice-cooking/pull/9))
 - **Setup:** `make` refuses to run when `make` is older than 3.82 or `bash` older than 5, and gives the
   command that installs a newer one on a Mac
   ([#8](https://github.com/cferrante/voice-cooking/pull/8))
 
 ### Fixed
 
+- **Quantities:** "How much butter do I put in?" now gets "I didn't understand that question." Before, it got
+  "The recipe doesn't say how much of that.", which was false. "How much butter?" gets the amount, as before
+  ([#9](https://github.com/cferrante/voice-cooking/pull/9))
+- **Timer:** its end is announced at once, even if it comes while speech is being turned into text
+  ([#9](https://github.com/cferrante/voice-cooking/pull/9))
 - **Setup:** `make setup` no longer prints a deprecation warning
   ([#8](https://github.com/cferrante/voice-cooking/pull/8))
 
