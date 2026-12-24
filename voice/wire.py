@@ -49,5 +49,5 @@ def decode(data: bytes | str) -> Audio | Message:
     return Message(kind, body)
 
 
-def encode(kind: str, **fields: Any) -> str:
-    return json.dumps({"type": kind, **fields})
+def encode(message_type: str, /, **fields: Any) -> str:
+    return json.dumps({"type": message_type, **fields})

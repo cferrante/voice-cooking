@@ -102,9 +102,10 @@
         if (playing()) $("overlap").textContent = ++overlaps;
         event(playing() ? "heard speech while playing" : "heard you");
       } else if (message.type === "heard") {
-        event(message.command ? `you: ${message.text}` : `heard, not a command: ${message.text}`);
+        const label = { command: "you", question: "you asked", other: "heard, not for the assistant" };
+        event(`${label[message.kind]}: ${message.text}`);
       } else if (message.type === "reply") {
-        $("state").textContent = "Listening. Say next, back, repeat, how much of an ingredient, or start the timer; other speech is ignored.";
+        $("state").textContent = "Listening. Say next, back, repeat, how much of an ingredient, or start the timer. A question I can't answer gets a short reply; other speech is ignored.";
         showStep(message);
         event(`assistant: ${message.text}`);
       } else if (message.type === "error") {

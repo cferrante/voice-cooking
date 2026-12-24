@@ -257,7 +257,7 @@ def test_background_speech_neither_stops_a_reply_nor_gets_one(
         heard.say(spoken("We have several reports on the incident.", piper) + b"\x00\x00" * SAMPLE_RATE)
         said = heard.wait_for("heard", timeout=30)
         time.sleep(1.0)
-        assert said["command"] is False
+        assert said["kind"] == "other"
         assert "stop" not in heard.kinds() and heard.kinds().count("reply") == 1
     # Found by what was heard: an earlier test's turn can be logged after this one starts.
     (line,) = [x for x in lines(log) if x["input"] == said["text"]]
@@ -274,7 +274,7 @@ def test_a_question_said_over_a_reply_is_answered_after_it(
         heard.wait_for("reply")  # the recipe's start, several seconds long, now playing
         time.sleep(1.0)
         heard.say(spoken("How many eggs do I use?", piper) + b"\x00\x00" * SAMPLE_RATE)
-        heard.wait_for("heard", timeout=30)
+        assert heard.wait_for("heard", timeout=30)["kind"] == "question"
         assert heard.wait_for("reply", count=2, timeout=30)["text"] == "I didn't understand that question."
         time.sleep(1.0)  # for its audio to arrive
         asked = next(t for t, m in heard.messages if m["type"] == "heard")

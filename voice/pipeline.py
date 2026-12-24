@@ -67,8 +67,8 @@ class WireSerializer(FrameSerializer):
         return InputTransportMessageFrame(message={"type": message.type, **message.fields})
 
 
-def to_page(kind: str, **fields: Any) -> OutputTransportMessageUrgentFrame:
-    return OutputTransportMessageUrgentFrame(message={"type": kind, **fields})
+def to_page(message_type: str, /, **fields: Any) -> OutputTransportMessageUrgentFrame:
+    return OutputTransportMessageUrgentFrame(message={"type": message_type, **fields})
 
 
 class CookingProcessor(FrameProcessor):
@@ -146,7 +146,7 @@ class CookingProcessor(FrameProcessor):
 
     async def _push_event(self, event: Event) -> None:
         if isinstance(event, Heard):
-            await self.push_frame(to_page("heard", text=event.text, command=event.command))
+            await self.push_frame(to_page("heard", text=event.text, kind=event.kind))
         elif isinstance(event, Said):
             view = await self._on_thread(self._talk.view)  # the step page's view (step 003, AC 8)
             await self.push_frame(to_page("reply", text=event.text, **view))

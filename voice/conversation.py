@@ -13,7 +13,7 @@ import time
 from collections.abc import Callable, Generator, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import UNANSWERED, Session
@@ -26,9 +26,13 @@ from voice.utterance import Utterance
 @dataclass(frozen=True)
 class Heard:
     text: str  # what was heard
-    command: bool  # whether it held a command
+    kind: Literal["command", "question", "other"]  # a question is one the assistant can't answer
     interrupts: bool = False  # its reply stops one playing: a command's, or a timer's end told first
-    waits: bool = False  # its reply is a question's, spoken once the one playing ends (decision 028)
+
+    @property
+    def waits(self) -> bool:
+        """Whether its reply is spoken only once the one playing ends (decision 028)."""
+        return self.kind == "question" and not self.interrupts
 
 
 @dataclass(frozen=True)
@@ -102,11 +106,11 @@ class Conversation:
         matched = self._clock()
         first: int | None = None
         told = False
-        question = reply is not None and reply.action in UNANSWERED
-        command = reply is not None and not question
-        interrupts = command or done is not None
+        kind: Literal["command", "question", "other"] = "other"
+        if reply is not None:
+            kind = "question" if reply.action in UNANSWERED else "command"
         try:
-            yield Heard(transcript, command=command, interrupts=interrupts, waits=question and not interrupts)
+            yield Heard(transcript, kind, interrupts=kind == "command" or done is not None)
             if timer is not None and done is not None:
                 self._done_step = timer.step
                 yield Said(done.text)
