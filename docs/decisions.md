@@ -46,7 +46,7 @@ The decisions a new reader most needs, most important first. Each links its reco
 | 6 | Voice parts behind this repo's own interfaces | Any speech engine or framework swaps in one file; the tests carry over | Two thin glue classes; contract and import-boundary tests | [017](decisions/017-voice-parts-behind-own-interfaces.md) |
 | 7 | Python for the cooking session core | Runs in the voice agent's process; no second service | None; Python tooling in the checks | [003](decisions/003-python-session-core.md) |
 | 8 | The turn log as JSON Lines in one file | The log is the test data; append-only, no service | A few hundred bytes a turn | [008](decisions/008-turn-log-json-lines.md) |
-| 9 | By voice, only a command gets a reply or interrupts one | Background speech in a kitchen is neither answered nor allowed to cut a reply short | Speech that isn't a command goes unanswered; it is logged as `unknown` | [019](decisions/019-voice-answers-commands-only.md) |
+| 9 | By voice, only a command interrupts a reply; besides commands, only a question that fixed rules accept is answered | Background speech never cuts a reply short and is almost never answered | Some questions still get silence, and some background ones get a reply | [019](decisions/019-voice-answers-commands-only.md), [028](decisions/028-questions-answered-by-rule-and-wait.md) |
 | 10 | Test speech made by Piper at test time, no recordings in the repo | No one's voice in git history; every command form tested by speech, no files to re-record | A synthetic voice is easier to transcribe than a real cook; a manual check with a real voice covers that | [012](decisions/012-test-speech-made-by-piper.md) |
 
 ## Appendix: every decision
@@ -82,3 +82,4 @@ Every record in number order, including those superseded.
 | 025 | The timer lives in the session core, with the time passed in | Accepted | [025](decisions/025-timer-in-core-time-passed-in.md) |
 | 026 | actionlint stays the workflow linter, named by its source | Accepted | [026](decisions/026-actionlint-named-by-source.md) |
 | 027 | Mealie's writing style for commits, pull requests and comments, adopted now | Accepted | [027](decisions/027-mealies-writing-style-now.md) |
+| 028 | Fixed rules decide which questions get a reply, and that reply waits its turn | Accepted | [028](decisions/028-questions-answered-by-rule-and-wait.md) |

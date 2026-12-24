@@ -1,0 +1,66 @@
+# Step 005: truthful replies, plan
+
+Milestone: M2 · Step: 005 · Status: In progress
+
+Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
+deviations and review findings; every acceptance criterion has a row and a test. A status of
+✅ counts as Done. Rows run in the order the work is done; a row added mid-step goes where it is
+done, and numbers never change.
+
+## Approach
+
+| Part | How |
+|---|---|
+| The rules | In the session core, `cooking/commands.py`, so text and voice share them. They read the ingredient names from the session's recipe |
+| Choosing what to answer, by voice | `voice/handler.py` looks for a command first, then for the last question; with neither, silence |
+| Waiting | The voice agent holds at most one reply until the audio already sent has finished playing. A command or the timer's end clears it |
+| The page | The message for what was heard says which kind it was: a command, a question or neither |
+| Measuring | The 43 sentences of [decision 028](../../decisions/028-questions-answered-by-rule-and-wait.md) become a test, each with its expected result. Every figure measured goes in Evidence below as a "Measured" line, with its date |
+| Test-first | Each row's tests are seen failing for the right reason, then the code; then one break per row proves a test catches it |
+
+## Known pitfalls, handled up front
+
+| Pitfall | Handled in |
+|---|---|
+| Audio is sent faster than it plays, so "sent" isn't "finished playing" | 005.4: the wait ends when the audio's own length has passed; tested with a clock the test sets |
+| A waiting reply shown on the page before it is spoken | 005.4: the reply is sent to the page when it starts to play |
+| "How much do I need?" names no ingredient, and a test expects `unknown` | 005.2: it holds "I", so it becomes `not_understood`; the test changes with the rule |
+| The test records only the rule's successes | 005.2: the sentences the rule gets wrong are in the test too, marked as such |
+| The log can't show speech that was never recognised | 005.7: the count covers turns logged; the plan says so |
+
+## Work
+
+| ID | Work | Test that must fail first | Done when | Status |
+|---|---|---|---|---|
+| 005.1 | A "how much" the rules can't answer gets a true reply and its new label | `tests/test_respond.py`: "flour" and "flour do I put in" give "I didn't find that ingredient." and `not_found`; "butter do I put in" gives "I didn't understand that question." and `not_understood`; "How much does it cost?" isn't answered as an ingredient; a listed one still quotes its line (AC 1-3) | Tests pass; one break caught | Not started |
+| 005.2 | The rule for a question, in the core and in text mode | `tests/test_questions.py`: the 43 sentences, each answered or not as decision 028 says, with totals of 19 of 24 and 5 of 19; the questions of AC 3 in text mode; any other line as before (AC 3, 5, 9) | Tests pass; one break caught; the totals recorded in Evidence | Not started |
+| 005.3 | By voice, a command wins over a question, and a question over silence | `tests/test_voice_handler.py`: a command before or after a question is the one answered; a question alone is answered; other speech isn't. `tests/test_voice_conversation.py`: each is logged with its action (AC 3, 4, 5) | Tests pass; one break caught | Not started |
+| 005.4 | A question's reply waits for the one playing | `tests/test_voice_waiting.py`, with stand-in speech: the first reply's audio is all sent before the second's; a command, the timer's end and a newer question each drop the waiting one, logged once with an empty reply (AC 6, 7) | Tests pass; one break caught | Not started |
+| 005.5 | The page shows a question as a question | `tests/test_voice_page.py`: the message for what was heard says "question", and the reply follows (AC 8) | Tests pass; one break caught; a manual check in the browser | Not started |
+| 005.6 | README and changelog give the new replies | None: text only | The link, README and wording checks pass; each quoted reply matches the code | Not started |
+| 005.7 | The background conversation test, and a question asked over a reply | None: a manual check (AC 6, 10) | Ten minutes run; the counts in Evidence; at most two turns that aren't `unknown` | Not started |
+
+## Evidence
+
+What each row's checks showed, one check per line: results and pointers only. Checks are
+named Failed first, Passed first time, Passes, Break: *what was broken*, and Measured. How a
+problem was found goes in the commit body, not here.
+
+| ID | Check | Result |
+|---|---|---|
+| 005.1 | Failed first |  |
+| 005.2 | Measured: the 43 sentences, by the built rule |  |
+| 005.7 | Measured: minutes run, voice turns logged, turns that aren't `unknown` by action |  |
+
+## Deviations
+
+| # | Deviation | Why |
+|---|---|---|
+
+## Review findings
+
+Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipped: why" or
+"No change needed: why".
+
+| # | Finding | Outcome |
+|---|---|---|

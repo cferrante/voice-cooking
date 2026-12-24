@@ -19,11 +19,12 @@ something, the spec approved before any code. This page and the step folders mus
 | 002 | M1 | [Voice loop](steps/002-voice-loop/) | Done |
 | 003 | M1 | [One timer and the step page](steps/003-timer-and-step-page/) | Done |
 | 004 | M2 | [Shared build and contribution files](steps/004-shared-files/) | Done |
+| 005 | M2 | [Truthful replies](steps/005-truthful-replies/) | In progress |
 
 ## Next
 
-- Truthful replies: a question the assistant doesn't understand is never answered as if the
-  recipe were silent, and a question it hears gets a reply.
+- A microphone that isn't heard: a cook whose microphone is silent or too quiet can see that on the
+  page, and what to check, before saying a command.
 - Running on a Mac: a new person with an Apple-chip Mac installs one tool and runs one command,
   which says how much it will download before it starts. Linux works the same way.
 

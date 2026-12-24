@@ -15,6 +15,10 @@ and is still logged, as `unknown`. A reply stops only for an utterance that hold
 once it is transcribed, not for any sound voice detection takes for speech. Text mode is
 unchanged: a typed line that isn't a command still gets "I can't do that yet."
 
+Updated 2026-12-24: changed in part by [028](028-questions-answered-by-rule-and-wait.md). A question that
+fixed rules accept now gets a reply too, by voice and in text mode, and that reply waits for any that is
+playing. A "how much" that the rules can't answer from the recipe no longer interrupts.
+
 ## Why
 
 | Driver | What it means for this decision |
