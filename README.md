@@ -78,6 +78,10 @@ the agent's log, `agent.log`). Spoken turns go to the turn log below.
 
 ## The turn log
 
+The log is there to improve the assistant: it shows what cooks say, which words the rules miss, and
+which background speech gets a reply by mistake. A person reads it to decide which rule to change
+and what to test. The assistant doesn't learn from it or send it anywhere.
+
 Every turn, typed or spoken, is appended to the turn log as one JSON line, at `--log PATH`,
 else the `TURN_LOG` variable, else `./turns.jsonl`, which git ignores; an empty setting counts
 as unset. Times ending `_us` are in microseconds.
