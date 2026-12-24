@@ -35,7 +35,7 @@ done, and numbers never change.
 | 005.1 | A "how much" the rules can't answer gets a true reply and its new label | `tests/test_respond.py`: "flour" and "flour do I put in" give "I didn't find that ingredient." and `not_found`; "butter do I put in" gives "I didn't understand that question." and `not_understood`; "How much does it cost?" isn't answered as an ingredient; a listed one still quotes its line (AC 1-3) | Tests pass; one break caught | ✅ |
 | 005.2 | The rule for a question, in the core and in text mode | `tests/test_questions.py`: the 43 sentences, each answered or not as decision 028 says, with totals of 19 of 24 and 5 of 19; the questions of AC 3 in text mode; any other line as before (AC 3, 5, 9) | Tests pass; one break caught; the totals recorded in Evidence | ✅ |
 | 005.3 | By voice, a command wins over a question, and a question over silence | `tests/test_voice_handler.py`: a command before or after a question is the one answered; a question alone is answered; other speech isn't. `tests/test_voice_conversation.py`: each is logged with its action (AC 3, 4, 5) | Tests pass; one break caught | ✅ |
-| 005.4 | A question's reply waits for the one playing | `tests/test_voice_waiting.py`, with stand-in speech: the first reply's audio is all sent before the second's; a command, the timer's end and a newer question each drop the waiting one, logged once with an empty reply (AC 6, 7) | Tests pass; one break caught | Not started |
+| 005.4 | A question's reply waits for the one playing | `tests/test_voice_waiting.py`, with stand-in speech: the first reply's audio is all sent before the second's; a command, the timer's end and a newer question each drop the waiting one, logged once with an empty reply (AC 6, 7). `tests/test_voice_agent.py`: the same with real speech and real time (AC 6) | Tests pass; one break caught | ✅ |
 | 005.5 | The page shows a question as a question | `tests/test_voice_page.py`: the message for what was heard says "question", and the reply follows (AC 8) | Tests pass; one break caught; a manual check in the browser | Not started |
 | 005.6 | README and changelog give the new replies | None: text only | The link, README and wording checks pass; each quoted reply matches the code | Not started |
 | 005.7 | The background conversation test, and a question asked over a reply | None: a manual check (AC 6, 10) | Ten minutes run; the counts in Evidence; at most two turns that aren't `unknown` | Not started |
@@ -68,12 +68,22 @@ problem was found goes in the commit body, not here.
 | 005.3 | Break: *questions not answered by voice* | 7 failed |
 | 005.3 | Break: *the first question answered, not the last* | 1 failed |
 | 005.3 | Break: *a command picked out of a typed line* | 2 failed |
+| 005.4 | Failed first | 7 failed: a question's reply cut the start short instead of waiting. Then 1 more, for a command that arrives while one question replaces another: the new question was missed |
+| 005.4 | Passed first time | A question with nothing playing, a timer that ended while the question was said, and the real-speech test, which was added after the code; the last break proves the real-speech one |
+| 005.4 | Passes | `make verify-fast` 363 passed; the voice agent's tests pass with the speech models; the waiting tests pass 8 times out of 8, run at once |
+| 005.4 | Break: *no wait* | 7 failed |
+| 005.4 | Break: *the end of a timer told in a turn stops nothing* | 2 failed |
+| 005.4 | Break: *no wait for a reply still being made* | 1 failed |
+| 005.4 | Break: *an interruption leaves the waiting reply* | 3 failed |
+| 005.4 | Break: *a dropped reply logged as if told* | 5 failed |
+| 005.4 | Break: *no wait for the audio to finish playing*, real speech | 1 failed |
 | 005.7 | Measured: minutes run, voice turns logged, turns that aren't `unknown` by action |  |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
+| 1 | 005.4 also fixes a gap left by step 003. If the timer ended while speech was being turned into text, and that speech held no command, the announcement queued behind the reply playing. It now stops that reply | Step 003's criterion 7 asks for this. A question needs the same line of code, or a dropped question could lose the announcement |
 
 ## Review findings
 

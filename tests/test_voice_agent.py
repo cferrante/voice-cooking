@@ -2,6 +2,7 @@
 speech it loads no model; the end-to-end turn with Whisper and Piper is marked `model` and runs
 in make verify only (decision 015)."""
 
+import itertools
 import json
 import socket
 import threading
@@ -261,6 +262,28 @@ def test_background_speech_neither_stops_a_reply_nor_gets_one(
     # Found by what was heard: an earlier test's turn can be logged after this one starts.
     (line,) = [x for x in lines(log) if x["input"] == said["text"]]
     assert (line["action"], line["reply"], line["source"]) == ("unknown", "", "voice")
+
+
+@pytest.mark.model
+def test_a_question_said_over_a_reply_is_answered_after_it(
+    models: tuple[int, Synthesizer, Path],
+) -> None:  # Step 005, AC 6
+    port, piper, _ = models
+    with page(port) as ws:
+        heard = Listening(ws)
+        heard.wait_for("reply")  # the recipe's start, several seconds long, now playing
+        time.sleep(1.0)
+        heard.say(spoken("How many eggs do I use?", piper) + b"\x00\x00" * SAMPLE_RATE)
+        heard.wait_for("heard", timeout=30)
+        assert heard.wait_for("reply", count=2, timeout=30)["text"] == "I didn't understand that question."
+        time.sleep(1.0)  # for its audio to arrive
+        asked = next(t for t, m in heard.messages if m["type"] == "heard")
+        answered = [t for t, m in heard.messages if m["type"] == "reply"][1]
+        start = [t for t, _ in heard.audio if t < answered]
+        assert "stop" not in heard.kinds()
+        assert start[-1] > asked, "the start had already ended, so nothing was waited for"
+        assert max(b - a for a, b in itertools.pairwise(start)) < 0.5, "the start's audio was broken up"
+        assert heard.audio[-1][0] > answered
 
 
 @pytest.mark.model

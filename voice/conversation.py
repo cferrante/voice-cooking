@@ -4,8 +4,9 @@ Pure: no Pipecat, no audio device; the pipeline drives it and sends what it yiel
 On connecting, the recipe's start is spoken, as text mode prints it, and isn't a turn. Each
 utterance is then transcribed and logged as a voice turn; one that holds a command, or a question,
 is answered through `respond` once (`voice.handler`) and spoken, and any other gets no reply
-(decisions 019 and 028). The command is applied before anything is yielded, so a reply the cook cuts short (the pipeline
-closes the generator) has still moved the session and is still logged.
+(decisions 019 and 028). The command is applied before anything is yielded, so a reply the cook cuts
+short (the pipeline closes the generator) has still moved the session and is still logged. A reply
+dropped before it is told is logged as empty.
 """
 
 import time
@@ -15,7 +16,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from cooking.recipe import SCRAMBLED_EGGS, Recipe
-from cooking.session import Session
+from cooking.session import UNANSWERED, Session
 from cooking.turnlog import Turn
 from voice.handler import handle
 from voice.interfaces import Synthesizer, Transcriber
@@ -25,7 +26,9 @@ from voice.utterance import Utterance
 @dataclass(frozen=True)
 class Heard:
     text: str  # what was heard
-    command: bool  # whether it gets a reply, which stops one that is playing
+    command: bool  # whether it held a command
+    interrupts: bool = False  # its reply stops one playing: a command's, or a timer's end told first
+    waits: bool = False  # its reply is a question's, spoken once the one playing ends (decision 028)
 
 
 @dataclass(frozen=True)
@@ -98,14 +101,19 @@ class Conversation:
         reply = handle(self.session, transcript, now_ns=heard)
         matched = self._clock()
         first: int | None = None
+        told = False
+        question = reply is not None and reply.action in UNANSWERED
+        command = reply is not None and not question
+        interrupts = command or done is not None
         try:
-            yield Heard(transcript, command=reply is not None)
+            yield Heard(transcript, command=command, interrupts=interrupts, waits=question and not interrupts)
             if timer is not None and done is not None:
                 self._done_step = timer.step
                 yield Said(done.text)
                 yield from self._spoken(done.text)
             if reply is None:
                 return
+            told = True
             yield Said(reply.text)
             for chunk in self._spoken(reply.text):
                 if first is None:
@@ -120,7 +128,7 @@ class Conversation:
                     time=self._now(),
                     input=transcript,
                     action="unknown" if reply is None else reply.action,
-                    reply="" if reply is None else reply.text,
+                    reply=reply.text if reply is not None and told else "",
                     step_before=before,
                     step_after=self.session.step,
                     match_us=(matched - heard) // 1000,

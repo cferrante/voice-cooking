@@ -5,7 +5,8 @@
 Silero voice detection marks each utterance; the conversation answers it on its own worker
 thread, as speech to text and text to speech block. When what was heard holds a command, any
 reply still being made or played stops first (decision 019): it is closed, Pipecat drops the
-audio it holds, and the page drops what it holds. Speech with no command stops nothing.
+audio it holds, and the page drops what it holds. Speech with no command stops nothing: the reply
+to a question waits until the one playing ends, and only the newest waits (decision 028).
 
 When a timer is running, a task waits for its end and then speaks it, stopping any reply as a
 command would; a command cuts the announcement short like any reply (decision 025). The task
@@ -14,6 +15,7 @@ ends with the page.
 
 import asyncio
 import time
+from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -72,11 +74,14 @@ def to_page(kind: str, **fields: Any) -> OutputTransportMessageUrgentFrame:
 class CookingProcessor(FrameProcessor):
     """Feeds the cook's audio and voice detection to the conversation and sends what it yields."""
 
-    def __init__(self, conversation: Conversation) -> None:
+    def __init__(self, conversation: Conversation, sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
         super().__init__()
+        self._sleep = sleep
         self._talk = conversation
         self._thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="conversation")
         self._reply: asyncio.Task[None] | None = None
+        self._waiting: asyncio.Task[None] | None = None  # a question's turn, until its reply starts
+        self._playing_until = 0  # when the audio sent so far ends, on the conversation's clock
         self._timer: asyncio.Task[None] | None = None  # waits for the running timer's end
         self._turns: set[asyncio.Task[None]] = set()  # every turn under way, answered or not yet
 
@@ -114,13 +119,30 @@ class CookingProcessor(FrameProcessor):
     async def _send(self, events: Any) -> None:
         try:
             while (event := await self._on_thread(next, events, None)) is not None:
-                if isinstance(event, Heard) and event.command:
+                if isinstance(event, Heard) and event.interrupts:
                     await self._interrupt()  # before this reply, so only the earlier one stops
                     self._reply = asyncio.current_task()
+                if isinstance(event, Heard) and event.waits:
+                    # Claimed before anything else runs, so whatever interrupts from here on finds it.
+                    earlier, self._waiting = self._waiting, asyncio.current_task()
+                    await self._cancel(earlier)
                 await self._push_event(event)
+                if isinstance(event, Heard) and event.waits:
+                    await self._wait_for_silence()
         except asyncio.CancelledError:
             await self._on_thread(events.close)  # logs the turn the cook cut short
             raise
+
+    async def _wait_for_silence(self) -> None:
+        """Holds a question's turn until no reply is being made or played, then makes it the reply."""
+        while True:
+            if self._reply is not None and not self._reply.done():
+                await asyncio.wait({self._reply})
+            elif (left := self._playing_until - self._talk.clock_ns()) > 0:
+                await self._sleep(left / 1e9)
+            else:
+                break
+        self._waiting, self._reply = None, asyncio.current_task()
 
     async def _push_event(self, event: Event) -> None:
         if isinstance(event, Heard):
@@ -130,6 +152,8 @@ class CookingProcessor(FrameProcessor):
             await self.push_frame(to_page("reply", text=event.text, **view))
             await self._watch_timer()
         elif isinstance(event, Speak):
+            length = len(event.pcm) // wire.SAMPLE_BYTES * 1_000_000_000 // event.sample_rate
+            self._playing_until = max(self._playing_until, self._talk.clock_ns()) + length
             frame = OutputAudioRawFrame(audio=event.pcm, sample_rate=event.sample_rate, num_channels=1)
             await self.push_frame(frame)
 
@@ -154,16 +178,21 @@ class CookingProcessor(FrameProcessor):
 
     async def _interrupt(self, reason: str = "a command was heard") -> None:
         """Stops the reply being made, if any, and the audio of any reply still playing."""
-        earlier = self._reply
-        if earlier is not None and not earlier.done():
-            earlier.cancel()
-            try:
-                await earlier
-            except asyncio.CancelledError:
-                pass
+        waiting, self._waiting = self._waiting, None
+        await self._cancel(waiting)  # first, or the reply's end would start it
+        await self._cancel(self._reply)
+        self._playing_until = 0
         await self.broadcast_interruption()  # Pipecat drops the reply audio it holds
         await self.push_frame(to_page("stop"))  # and the page drops what it holds
         logger.info(f"reply stopped: {reason}")
+
+    @staticmethod
+    async def _cancel(task: asyncio.Task[None] | None) -> None:
+        """Cancels another turn, if it is under way, and waits until it has closed, which logs it."""
+        if task is None or task.done() or task is asyncio.current_task():
+            return
+        task.cancel()
+        await asyncio.wait({task})  # unlike awaiting it, lets this turn be cancelled meanwhile
 
     async def cleanup(self) -> None:
         tasks = {task for task in (self._reply, self._timer, *self._turns) if task is not None}

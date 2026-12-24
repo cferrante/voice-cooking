@@ -10,6 +10,7 @@ from cooking.timer import Timer, length_in, spoken
 # said is never repeated back as if the recipe gave it (step 001, AC 7).
 NOT_FOUND_REPLY = "I didn't find that ingredient."
 NOT_UNDERSTOOD_REPLY = "I didn't understand that question."
+UNANSWERED = ("not_found", "not_understood")  # the actions of those two
 NO_TIME_REPLY = "The recipe gives no time for this step."
 _NS = 1_000_000_000
 
