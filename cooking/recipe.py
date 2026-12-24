@@ -1,5 +1,6 @@
 """Recipes as data, and the one recipe built in for the first milestone (decision 007)."""
 
+import re
 from dataclasses import dataclass, field
 
 
@@ -12,7 +13,14 @@ class Ingredient:
     def called(self, asked: str) -> bool:
         """True when the cook's words name this ingredient exactly, singular or plural; never a
         closest match (decision 005)."""
-        return any(asked in (name, name + "s", name + "es") for name in (self.name, *self.aliases))
+        return asked in self._forms()
+
+    def named_in(self, text: str) -> bool:
+        """True when `text`, in lower case, holds this ingredient's name as whole words."""
+        return any(re.search(rf"\b{re.escape(form)}\b", text) for form in self._forms())
+
+    def _forms(self) -> tuple[str, ...]:
+        return tuple(name + ending for name in (self.name, *self.aliases) for ending in ("", "s", "es"))
 
 
 @dataclass(frozen=True)
@@ -20,6 +28,9 @@ class Recipe:
     title: str
     ingredients: tuple[Ingredient, ...]
     steps: tuple[str, ...]
+
+    def names_ingredient(self, text: str) -> bool:
+        return any(ingredient.named_in(text) for ingredient in self.ingredients)
 
 
 SCRAMBLED_EGGS = Recipe(

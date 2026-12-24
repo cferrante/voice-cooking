@@ -13,6 +13,7 @@ from typing import Protocol
 
 from cooking.commands import is_command
 from cooking.commands import respond as core_respond
+from cooking.recipe import Recipe
 from cooking.session import Reply, Session
 from voice.interfaces import Synthesizer, Transcriber
 
@@ -34,13 +35,13 @@ class VoiceTurn:
 _CLAUSE_END = re.compile(r"(?<=[.!?,;])\s+")
 
 
-def command_in(transcript: str) -> str | None:
+def command_in(transcript: str, recipe: Recipe) -> str | None:
     """The last sentence or clause of `transcript` that the rules take as a command, if any."""
-    return next((c for c in reversed(_CLAUSE_END.split(transcript.strip())) if is_command(c)), None)
+    return next((c for c in reversed(_CLAUSE_END.split(transcript.strip())) if is_command(c, recipe)), None)
 
 
 def handle(session: Session, transcript: str, *, now_ns: int, respond: Respond = core_respond) -> Reply | None:
-    command = command_in(transcript)
+    command = command_in(transcript, session.recipe)
     return None if command is None else respond(session, command, now_ns=now_ns)
 
 

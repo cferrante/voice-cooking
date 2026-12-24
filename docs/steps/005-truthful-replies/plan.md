@@ -32,7 +32,7 @@ done, and numbers never change.
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 005.1 | A "how much" the rules can't answer gets a true reply and its new label | `tests/test_respond.py`: "flour" and "flour do I put in" give "I didn't find that ingredient." and `not_found`; "butter do I put in" gives "I didn't understand that question." and `not_understood`; "How much does it cost?" isn't answered as an ingredient; a listed one still quotes its line (AC 1-3) | Tests pass; one break caught | Not started |
+| 005.1 | A "how much" the rules can't answer gets a true reply and its new label | `tests/test_respond.py`: "flour" and "flour do I put in" give "I didn't find that ingredient." and `not_found`; "butter do I put in" gives "I didn't understand that question." and `not_understood`; "How much does it cost?" isn't answered as an ingredient; a listed one still quotes its line (AC 1-3) | Tests pass; one break caught | ✅ |
 | 005.2 | The rule for a question, in the core and in text mode | `tests/test_questions.py`: the 43 sentences, each answered or not as decision 028 says, with totals of 19 of 24 and 5 of 19; the questions of AC 3 in text mode; any other line as before (AC 3, 5, 9) | Tests pass; one break caught; the totals recorded in Evidence | Not started |
 | 005.3 | By voice, a command wins over a question, and a question over silence | `tests/test_voice_handler.py`: a command before or after a question is the one answered; a question alone is answered; other speech isn't. `tests/test_voice_conversation.py`: each is logged with its action (AC 3, 4, 5) | Tests pass; one break caught | Not started |
 | 005.4 | A question's reply waits for the one playing | `tests/test_voice_waiting.py`, with stand-in speech: the first reply's audio is all sent before the second's; a command, the timer's end and a newer question each drop the waiting one, logged once with an empty reply (AC 6, 7) | Tests pass; one break caught | Not started |
@@ -48,7 +48,12 @@ problem was found goes in the commit body, not here.
 
 | ID | Check | Result |
 |---|---|---|
-| 005.1 | Failed first |  |
+| 005.1 | Failed first | `ImportError: cannot import name 'NOT_FOUND_REPLY'`; with the names added, 12 failed: every unmatched "how much" was `not_found` |
+| 005.1 | Passed first time | "flour" and the like, once the reply was renamed, and an ingredient inside a longer word ("eggplant"); the last break proves the second |
+| 005.1 | Passes | `make verify-fast` 279 passed; the spoken "how much" forms pass with the speech models |
+| 005.1 | Break: *a listed name treated as not found* | 6 failed |
+| 005.1 | Break: *every "how much" answered, however long* | 6 failed |
+| 005.1 | Break: *a name matched inside a longer word* | 3 failed |
 | 005.2 | Measured: the 43 sentences, by the built rule |  |
 | 005.7 | Measured: minutes run, voice turns logged, turns that aren't `unknown` by action |  |
 

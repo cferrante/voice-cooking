@@ -2,6 +2,7 @@
 
 import re
 
+from cooking.recipe import Recipe
 from cooking.session import Reply, Session
 
 UNKNOWN_REPLY = "I can't do that yet."
@@ -23,19 +24,29 @@ def normalize(said: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
-def is_command(said: str) -> bool:
+def _asked_how_much(text: str, recipe: Recipe) -> str | None:
+    """What a "how much" asks about, or None when it doesn't seem meant for the assistant: it has
+    neither "I" nor a listed name, and is longer than "how much olive oil" (decision 028)."""
+    asked = _HOW_MUCH.fullmatch(text)
+    if asked is None or asked["name"] == "do i need":
+        return None
+    name = asked["name"]
+    meant = re.search(r"\bi\b", text) or recipe.names_ingredient(name) or len(name.split()) <= 2
+    return name if meant else None
+
+
+def is_command(said: str, recipe: Recipe) -> bool:
     """Whether `respond` would take `said` as a command, without changing any session."""
     text = normalize(said)
-    asked = _HOW_MUCH.fullmatch(text)
-    return text in _ACTIONS or (asked is not None and asked["name"] != "do i need")
+    return text in _ACTIONS or _asked_how_much(text, recipe) is not None
 
 
 def respond(session: Session, said: str, *, now_ns: int) -> Reply:
     """The only path from the cook's words to a change in the session. `now_ns` is the caller's
     monotonic clock, for the timer: the core reads none (decision 025)."""
     text = normalize(said)
-    if (asked := _HOW_MUCH.fullmatch(text)) and asked["name"] != "do i need":
-        return session.how_much(asked["name"])
+    if (asked := _asked_how_much(text, session.recipe)) is not None:
+        return session.how_much(asked)
     match _ACTIONS.get(text):
         case "next":
             return session.next()

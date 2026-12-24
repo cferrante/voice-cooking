@@ -71,6 +71,12 @@ def test_speech_with_no_command_gets_no_reply() -> None:  # AC 14, decision 019
     assert counting.calls == [] and session.step == 1
 
 
+def test_a_how_much_that_is_not_about_an_ingredient_gets_no_reply() -> None:  # AC 5, decision 028
+    session, counting = started(), CountingRespond()
+    assert handle(session, "How much does it cost?", now_ns=0, respond=counting) is None
+    assert counting.calls == []
+
+
 def test_the_command_sentence_is_picked_out_of_what_was_heard() -> None:  # AC 14, decision 019
     session, counting = started(), CountingRespond()
     reply = handle(session, "Good night. Next.", now_ns=0, respond=counting)

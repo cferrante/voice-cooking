@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from cooking.recipe import Recipe
 from cooking.timer import Timer, length_in, spoken
 
-# The reply when the recipe has no such ingredient. It doesn't echo the cook's words, so a
-# number or unit they said is never repeated back as if the recipe gave it (AC 7).
-NOT_IN_RECIPE_REPLY = "The recipe doesn't say how much of that."
+# Replies to a question with no answer. Neither echoes the cook's words, so a number or unit they
+# said is never repeated back as if the recipe gave it (step 001, AC 7).
+NOT_FOUND_REPLY = "I didn't find that ingredient."
+NOT_UNDERSTOOD_REPLY = "I didn't understand that question."
 NO_TIME_REPLY = "The recipe gives no time for this step."
 _NS = 1_000_000_000
 
@@ -53,11 +54,14 @@ class Session:
         return Reply("repeat", self.current())
 
     def how_much(self, asked: str) -> Reply:
-        """The quantity, only as the recipe's own ingredient line gives it."""
+        """The quantity, only as the recipe's own ingredient line gives it. A question that holds a
+        listed name in another form isn't told "not found": the recipe has it (decision 028)."""
         for ingredient in self.recipe.ingredients:
             if ingredient.called(asked):
                 return Reply("how_much", f"The recipe says: {ingredient.line}.", source=ingredient.line)
-        return Reply("not_in_recipe", NOT_IN_RECIPE_REPLY)
+        if self.recipe.names_ingredient(asked):
+            return Reply("not_understood", NOT_UNDERSTOOD_REPLY)
+        return Reply("not_found", NOT_FOUND_REPLY)
 
     def start_timer(self, now_ns: int) -> Reply:
         """Start the one timer for the current step, its length as the step's text gives it.

@@ -33,7 +33,7 @@ def test_case_spaces_and_punctuation_are_ignored(session: Session, said: str) ->
 
 @pytest.mark.parametrize("said", FORMS)
 def test_each_form_is_a_command(said: str) -> None:  # AC 2, decision 019: it interrupts a reply
-    assert is_command(said)
+    assert is_command(said, SCRAMBLED_EGGS)
 
 
 @pytest.mark.parametrize(
@@ -49,7 +49,7 @@ def test_each_form_is_a_command(said: str) -> None:  # AC 2, decision 019: it in
     ],
 )
 def test_other_timer_words_are_not_commands(session: Session, said: str) -> None:  # AC 2
-    assert not is_command(said)
+    assert not is_command(said, SCRAMBLED_EGGS)
     assert respond(session, said, now_ns=0).action == "unknown"
     assert session.timer is None
 

@@ -6,7 +6,7 @@ import pytest
 
 from cooking.commands import UNKNOWN_REPLY, is_command, respond
 from cooking.recipe import SCRAMBLED_EGGS
-from cooking.session import NOT_IN_RECIPE_REPLY, Session
+from cooking.session import NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY, Reply, Session
 
 
 @pytest.fixture
@@ -81,17 +81,48 @@ def test_singular_or_plural_names_match(session: Session, said: str) -> None:  #
     assert respond(session, said, now_ns=0).action == "how_much"
 
 
+def gives_no_quantity(reply: Reply) -> bool:
+    # A reply never echoes the cook's words, so a number or unit they said never comes back.
+    return reply.source is None and not re.search(r"\d|pinch|tablespoon|teaspoon|cup", reply.text)
+
+
 @pytest.mark.parametrize(
-    "name", ["cumin", "flour", "egg whites", "butt", "milks and honey", "2 cups of flour", "a pinch of saffron"]
+    "asked", ["flour", "cumin", "olive oil", "better", "butt", "flour do I put in", "2 cups of flour do I need"]
 )
-def test_an_unknown_name_gives_no_quantity(session: Session, name: str) -> None:  # AC 7
-    # The reply doesn't echo the cook's words, so a number or unit they said never comes back.
-    reply = respond(session, f"how much {name}?", now_ns=0)
-    assert reply.action == "not_in_recipe"
-    assert reply.text == NOT_IN_RECIPE_REPLY == "The recipe doesn't say how much of that."
-    assert reply.source is None
-    assert not re.search(r"\d|pinch|tablespoon|teaspoon", reply.text)
+def test_a_name_that_is_not_listed_is_not_found(session: Session, asked: str) -> None:  # AC 1
+    reply = respond(session, f"How much {asked}?", now_ns=0)
+    assert reply.action == "not_found"
+    assert reply.text == NOT_FOUND_REPLY == "I didn't find that ingredient."
+    assert gives_no_quantity(reply)
     assert session.step == 3
+
+
+@pytest.mark.parametrize(
+    "asked",
+    ["butter do I put in", "eggs do I use", "egg whites", "black pepper goes in", "milks and honey", "peanut butter"],
+)
+def test_a_listed_name_in_another_form_is_not_understood(session: Session, asked: str) -> None:  # AC 3
+    # The recipe does hold the ingredient, so the cook is never told that it wasn't found.
+    reply = respond(session, f"How much {asked}?", now_ns=0)
+    assert reply.action == "not_understood"
+    assert reply.text == NOT_UNDERSTOOD_REPLY == "I didn't understand that question."
+    assert gives_no_quantity(reply)
+    assert session.step == 3
+
+
+@pytest.mark.parametrize(
+    "asked", ["does it cost", "longer is this going to take", "do you love me", "all purpose flour", "2 cups of flour"]
+)
+def test_a_longer_how_much_that_names_nothing_listed_is_unknown(session: Session, asked: str) -> None:  # AC 5
+    reply = respond(session, f"How much {asked}?", now_ns=0)
+    assert reply.action == "unknown"
+    assert gives_no_quantity(reply)
+    assert session.step == 3
+
+
+@pytest.mark.parametrize("asked", ["buttercup", "eggplant", "milkshake"])
+def test_an_ingredient_inside_a_longer_word_is_not_named(session: Session, asked: str) -> None:  # AC 1
+    assert respond(session, f"how much {asked}?", now_ns=0).action == "not_found"
 
 
 @pytest.mark.parametrize(
@@ -101,10 +132,11 @@ def test_an_unknown_name_gives_no_quantity(session: Session, name: str) -> None:
         *("NEXT", "Go back.", "how much butter?", "How much flour?", "how much milk do I need"),
         *("", "   ", "skip ahead", "next next", "sing a song", "how much", "how much do I need?"),
         *("Good night.", "Good night. Next."),
+        *("How much butter do I put in?", "How much flour do I put in?", "How much does it cost?"),
     ],
 )
 def test_is_command_agrees_with_respond(said: str) -> None:  # AC 14, decision 019
     # is_command asks the same rules without changing a session, so voice can pick out the
     # command in what it heard; anything it accepts, respond answers, and nothing else.
     answered = respond(Session(SCRAMBLED_EGGS), said, now_ns=0).action != "unknown"
-    assert is_command(said) == answered
+    assert is_command(said, SCRAMBLED_EGGS) == answered
