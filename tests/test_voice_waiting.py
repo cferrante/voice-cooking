@@ -223,6 +223,74 @@ def test_the_timers_end_drops_the_waiting_reply(monkeypatch: pytest.MonkeyPatch)
     cook(monkeypatch, scene)
 
 
+def test_it_waits_for_a_reply_that_began_long_after_the_start(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 6
+    async def scene(kitchen: Kitchen) -> None:
+        kitchen.ns = 60 * S  # the start ended long ago
+        before = kitchen.audio_ns()
+        kitchen.say("Next.")
+        await kitchen.logged(1)
+        ends = kitchen.ns + kitchen.audio_ns() - before
+        kitchen.ns += S
+        kitchen.say(QUESTION)
+        await kitchen.heard(QUESTION)
+        assert NOT_UNDERSTOOD not in kitchen.replies()
+        kitchen.ns = ends
+        await kitchen.told(NOT_UNDERSTOOD)
+
+    cook(monkeypatch, scene)
+
+
+def test_it_does_not_wait_for_audio_that_a_command_dropped(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 6
+    async def scene(kitchen: Kitchen) -> None:
+        before = kitchen.audio_ns()
+        kitchen.say("Next.")  # over the start, most of which is dropped
+        await kitchen.logged(1)
+        kitchen.say(QUESTION)
+        await kitchen.heard(QUESTION)
+        assert NOT_UNDERSTOOD not in kitchen.replies()
+        kitchen.ns = kitchen.audio_ns() - before  # the length of the reply to "next" alone
+        await kitchen.told(NOT_UNDERSTOOD)
+
+    cook(monkeypatch, scene)
+
+
+def test_a_question_waits_for_an_earlier_questions_reply(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 6
+    async def scene(kitchen: Kitchen) -> None:
+        kitchen.ns = kitchen.audio_ns()
+        kitchen.taking_audio.clear()
+        kitchen.say(QUESTION)
+        await kitchen.told(NOT_UNDERSTOOD)  # its audio is still being made
+        kitchen.say("How much flour?")
+        await kitchen.heard("How much flour?")
+        assert NOT_FOUND not in kitchen.replies()
+        kitchen.taking_audio.set()
+        await kitchen.logged(1)
+        kitchen.ns = 3600 * S
+        await kitchen.logged(2)
+        told = kitchen.page[kitchen.page.index(("reply", NOT_UNDERSTOOD)) :]
+        assert [kind for kind, _ in told] == ["reply", "heard", "audio", "reply", "audio"]
+
+    cook(monkeypatch, scene)
+
+
+def test_a_command_stops_a_questions_reply(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 7
+    async def scene(kitchen: Kitchen) -> None:
+        kitchen.ns = kitchen.audio_ns()
+        kitchen.taking_audio.clear()
+        kitchen.say(QUESTION)
+        await kitchen.told(NOT_UNDERSTOOD)  # its audio is still being made
+        kitchen.say("Next.")
+        await kitchen.until(lambda: ("stop", "") in kitchen.page)
+        kitchen.taking_audio.set()
+        await kitchen.logged(2)
+        await asyncio.sleep(0.03)
+        after = kitchen.page[kitchen.page.index(("stop", "")) :]
+        next_reply = [str(len(pcm)) for pcm in StandInSynthesizer().synthesize(kitchen.replies()[-1])]
+        assert [size for kind, size in after if kind == "audio"] == next_reply
+
+    cook(monkeypatch, scene)
+
+
 def test_a_newer_question_takes_the_waiting_ones_place(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 7
     async def scene(kitchen: Kitchen) -> None:
         kitchen.say(QUESTION)
