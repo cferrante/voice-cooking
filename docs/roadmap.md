@@ -19,7 +19,7 @@ something, the spec approved before any code. This page and the step folders mus
 | 002 | M1 | [Voice loop](steps/002-voice-loop/) | Done |
 | 003 | M1 | [One timer and the step page](steps/003-timer-and-step-page/) | Done |
 | 004 | M2 | [Shared build and contribution files](steps/004-shared-files/) | Done |
-| 005 | M2 | [Truthful replies](steps/005-truthful-replies/) | In progress |
+| 005 | M2 | [Truthful replies](steps/005-truthful-replies/) | Done |
 
 ## Next
 

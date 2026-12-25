@@ -1,6 +1,6 @@
 # Step 005: truthful replies, plan
 
-Milestone: M2 · Step: 005 · Status: In progress
+Milestone: M2 · Step: 005 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
