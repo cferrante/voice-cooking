@@ -11,6 +11,10 @@ Accepted
 The cook's words are matched to an action by a fixed phrase table and one "how much" pattern;
 code alone changes the session, and nothing is guessed.
 
+Updated 2026-12-24: changed in part by [028](028-questions-answered-by-rule-and-wait.md). A question that
+the rules can't answer gets one of two replies of its own, "I didn't find that ingredient." or "I didn't
+understand that question.", in place of "The recipe doesn't say" and, for some, "I can't do that yet."
+
 ## Why
 
 | Driver | What it means for this decision |

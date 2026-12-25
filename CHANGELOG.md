@@ -12,8 +12,9 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ### Added
 
-- **Questions:** a question the assistant can't answer gets "I didn't understand that question.", by voice
-  too, where there was silence. By voice, the reply waits until the one playing ends
+- **Questions:** many questions the assistant can't answer now get "I didn't understand that question.", by
+  voice too, where there was silence. Some still get none, such as "How hot should the pan be?" By voice,
+  the reply waits until the one playing ends
   ([#9](https://github.com/cferrante/voice-cooking/pull/9))
 - **Page:** the list of what was heard tells a question from a command and from other speech
   ([#9](https://github.com/cferrante/voice-cooking/pull/9))

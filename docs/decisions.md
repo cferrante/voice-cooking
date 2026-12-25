@@ -39,7 +39,7 @@ The decisions a new reader most needs, most important first. Each links its reco
 | # | Decision | Why | Cost | Record |
 |---|---|---|---|---|
 | 1 | Build on Mealie, as a separate add-on that uses its API | Real recipes cooks already keep, with no change to Mealie | None; a Mealie instance from the second milestone | [001](decisions/001-build-on-mealie.md) |
-| 2 | Commands matched by fixed rules, with no language model | No made-up answers; one step per command; testable and free | Words outside the table get "I can't do that yet." | [005](decisions/005-commands-matched-by-rules.md) |
+| 2 | Commands matched by fixed rules, with no language model | No made-up answers; one step per command; testable and free | Words outside the table get a fixed reply or, by voice, mostly silence | [005](decisions/005-commands-matched-by-rules.md) |
 | 3 | Pipecat in one process, audio over a WebSocket | One process, one port; interruptions and end of speech provided; all licences open | None; about 182 MB of packages; echo cancellation proved in the step's spike | [016](decisions/016-pipecat-over-websocket.md) |
 | 4 | Local speech inside the agent: faster-whisper and Piper | No account, no network at run time, no extra services | None in money; Piper is GPL-3.0; onnxruntime's telemetry turned off before its import, or it connects out ([021](decisions/021-onnxruntime-telemetry-off.md)) | [010](decisions/010-local-speech-in-process.md) |
 | 5 | A session core with no input or output | Text and voice use the same core; deterministic tests | Edges pass time and streams in | [006](decisions/006-session-core-without-io.md) |

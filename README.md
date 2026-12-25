@@ -4,7 +4,7 @@ A hands-free voice cooking assistant that guides a cook through a Mealie recipe,
 
 It is for a home cook whose hands are busy: it reads a recipe one step at a time, takes
 short commands ("next", "back", "repeat", "how much butter?", "start the timer"), and answers
-only from that recipe, saying so when the recipe doesn't.
+only from that recipe, never guessing.
 
 ## Status
 
@@ -110,7 +110,7 @@ as unset. Times ending `_us` are in microseconds.
 | `turn_us` | Cook's turns | The whole turn: typed, from reading the line to writing the reply; spoken, from the end of speech to the last of the reply's audio |
 | `source` | Every line | `text` (typed), `voice` (spoken), or `timer` (the timer's end, which is no cook's turn) |
 | `stt_us` | Voice lines | Speech-to-text (STT) time: Whisper transcribing the utterance |
-| `reply_start_us` | Voice lines | The cook's wait: from the end of speech to the first reply audio, text-to-speech (TTS) included |
+| `reply_start_us` | Voice lines | The cook's wait: from the end of speech to the first reply audio, text-to-speech (TTS) included. A question's reply that waited for another to end counts that wait. With no reply audio, it is the time until the turn ended |
 | `timer_step` | Timer lines | The step the timer came from; `step_before` and `step_after` are where the cook was |
 
 ## How it behaves

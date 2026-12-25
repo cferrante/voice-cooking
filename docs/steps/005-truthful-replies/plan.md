@@ -99,3 +99,8 @@ Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipp
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | "How much do I put in?" names no ingredient, but got "I didn't find that ingredient." Only "How much do I need?" was handled | Fixed in `0f867ff`: a verb, "longer" or "time" straight after "how much" means that nothing was named, so it is treated as any other question. 10 tests failed first. Decision 028 says so |
+| 2 | Four ways to break the waiting passed the fast tests: every test asked its question over the recipe's start | Fixed in `10ca365`: four more tests, which pass on the code as it was, and each break now fails one or two of them |
+| 3 | The README's introduction, the Python rules, decision 005 and the top ten still described the old reply | Fixed: reworded, and decision 005 has a dated note that links 028 |
+| 4 | The README's meaning of `reply_start_us` didn't cover a reply that waited or was dropped | Fixed in the README. The value stays: `turn_us` and `unknown` turns already work this way |
+| 5 | The changelog said that every question it can't answer gets a reply | Fixed: it says "many", with an example that gets none |
