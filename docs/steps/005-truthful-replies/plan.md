@@ -38,7 +38,7 @@ done, and numbers never change.
 | 005.4 | A question's reply waits for the one playing | `tests/test_voice_waiting.py`, with stand-in speech: the first reply's audio is all sent before the second's; a command, the timer's end and a newer question each drop the waiting one, logged once with an empty reply (AC 6, 7). `tests/test_voice_agent.py`: the same with real speech and real time (AC 6) | Tests pass; one break caught | ✅ |
 | 005.5 | The page shows a question as a question | `tests/test_voice_page.py`: the message for what was heard says "question", and the reply follows (AC 8) | Tests pass; one break caught; a manual check in the browser | ✅ |
 | 005.6 | README and changelog give the new replies | None: text only | The link, README and wording checks pass; each quoted reply matches the code | ✅ |
-| 005.7 | The background conversation test, and a question asked over a reply | None: a manual check (AC 6, 10) | Ten minutes run; the counts in Evidence; at most two turns that aren't `unknown` | Not started |
+| 005.7 | The background conversation test, and a question asked over a reply | None: a manual check (AC 6, 10) | Ten minutes run; the counts in Evidence; at most two turns that aren't `unknown`, and at least 20 voice turns, or too little was heard to test | ✅ |
 
 ## Evidence
 
@@ -83,7 +83,8 @@ problem was found goes in the commit body, not here.
 | 005.5 | Break: *a question sent as a command* | 2 failed |
 | 005.5 | Manual check in the browser, by voice | 2026-12-24: as expected. Two questions shown as "you asked" and answered, "How much does it cost?" shown as "heard, not for the assistant" with no reply, "next" shown as "you" and done |
 | 005.6 | Passes | The link, README, wording and changelog checks; the 11 example questions and commands in the README and changelog, run through the code typed and by voice, get the replies those pages give |
-| 005.7 | Measured: minutes run, voice turns logged, turns that aren't `unknown` by action |  |
+| 005.7 | Measured: minutes run, voice turns logged, turns that aren't `unknown` by action | 2026-12-24: 10 min 47 s from the first turn to the last, 92 voice turns, 1 not `unknown`: `not_understood`, for a statement that starts with "when" and holds "I". No command was heard by mistake, and the step never changed. Pass: the limit is two |
+| 005.7 | Manual check: a question asked over the recipe's start (AC 6) | 2026-12-24: as expected. The start played to its end, then the reply was spoken, 5.3 s after the question ended; with nothing playing it takes about 2 s. A first try was misheard as other words and got no reply |
 
 ## Deviations
 
