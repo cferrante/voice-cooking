@@ -20,6 +20,7 @@ A question that seems meant for the assistant gets a short, true reply, which ne
 |---|---|---|
 | Which speech counts as a question | A clause that starts with a question word and holds "I" or the name of one of the recipe's ingredients. The reply: "I didn't understand that question." | It answers most of a cook's questions and few background ones (compared below). "How hot should the pan be?" still gets silence |
 | "How much" of something that isn't a listed ingredient | "I didn't find that ingredient.", if it holds "I" or has at most two words after "how much" | "How much flour?" gets the reply and "How much does it cost?" doesn't. Neither does "How much all purpose flour?" |
+| "How much" that names nothing: a verb, "longer" or "time" comes straight after it | Treated as any other question, by the first row | "How much do I put in?" gets "I didn't understand that question.", since no ingredient was looked for. "How much longer do I cook it?" gets the same. "How much is that?" and a bare "How much longer?" get silence |
 | "How much" that names a listed ingredient in a form the rules can't read | "I didn't understand that question." | A cook who asks "How much butter do I put in?" isn't told that butter is missing. "How much peanut butter?" gets the same reply, which is vague but true |
 | A reply is already playing | The question's reply waits, and only the newest one is kept. A command or the timer's end drops it; its turn is still logged, with an empty reply | Background speech can't cut a step short. A cook who asks during a reply waits for it to end |
 | By voice, a command and a question together | Only the command is answered | "Next. How much flour?" moves to the next step. The question goes unanswered |
@@ -56,7 +57,7 @@ The words are matched exactly, with no model and no closest match
 |---|---|
 | Money | None |
 | Questions still met with silence | 5 of the 24, among them "Is it ready yet?" and "So how many eggs do I use?", which starts with "so" |
-| Replies nobody asked for | 5 of the 19, among them "How do I look?". A short "How much is that?" gets one too |
+| Replies nobody asked for | 5 of the 19, among them "How do I look?". A short "How much money?" gets one too |
 
 ## Options rejected
 

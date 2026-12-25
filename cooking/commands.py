@@ -16,6 +16,8 @@ _PHRASES = {
 }
 _ACTIONS = {phrase: action for action, phrases in _PHRASES.items() for phrase in phrases}
 _HOW_MUCH = re.compile(r"how much (?P<name>.+?)(?: do i need)?")
+# "How much do I put in?", "How much longer?": the word after "how much" shows no ingredient is named.
+_NOTHING_NAMED = re.compile(r"(?:longer|time|do|does|did|should|can|could|would|will|is|are|was)\b")
 _QUESTION_WORD = re.compile(r"(?:how|what|when|which|who|where|why|can|do|should|is)\b")
 _THE_COOK = re.compile(r"\bi\b")
 # Speech-to-text joins background speech and the cook's words with a full stop or a comma alike.
@@ -34,10 +36,11 @@ def clauses(said: str) -> list[str]:
 
 
 def _asked_how_much(text: str, recipe: Recipe) -> str | None:
-    """What a "how much" asks about, or None when it doesn't seem meant for the assistant: it has
-    neither "I" nor a listed name, and is longer than "how much olive oil" (decision 028)."""
+    """What a "how much" asks about, or None when it names nothing, or doesn't seem meant for the
+    assistant: it has neither "I" nor a listed name, and is longer than "how much olive oil"
+    (decision 028)."""
     asked = _HOW_MUCH.fullmatch(text)
-    if asked is None or asked["name"] == "do i need":
+    if asked is None or _NOTHING_NAMED.match(asked["name"]):
         return None
     name = asked["name"]
     meant = _THE_COOK.search(text) or recipe.names_ingredient(name) or len(name.split()) <= 2

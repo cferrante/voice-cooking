@@ -115,6 +115,24 @@ def test_a_longer_how_much_that_names_nothing_listed_is_unknown(session: Session
     assert session.step == 3
 
 
+@pytest.mark.parametrize(
+    "said",
+    [
+        *("How much do I need?", "How much do I put in?", "How much should I use?", "How much do I add?"),
+        *("How much do I need to add?", "How much can I use?"),
+        *("How much longer do I cook it?", "How much time do I have left?"),
+    ],
+)
+def test_a_how_much_that_names_nothing_is_not_told_not_found(session: Session, said: str) -> None:  # AC 3
+    # No ingredient was named, so none was looked for.
+    assert respond(session, said, now_ns=0).action == "not_understood"
+
+
+@pytest.mark.parametrize("said", ["How much is that?", "How much longer?", "How much time?"])
+def test_a_short_how_much_that_names_nothing_is_unknown(session: Session, said: str) -> None:  # AC 5
+    assert respond(session, said, now_ns=0).action == "unknown"
+
+
 @pytest.mark.parametrize("asked", ["buttercup", "eggplant", "milkshake"])
 def test_an_ingredient_inside_a_longer_word_is_not_named(session: Session, asked: str) -> None:  # AC 1
     assert respond(session, f"how much {asked}?", now_ns=0).action == "not_found"
