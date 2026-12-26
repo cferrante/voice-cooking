@@ -13,7 +13,7 @@ the step that needs it.
 flowchart TB
   cook([Home cook]) <-->|types, reads| session[Cooking session]
   cook <-->|speaks, hears| page[Browser page]
-  page <-->|audio, step and timer| agent[Voice agent]
+  page <-->|audio, level, step and timer| agent[Voice agent]
   agent <-->|command, reply| session
   models[(Speech models)] -->|loaded| agent
   session -->|typed turns| log[(Turn log)]
@@ -83,3 +83,5 @@ Every record in number order, including those superseded.
 | 026 | actionlint stays the workflow linter, named by its source | Accepted | [026](decisions/026-actionlint-named-by-source.md) |
 | 027 | Mealie's writing style for commits, pull requests and comments, adopted now | Accepted | [027](decisions/027-mealies-writing-style-now.md) |
 | 028 | Fixed rules decide which questions get a reply, and that reply waits its turn | Accepted | [028](decisions/028-questions-answered-by-rule-and-wait.md) |
+| 029 | The agent measures the microphone's level, with voice detection's own measure | Accepted | [029](decisions/029-agent-measures-microphone-level.md) |
+| 030 | Voice detection's volume limit is set by a reading from a real microphone | Accepted | [030](decisions/030-volume-limit-from-real-microphone.md) |

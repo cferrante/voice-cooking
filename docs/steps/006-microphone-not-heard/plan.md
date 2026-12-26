@@ -1,0 +1,68 @@
+# Step 006: a microphone that isn't heard, plan
+
+Milestone: M2 · Step: 006 · Status: In progress
+
+Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
+deviations and review findings; every acceptance criterion has a row and a test. A status of
+✅ counts as Done. Rows run in the order the work is done; a row added mid-step goes where it is
+done, and numbers never change.
+
+## Approach
+
+How the step is built, part by part, before any row.
+
+| Part | How |
+|---|---|
+| Reading the detector | A small subclass of Pipecat's Silero detector ([decision 016](../../decisions/016-pipecat-over-websocket.md), [voice detection](../../glossary.md#voice-detection)), in `voice/pipeline.py`, notes for each 32 ms of sound its score for speech, its level and whether it is hearing speech. The detector's own behaviour doesn't change |
+| The rules | A new module, `voice/microphone.py`, with no Pipecat, no audio device and no clock. It takes those readings and says when to show or clear a message, and when a stretch of speech has ended. Time is counted from the sound received |
+| Sending to the page | Pushed over the open WebSocket ([decision 016](../../decisions/016-pipecat-over-websocket.md)) as sound arrives, with no polling and no timer. Every third reading, about 10 a second, goes into a queue in memory, as does a message when it changes. A task of its own waits on the queue and sends each one |
+| The page | A bar with a mark, and a line of text under it. It shows what it is sent and decides nothing, apart from noticing that the browser has lost the microphone |
+| The volume limit | One constant, passed to the detector; the mark and the rules read it back from the detector's settings |
+| Test-first | Each row's tests are seen failing for the right reason, then the code; then at least one break per row proves a test catches it |
+
+## Known pitfalls, handled up front
+
+| Pitfall | Handled in |
+|---|---|
+| Quiet speech can touch the mark without staying there for the 0.2 s detection needs, so it isn't [heard](../../glossary.md#heard) though its highest level reads 0.6 | 006.1: the rule asks whether speech was heard, not how high its level went ([too quiet](../../glossary.md#too-quiet)) |
+| Detection smooths the level ([smoothing](../../glossary.md#smoothing)), so after a sound the level fades towards zero and never quite reaches it | 006.1: the no-sound rule reads the level before smoothing; the bar shows the smoothed one, which is what the limit is compared with |
+| The processor waits while speech is turned into text, so a level sent in line with the audio would freeze, then arrive in a burst | 006.3: a task of its own sends it; tested with a transcriber that takes a second |
+| The assistant's own voice, or [echo cancellation](../../glossary.md#echo-cancellation), changes what the microphone gives during a reply | 006.1: nothing is judged while a reply plays, and the 5 s count starts again when it ends |
+| Reading the detector's score and level uses parts of Pipecat that aren't public | 006.2: kept in one class, with a test on the real detector that fails if they change |
+| A level sent 10 times a second could fill the page's list of events | 006.4: the level moves only the bar |
+| The input volume is left at 50 after the reading | 006.7: today's value is written down first and put back at the end |
+
+## Work
+
+| ID | Work | Test that must fail first | Done when | Status |
+|---|---|---|---|---|
+| 006.1 | The rules for the messages, and for a stretch of speech | `tests/test_microphone.py`, with made-up readings: no sound for 5 s, told once and cleared by any sound, at the start and later in a session; quiet speech told after the pause, cleared by speech that is heard or after 10 s; speech that touches the mark but isn't heard counts as quiet; nothing shown for heard speech, noise or while a reply plays; one summary for each stretch (AC 2-8, 11) | Tests pass; one break caught for each message | Not started |
+| 006.2 | Readings from the real detector | `tests/test_voice_detector.py`: 30 s of steady noise at two levels gives no message (AC 7). Marked `model`, with commands spoken by Piper: full volume is heard with no message, and 40 dB quieter gives the too-quiet message and no turn (AC 4, 6) | Tests pass; one break caught; the detector's results on the same speech are the same with and without the subclass | Not started |
+| 006.3 | The level, the messages and the log line leave the agent | `tests/test_voice_level.py`: the level and the limit arrive at least 5 times a second, also while speech is being turned into text; a message is sent when it changes, and not during a reply; the log line holds the highest level and whether it was heard, and none of the words (AC 1, 2, 8, 11) | Tests pass; one break caught | Not started |
+| 006.4 | The page shows the bar, its mark and the message, and says when the microphone is lost | None for the page's own code: a manual check, as for the page before | The bar moves with a voice; the message shows and clears; Stop clears both | Not started |
+| 006.5 | README and changelog explain the bar and the messages | None: text only | The link, README and wording checks pass; each quoted message matches the code | Not started |
+| 006.6 | The microphone muted, turned down, left quiet for a minute, and unplugged | None: a manual check (AC 9, 10) | Each result in Evidence. If the quiet minute shows the no-sound message, the rule changes in a new row | Not started |
+| 006.7 | The reading at an input volume of 50, and the limit it sets | None: a manual check (AC 12). If the limit moves, a test that 35 dB quieter speech is heard fails first | The ten levels in Evidence, the limit set by [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)'s rule, and its dated note added | Not started |
+
+## Evidence
+
+What each row's checks showed, one check per line: results and pointers only. Checks are
+named Failed first, Passed first time, Passes, Break: *what was broken*, and Measured. How a
+problem was found goes in the commit body, not here.
+
+| ID | Check | Result |
+|---|---|---|
+| 006.1 | Measured: the planned rule on the real detector, before any code | 2026-12-26, 13 commands and one longer sentence spoken by Piper over faint noise: at full volume and 10 and 20 dB quieter, all 14 heard; at 35 dB, 7 touched the mark but weren't heard; at 40 dB, none heard and 13 found too quiet. "back" at 40 dB was too short to count. 30 s of steady noise at four levels gave no speech |
+
+## Deviations
+
+| # | Deviation | Why |
+|---|---|---|
+
+## Review findings
+
+Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipped: why" or
+"No change needed: why".
+
+| # | Finding | Outcome |
+|---|---|---|
