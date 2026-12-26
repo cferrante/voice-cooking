@@ -218,6 +218,13 @@ def test_nothing_is_told_while_a_reply_plays(kitchen: Kitchen) -> None:  # AC 8
     assert kitchen.shown() == [SHOW_NO_SOUND]
 
 
+def test_silence_under_a_reply_leaves_the_no_sound_notice(kitchen: Kitchen) -> None:  # AC 3, 8
+    kitchen.hears(SILENCE, 6)
+    kitchen.hears(TAP, 0.1)
+    kitchen.hears(SILENCE, 6, playing=True)  # the sound didn't come back, though nothing new is judged
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+
+
 @pytest.mark.parametrize("still_playing", [True, False])
 def test_quiet_speech_over_a_reply_is_not_told(kitchen: Kitchen, still_playing: bool) -> None:  # AC 8
     kitchen.hears(QUIET, 0.5, playing=True)

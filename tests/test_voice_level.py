@@ -125,6 +125,17 @@ def test_a_level_that_fails_to_go_is_logged_once_and_the_rest_still_go(  # AC 1
     assert agent_log == ["microphone: a level or message couldn't be sent"]
 
 
+def test_the_level_task_ends_with_the_session() -> None:
+    async def scene() -> None:
+        processor = CookingProcessor(Conversation(StandInTranscriber(), StandInSynthesizer(), lambda _turn: None))
+        processor._watching = task = asyncio.create_task(processor.microphone.run())
+        await asyncio.sleep(0)
+        await processor.cleanup()
+        assert task.done()
+
+    asyncio.run(asyncio.wait_for(scene(), timeout=10))
+
+
 def test_a_reply_counts_as_playing_until_its_audio_ends(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 8
     now = 0
     talk = Conversation(StandInTranscriber(), StandInSynthesizer(), lambda _turn: None, clock_ns=lambda: now)

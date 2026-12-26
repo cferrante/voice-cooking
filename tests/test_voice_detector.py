@@ -66,6 +66,15 @@ def test_the_level_follows_the_sound_and_fades_after_it() -> None:  # AC 1
     assert after.silent and 0 < after.level < 0.01
 
 
+def test_the_limit_told_is_the_detectors_own() -> None:  # AC 1: the page's mark follows it
+    told: list[Reading] = []
+    detector: Any = Detector(told.append)
+    detector.set_sample_rate(SAMPLE_RATE)
+    detector.set_params(detector.params.model_copy(update={"min_volume": 0.4}))
+    states(detector, noise(1, -50))
+    assert {reading.limit for reading in told} == {0.4}
+
+
 def test_only_exact_zeros_are_silent() -> None:  # AC 2, 14
     assert all(r.silent for r in readings(silence(1)))
     faint = readings(b"\x01\x00" * SAMPLE_RATE)
