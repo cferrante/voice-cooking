@@ -16,6 +16,10 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
   voice too, where there was silence. Some still get none, such as "How hot should the pan be?" By voice,
   the reply waits until the one playing ends
   ([#9](https://github.com/cferrante/voice-cooking/pull/9))
+- **Microphone:** the page names the microphone in use and shows its level, with the mark a voice must stay
+  past to be heard
+- **Microphone:** the page says when it hears nothing, when speech is too quiet, and when the microphone is
+  disconnected, with what to check
 - **Page:** the list of what was heard tells a question from a command and from other speech
   ([#9](https://github.com/cferrante/voice-cooking/pull/9))
 

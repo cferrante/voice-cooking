@@ -89,6 +89,20 @@ uv run --locked python -B -m voice stop     # prints: voice: stopped (pid N)
 Settings: `VOICE_PORT` (default 7890) and `VOICE_STATE_DIR` (default `.voice/`, which holds
 the agent's log, `agent.log`). Spoken turns go to the turn log below.
 
+### If you aren't heard
+
+The page names the microphone in use and shows its level as a bar. Your voice must stay past the mark for a
+moment to be heard.
+
+| What the page shows | What to do |
+|---|---|
+| Another microphone is named | Choose the right one in the browser's microphone settings, then reload the page. Plugging in earphones doesn't always switch to them |
+| "I can't hear anything from the microphone…" | Check that the microphone named on the page isn't muted |
+| "I can hear speech, but it's too quiet for me…", or the bar stops short of the mark | Move closer, or turn up that microphone's input volume |
+| "The microphone was disconnected." | Plug it back in and press **Start** |
+
+The browser may change the system's input volume during a session, and it can stay changed after **Stop**.
+
 ## The turn log
 
 The log is there to improve the assistant: it shows what cooks say, which words the rules miss, and
