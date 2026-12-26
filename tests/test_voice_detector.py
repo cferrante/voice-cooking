@@ -27,6 +27,11 @@ def noise(seconds: float, decibels: float) -> bytes:
     return array("h", (round(source.gauss(0, size)) for _ in range(round(seconds * SAMPLE_RATE)))).tobytes()
 
 
+def quiet_room(seconds: int) -> bytes:
+    """What a working microphone gave in a quiet room: zeros, and in each second a few samples of 1."""
+    return (silence(0.99) + b"\x01\x00" * (SAMPLE_RATE // 100)) * seconds
+
+
 def quieter(pcm: bytes, decibels: float) -> bytes:
     return array("h", (round(x * 10 ** (-decibels / 20)) for x in array("h", pcm))).tobytes()
 
@@ -54,11 +59,22 @@ def test_there_is_a_reading_for_each_32_ms_of_sound() -> None:  # AC 1
     assert len(readings(noise(3.2, -50))) == round(3.2 / READING_S)
 
 
-def test_the_level_follows_the_sound_and_only_the_raw_one_reaches_zero() -> None:  # AC 1, 2
+def test_the_level_follows_the_sound_and_fades_after_it() -> None:  # AC 1
     faint, loud = readings(noise(2, -60))[-1], readings(noise(2, -30))[-1]
     assert 0 < faint.level < loud.level < 1
     after = readings(noise(2, -30) + silence(2))[-1]
-    assert after.raw == 0 < after.level < 0.01
+    assert after.silent and 0 < after.level < 0.01
+
+
+def test_only_exact_zeros_are_silent() -> None:  # AC 2, 14
+    assert all(r.silent for r in readings(silence(1)))
+    faint = readings(b"\x01\x00" * SAMPLE_RATE)
+    assert not any(r.silent for r in faint)
+    assert all(r.level == 0 for r in faint)  # too faint to measure, so the level can't tell them apart
+
+
+def test_a_quiet_room_shows_nothing() -> None:  # AC 14
+    assert judged(quiet_room(12)) == ([], [])
 
 
 def test_silence_is_told() -> None:  # AC 2

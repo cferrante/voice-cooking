@@ -6,6 +6,10 @@ Date: 2026-12-26
 
 Accepted
 
+Updated 2026-12-26: the input volume may not stay where it is set. During a session in Chrome on Windows it
+went from 50 to 97, most likely moved by the browser's automatic volume. For the reading, it is set to 50
+just before Start and noted before and after. The rule below is unchanged.
+
 ## Context
 
 [Voice detection](../glossary.md#voice-detection) ignores speech below a [volume limit](../glossary.md#volume-limit), and the limit in use is the framework's default,

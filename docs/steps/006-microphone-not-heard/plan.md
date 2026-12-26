@@ -25,14 +25,17 @@ How the step is built, part by part, before any row.
 | Pitfall | Handled in |
 |---|---|
 | Quiet speech can touch the mark without staying there for the 0.2 s detection needs, so it isn't [heard](../../glossary.md#heard) though its highest level reads 0.6 | 006.1: the rule asks whether speech was heard, not how high its level went ([too quiet](../../glossary.md#too-quiet)) |
-| Detection smooths the level ([smoothing](../../glossary.md#smoothing)), so after a sound the level fades towards zero and never quite reaches it | 006.1: the no-sound rule reads the level before smoothing; the bar shows the smoothed one, which is what the limit is compared with |
+| Detection smooths the level ([smoothing](../../glossary.md#smoothing)), so after a sound the level fades towards zero and never quite reaches it | 006.1: the no-sound rule reads the level before smoothing; the bar shows the smoothed one, which is what the limit is compared with. 006.10 replaces that level with the samples themselves |
+| The level reads zero for a quiet room as well as for a muted microphone | 006.10: the no-sound rule asks whether every sample is exactly zero |
+| A quiet room's sound is mostly zeros, so unbroken sound may never come and the message would stay | 006.10: some sound in every second is enough to clear it |
 | The processor waits while speech is turned into text, so a level sent in line with the audio would freeze, then arrive in a burst | 006.3: a task of its own sends it; tested with a transcriber that takes a second |
 | The assistant's own voice, or [echo cancellation](../../glossary.md#echo-cancellation), changes what the microphone gives during a reply | 006.1: nothing is judged while a reply plays, and the 5 s count starts again when it ends |
 | Reading the detector's score and level uses parts of Pipecat that aren't public | 006.2: kept in one class, with a test on the real detector that fails if they change |
 | A level sent 10 times a second could fill the page's list of events | 006.4: the level moves only the bar |
 | Muting or turning down one microphone while the browser uses another | 006.4: the page names the one in use |
 | A message that goes before it can be read | 006.8: only recognised speech clears the no-sound message at once |
-| The input volume is left at 50 after the reading | 006.7: today's value is written down first and put back at the end |
+| The browser may move the system's input volume during a session | 006.6 and 006.7: it is set just before Start, and written down before and after |
+| The input volume is left at 50, or where the browser moved it, after the reading | 006.7: today's value is written down first and put back at the end |
 
 ## Work
 
@@ -43,10 +46,11 @@ How the step is built, part by part, before any row.
 | 006.3 | The level, the messages and the log line leave the agent | `tests/test_voice_level.py`: the level and the limit arrive at least 5 times a second, also while speech is being turned into text; a message is sent when it changes, and not during a reply; the log line holds the highest level and whether it was heard, and none of the words (AC 1, 2, 8, 11) | Tests pass; one break caught | ✅ |
 | 006.8 | The no-sound message stays long enough to read, and the log says when each message shows and clears | `tests/test_microphone.py`: a short sound leaves the message showing, and so do several with silence between; recognised speech clears it at once; 5 s of unbroken sound clears it (AC 3). `tests/test_voice_level.py`: a log line for each message shown and cleared, with the level (AC 11) | Tests pass; one break caught for each way of clearing | ✅ |
 | 006.4 | The page names the microphone, shows the bar, its mark and the message, and says when the microphone is lost (AC 13) | None for the page's own code: a manual check, as for the page before | The bar moves with a voice; the message shows and clears; Stop clears both | ✅ |
-| 006.5 | README and changelog explain the bar and the messages, with a short table, "If you aren't heard": the bar doesn't move, another microphone is named, the bar stops short of the mark | None: text only | The link, README and wording checks pass; each quoted message matches the code | Not started |
+| 006.10 | The no-sound message shows only for complete silence, and never replaces the too-quiet message | `tests/test_microphone.py`: a minute with the level at zero and a trace of sound in each second shows nothing (AC 14); 5 s of exact zeros shows the message (AC 2); it clears after 5 s with a trace in every second, and stays if one second has none (AC 3); it waits while the too-quiet message shows (AC 2). `tests/test_voice_detector.py`: the real detector tells exact zeros from samples of 1 (AC 2, 14) | Tests pass; one break caught for each rule; with a real microphone, a quiet minute shows no message, and muting shows it after 5 s | ✅ |
+| 006.5 | README and changelog explain the bar and the messages, with a short table, "If you aren't heard": the bar doesn't move, another microphone is named, the bar stops short of the mark. It also says that the browser may change the input volume, and that it can stay changed after Stop | None: text only | The link, README and wording checks pass; each quoted message matches the code | Not started |
 | 006.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome. If row 006.7 moves the limit, that change is reviewed too | Not started |
-| 006.6 | The microphone muted, turned down, left quiet for a minute, and unplugged | None: a manual check (AC 9, 10) | Each result in Evidence. If the quiet minute shows the no-sound message, the rule changes in a new row | Not started |
-| 006.7 | The reading at an input volume of 50, and the limit it sets | None: a manual check (AC 12). If the limit moves, a test that 35 dB quieter speech is heard fails first | The ten levels in Evidence, the limit set by [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)'s rule, and its dated note added | Not started |
+| 006.6 | The microphone muted, turned down, left quiet for a minute, and unplugged; muted and left quiet again with background conversation and noise, simulated with a television | None: a manual check (AC 9, 10) | Each result in Evidence. If the quiet minute shows the no-sound message again, the rule changes in a new row | Not started |
+| 006.7 | The reading at an input volume of 50, set just before Start, with no background sound, and the limit it sets | None: a manual check (AC 12). If the limit moves, a test that 35 dB quieter speech is heard fails first | The ten levels, and the input volume before and after, in Evidence, the limit set by [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)'s rule, and its dated note added | Not started |
 
 ## Evidence
 
@@ -102,6 +106,18 @@ problem was found goes in the commit body, not here.
 | 006.4 | Passes | 2026-12-26, third manual check, a real microphone: every step. The page named the chosen microphone; muted, the no-sound message showed and stayed until speech, 25 s later; a whisper at an input volume of 0 showed the too-quiet message |
 | 006.4 | Measured: levels in that check | "next" at the usual input volume: 0.68 to 0.78, against a limit of 0.60. The whisper touched the mark, at 0.60, and wasn't heard |
 | 006.4 | Measured: not muted, at a low input volume | With nobody speaking, the level read zero and the no-sound message showed. Once, it replaced the too-quiet message after 4.6 s |
+| 006.10 | Measured: before any code, two real microphones | 2026-12-26: only muting gave exact zeros, with a television on or off; the figures are in the spec's constraints |
+| 006.10 | Failed first | 4 failed: a quiet room showed the message through the real detector, its trace of sound was taken for silence and didn't clear the message, and the no-sound message replaced the too-quiet one |
+| 006.10 | Passed first time | The rules' own quiet minute, and the count starting again after a second with no sound; the breaks below prove both |
+| 006.10 | Passes | `make verify` passed: 425 tests, and 42 with the speech models. In Chrome 159 with no window, faint room noise showed nothing, and the message came 5 s into complete silence |
+| 006.10 | Passes | 2026-12-26, manual check with a real microphone, in two sessions: the no-sound message showed only while muted, twice in each, with a television on or off, and went after unmuting. "next" was then answered, at 0.70 and 0.92 |
+| 006.10 | Measured: the input volume in that check | It went up again during a session, with the television on. Once, something other than a command was then heard as speech, at 0.78, and got no reply |
+| 006.10 | Break: *a level of zero taken for silence, as before* | 2 failed |
+| 006.10 | Break: *zeros counted across faint sound* | 10 failed, the quiet minute among them |
+| 006.10 | Break: *only unbroken sound clears it, as before; sound never clears it* | 1 failed; 3 failed |
+| 006.10 | Break: *a second with no sound doesn't start the count again* | 6 failed |
+| 006.10 | Break: *the no-sound message replaces the too-quiet one* | 1 failed |
+| 006.10 | Break: *silence never told; silence judged during a reply* | 4 failed; 3 failed |
 
 ## Deviations
 
@@ -110,6 +126,7 @@ problem was found goes in the commit body, not here.
 | 1 | Row 006.8 added after row 006.3, and done before row 006.4 is finished | The first manual check found the no-sound message cleared too soon to read. The tests missed it because they checked what the spec asked, that any sound clears it, and the spec didn't ask for time to read it |
 | 2 | Row 006.9 added: the review has a row of its own, before the last manual checks | The plan had a section for the findings, but nothing said when the review happens. Done before rows 006.6 and 006.7, those checks run on reviewed code |
 | 3 | Criterion 13 added, and built in row 006.4: the page names the microphone in use | The second manual check muted one microphone while the browser used another, and nothing on the page showed it. The no-sound message says to check the right one is chosen, which needs its name |
+| 4 | Row 006.10 added, with criterion 14, before the README and the review | The no-sound message showed in a quiet room with a working microphone. The spec had listed this as a risk for criterion 9's quiet minute to settle, and an early quiet minute did. The tests missed it because their silence was a level of zero, as the spec asked |
 
 ## Review findings
 

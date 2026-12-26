@@ -12,8 +12,9 @@ from voice.utterance import SILENCE_S
 
 VOLUME_LIMIT = 0.6  # the level speech must stay at or above to be heard (decision 030)
 READING_S = 0.032  # how much sound a reading covers: 512 samples at 16 kHz
-NO_SOUND_S = 5.0  # how long the level reads zero before the cook is told
-SOUND_BACK_S = 5.0  # how long sound goes on before that notice goes, so it can be read
+NO_SOUND_S = 5.0  # how long every sample is zero before the cook is told
+SOUND_BACK_S = 5.0  # how long sound is back before that notice goes, so it can be read
+GAP_S = 1.0  # a silence this long means the sound wasn't back; a quiet room's is mostly zeros
 SPEECH_S = 0.2  # speech shorter than this isn't judged, as voice detection wouldn't take it either
 FORGET_S = 10.0  # how long the too-quiet notice stays with no more quiet speech
 
@@ -30,7 +31,7 @@ MESSAGE_NAMES = {NO_SOUND: "no sound", TOO_QUIET: "too quiet"}  # for the agent'
 class Reading:
     speech: bool  # recognised as speech, whatever its level
     level: float  # 0 to 1, smoothed: what the volume limit is compared with
-    raw: float  # the level before smoothing, which does reach zero
+    silent: bool  # every sample is exactly zero; the level also reads zero for sound too faint to measure
     hearing: bool  # voice detection has accepted the speech and hasn't seen its end
     limit: float  # the level speech must stay at or above to be accepted
 
@@ -56,7 +57,8 @@ class Microphone:
     def __init__(self) -> None:
         self._showing = ""
         self._zeros = 0  # readings in a row with no sound, outside a reply
-        self._sounds = 0  # readings in a row with some sound
+        self._gap = 0  # readings in a row with no sound, during a reply too
+        self._back = 0  # readings since sound came back, with no gap of `GAP_S`
         self._since_quiet = 0  # readings since the last quiet speech, for the notice to go
         # The stretch of speech under way:
         self._speech = 0  # its readings recognised as speech; 0 when there is no stretch
@@ -68,8 +70,12 @@ class Microphone:
     def read(self, reading: Reading, *, playing: bool) -> list[Notice | Stretch]:
         """What follows from the next reading; `playing` says whether a reply is being played."""
         events: list[Notice | Stretch] = []
-        self._zeros = 0 if playing or reading.raw > 0 else self._zeros + 1
-        self._sounds = self._sounds + 1 if reading.raw > 0 else 0
+        self._zeros = self._zeros + 1 if reading.silent and not playing else 0
+        self._gap = self._gap + 1 if reading.silent else 0
+        if self._gap >= _readings(GAP_S):
+            self._back = 0
+        elif self._back or not reading.silent:
+            self._back += 1
         self._since_quiet = 0 if reading.speech and not reading.hearing else self._since_quiet + 1
 
         ended = self._follow_speech(reading, playing)
@@ -77,14 +83,14 @@ class Microphone:
             events.append(ended)
 
         # A moment of faint sound isn't a working microphone; speech is, and needs no more reading time.
-        sound_back = self._speech >= _readings(SPEECH_S) or self._sounds >= _readings(SOUND_BACK_S)
+        sound_back = self._speech >= _readings(SPEECH_S) or self._back >= _readings(SOUND_BACK_S)
         if self._showing == NO_SOUND and sound_back:
             events += self._show("")
         if self._showing == TOO_QUIET and (reading.hearing or self._since_quiet >= _readings(FORGET_S)):
             events += self._show("")
         if ended is not None and not ended.heard and not self._over_reply:
             events += self._show(TOO_QUIET)
-        if self._zeros >= _readings(NO_SOUND_S):
+        if self._zeros >= _readings(NO_SOUND_S) and self._showing != TOO_QUIET:
             events += self._show(NO_SOUND)
         return events
 

@@ -18,10 +18,10 @@ from voice.conversation import Conversation
 from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Reading
 from voice.pipeline import CookingProcessor, Detector, MicrophoneWatch
 
-SILENCE = Reading(speech=False, level=0.0, raw=0.0, hearing=False, limit=0.6)
-ROOM = Reading(speech=False, level=0.4512345, raw=0.45, hearing=False, limit=0.6)
-QUIET = Reading(speech=True, level=0.534, raw=0.53, hearing=False, limit=0.6)
-HEARD = Reading(speech=True, level=0.8, raw=0.8, hearing=True, limit=0.6)
+SILENCE = Reading(speech=False, level=0.0, silent=True, hearing=False, limit=0.6)
+ROOM = Reading(speech=False, level=0.4512345, silent=False, hearing=False, limit=0.6)
+QUIET = Reading(speech=True, level=0.534, silent=False, hearing=False, limit=0.6)
+HEARD = Reading(speech=True, level=0.8, silent=False, hearing=True, limit=0.6)
 
 
 @pytest.fixture

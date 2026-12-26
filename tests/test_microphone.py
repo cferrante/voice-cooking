@@ -5,13 +5,16 @@ import pytest
 
 from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Microphone, Notice, Reading, Stretch
 
-SILENCE = Reading(speech=False, level=0.0, raw=0.0, hearing=False, limit=0.6)
-FADED = Reading(speech=False, level=1e-9, raw=0.0, hearing=False, limit=0.6)  # smoothing never quite reaches zero
-ROOM = Reading(speech=False, level=0.45, raw=0.45, hearing=False, limit=0.6)
-TAP = Reading(speech=False, level=0.8, raw=0.8, hearing=False, limit=0.6)  # loud, but not speech
-QUIET = Reading(speech=True, level=0.53, raw=0.53, hearing=False, limit=0.6)
-TOUCHES = Reading(speech=True, level=0.62, raw=0.62, hearing=False, limit=0.6)  # at the limit, too briefly to be heard
-HEARD = Reading(speech=True, level=0.8, raw=0.8, hearing=True, limit=0.6)
+SILENCE = Reading(speech=False, level=0.0, silent=True, hearing=False, limit=0.6)
+FADED = Reading(speech=False, level=1e-9, silent=True, hearing=False, limit=0.6)  # smoothing never quite reaches zero
+FAINT = Reading(speech=False, level=0.0, silent=False, hearing=False, limit=0.6)  # too faint to measure
+ROOM = Reading(speech=False, level=0.45, silent=False, hearing=False, limit=0.6)
+TAP = Reading(speech=False, level=0.8, silent=False, hearing=False, limit=0.6)  # loud, but not speech
+QUIET = Reading(speech=True, level=0.53, silent=False, hearing=False, limit=0.6)
+TOUCHES = Reading(
+    speech=True, level=0.62, silent=False, hearing=False, limit=0.6
+)  # at the limit, too briefly to be heard
+HEARD = Reading(speech=True, level=0.8, silent=False, hearing=True, limit=0.6)
 
 SHOW_NO_SOUND, SHOW_TOO_QUIET, CLEAR = Notice(NO_SOUND), Notice(TOO_QUIET), Notice("")
 
@@ -67,6 +70,42 @@ def test_a_moment_of_sound_starts_the_five_seconds_again(kitchen: Kitchen) -> No
     assert kitchen.shown() == []
 
 
+def quiet_room(kitchen: Kitchen, seconds: int) -> None:
+    """A working microphone with nobody speaking: mostly zeros, with a trace of sound in each second."""
+    for _ in range(seconds):
+        kitchen.hears(SILENCE, 0.9)
+        kitchen.hears(FAINT, 0.1)
+
+
+def test_a_quiet_room_shows_nothing(kitchen: Kitchen) -> None:  # AC 14
+    quiet_room(kitchen, 60)
+    assert kitchen.shown() == []
+
+
+def test_a_quiet_room_clears_the_no_sound_notice_after_five_seconds(kitchen: Kitchen) -> None:  # AC 3
+    kitchen.hears(SILENCE, 6)
+    quiet_room(kitchen, 5)
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+    quiet_room(kitchen, 1)
+    assert kitchen.shown() == [SHOW_NO_SOUND, CLEAR]
+
+
+def test_a_second_with_no_sound_starts_the_five_seconds_of_sound_again(kitchen: Kitchen) -> None:  # AC 3
+    kitchen.hears(SILENCE, 6)
+    for _ in range(3):
+        quiet_room(kitchen, 4)
+        kitchen.hears(SILENCE, 1.1)
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+
+
+def test_the_no_sound_notice_waits_for_the_too_quiet_one_to_go(kitchen: Kitchen) -> None:  # AC 2
+    kitchen.hears(QUIET, 0.5)
+    kitchen.hears(SILENCE, 9.9)
+    assert kitchen.shown() == [SHOW_TOO_QUIET]
+    kitchen.hears(SILENCE, 5)
+    assert kitchen.shown() == [SHOW_TOO_QUIET, CLEAR, SHOW_NO_SOUND]
+
+
 @pytest.mark.parametrize("speech", [QUIET, HEARD])
 def test_speech_clears_the_no_sound_notice_at_once(kitchen: Kitchen, speech: Reading) -> None:  # AC 3
     kitchen.hears(SILENCE, 6)
@@ -79,8 +118,8 @@ def test_a_short_sound_leaves_the_no_sound_notice_to_be_read(kitchen: Kitchen) -
     kitchen.hears(SILENCE, 6)
     for sound in (ROOM, TAP, QUIET):  # the last one too short to be speech
         kitchen.hears(sound, 0.1)
-        kitchen.hears(SILENCE, 1)
-        kitchen.hears(ROOM, 4)
+        kitchen.hears(SILENCE, 1.1)
+        kitchen.hears(ROOM, 3)
         kitchen.hears(SILENCE, 0.1)
     assert kitchen.shown() == [SHOW_NO_SOUND]
 
