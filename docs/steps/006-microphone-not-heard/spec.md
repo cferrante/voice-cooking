@@ -7,6 +7,9 @@ Approved
 Amended 2026-12-26: the no-sound message stays long enough to read (criterion 3), and the agent's log says
 when each message shows and clears (criterion 11). In a manual check, the message went before it could be read.
 
+Amended 2026-12-26: the page names the microphone in use (criterion 13). In a manual check with earphones
+plugged in, the browser was using the computer's built-in microphone, and nothing on the page said so.
+
 ## Outcome
 
 A cook whose microphone is silent, or too quiet, sees that on the page within seconds, with what to
@@ -17,6 +20,7 @@ check, before wondering why a command got no answer.
 | Part | What it does |
 |---|---|
 | Level meter | A bar on the page follows the sound the agent receives, with a mark at the level speech must stay above, for 0.2 s, to be [heard](../../glossary.md#heard). The agent measures it, with the same measure voice detection uses, so the bar and the detection can't disagree |
+| Microphone's name | Beside the bar, the page names the microphone the browser gave it |
 | No sound | After 5 s in which the level reads zero, the page says: "I can't hear anything from the microphone. Say something: if the bar doesn't move, check that the right microphone is chosen and isn't muted." |
 | Speech that is too quiet | When speech is [too quiet](../../glossary.md#too-quiet), recognised but not heard, the page says: "I can hear speech, but it's too quiet for me. Move closer, or turn up the microphone's input volume." |
 | Microphone lost | When the browser reports that the microphone has gone, such as one unplugged, the session stops and the page says so |
@@ -49,13 +53,15 @@ check, before wondering why a command got no answer.
 | 9 | A session on the page, with a real microphone | It is muted in the system's settings, then unmuted and its input volume turned low, then restored | Manual check.<br/><br/>Pass: the no-sound message, then the too-quiet message, each show within the times above, and "next" is answered once the volume is restored. Then, with the microphone working and nobody speaking for a minute, the no-sound message doesn't show |
 | 10 | A session on the page | The microphone is unplugged, or its permission is withdrawn | Manual check.<br/><br/>Pass: the page says "The microphone was disconnected.", and Start works again |
 | 11 | The page connected | A stretch of speech ends, heard or not; or a message shows or clears | The agent's log gets one line: for speech, its highest level and whether it was heard, and none of its words; for a message, which one, whether it showed or cleared, and the level |
-| 12 | The bar and the log line working, and the system's input volume set to 50 of 100 | A person says ten commands at their usual distance and voice | Manual check.<br/><br/>Pass: the ten levels are recorded in the plan, and the limit is set by decision 030's rule. If it becomes 0.4, both of that decision's checks pass, or it goes back to 0.6. Either outcome closes the step |
+| 12 | The bar and the log line working, and the input volume of the microphone the page names set to 50 of 100 | A person says ten commands at their usual distance and voice | Manual check.<br/><br/>Pass: the ten levels are recorded in the plan, and the limit is set by decision 030's rule. If it becomes 0.4, both of that decision's checks pass, or it goes back to 0.6. Either outcome closes the step |
+| 13 | More than one microphone, one of them chosen in the browser's settings | Start is pressed | Manual check.<br/><br/>Pass: the page names the chosen microphone beside the bar, from Start until Stop |
 
 ## When it goes wrong
 
 | Case | What the person sees | Criterion |
 |---|---|---|
-| The wrong microphone is chosen, or it is muted | A still bar and, after 5 s, the no-sound message | 2, 9 |
+| The browser uses another microphone than the cook thinks, such as the built-in one with earphones plugged in | Its name beside the bar | 13 |
+| The microphone in use is muted | A still bar and, after 5 s, the no-sound message | 2, 9 |
 | The input volume is at 0, but a faint sound still gets through now and then | The no-sound message, which a short sound doesn't clear | 3, 9 |
 | The input volume is too low | The bar moves but stops short of the mark, or only touches it; the too-quiet message follows the first words | 4, 9, 12 |
 | The room is silent and the browser's noise suppression removes everything, or leaves only sound too faint to measure, so a working microphone also reads zero | The no-sound message. It stays true, and asks for speech, which clears it. If criterion 9's quiet minute shows that this happens, the rule is changed before the step closes | 2, 3, 9 |
