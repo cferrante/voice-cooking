@@ -5,13 +5,13 @@ import pytest
 
 from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Microphone, Notice, Reading, Stretch
 
-SILENCE = Reading(speech=False, level=0.0, raw=0.0, hearing=False)
-FADED = Reading(speech=False, level=1e-9, raw=0.0, hearing=False)  # smoothing never quite reaches zero
-ROOM = Reading(speech=False, level=0.45, raw=0.45, hearing=False)
-TAP = Reading(speech=False, level=0.8, raw=0.8, hearing=False)  # loud, but not speech
-QUIET = Reading(speech=True, level=0.53, raw=0.53, hearing=False)
-TOUCHES = Reading(speech=True, level=0.62, raw=0.62, hearing=False)  # at the limit, too briefly to be heard
-HEARD = Reading(speech=True, level=0.8, raw=0.8, hearing=True)
+SILENCE = Reading(speech=False, level=0.0, raw=0.0, hearing=False, limit=0.6)
+FADED = Reading(speech=False, level=1e-9, raw=0.0, hearing=False, limit=0.6)  # smoothing never quite reaches zero
+ROOM = Reading(speech=False, level=0.45, raw=0.45, hearing=False, limit=0.6)
+TAP = Reading(speech=False, level=0.8, raw=0.8, hearing=False, limit=0.6)  # loud, but not speech
+QUIET = Reading(speech=True, level=0.53, raw=0.53, hearing=False, limit=0.6)
+TOUCHES = Reading(speech=True, level=0.62, raw=0.62, hearing=False, limit=0.6)  # at the limit, too briefly to be heard
+HEARD = Reading(speech=True, level=0.8, raw=0.8, hearing=True, limit=0.6)
 
 SHOW_NO_SOUND, SHOW_TOO_QUIET, CLEAR = Notice(NO_SOUND), Notice(TOO_QUIET), Notice("")
 

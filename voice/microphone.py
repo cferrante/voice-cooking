@@ -29,6 +29,7 @@ class Reading:
     level: float  # 0 to 1, smoothed: what the volume limit is compared with
     raw: float  # the level before smoothing, which does reach zero
     hearing: bool  # voice detection has accepted the speech and hasn't seen its end
+    limit: float  # the level speech must stay at or above to be accepted
 
 
 @dataclass(frozen=True)

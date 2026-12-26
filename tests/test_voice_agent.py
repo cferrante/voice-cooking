@@ -212,6 +212,13 @@ class Listening:
             self.ws.send(pcm[i : i + chunk])
             time.sleep(0.005)
 
+    def say_at_pace(self, pcm: bytes) -> None:
+        """Sends `pcm` as fast as a microphone would, so what comes back can be timed."""
+        chunk, start = SAMPLE_RATE // 50 * 2, time.monotonic()
+        for i in range(0, len(pcm), chunk):
+            self.ws.send(pcm[i : i + chunk])
+            time.sleep(max(0.0, start + (i + chunk) / 2 / SAMPLE_RATE - time.monotonic()))
+
 
 @pytest.fixture(scope="module")
 def models(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[int, Synthesizer, Path]]:

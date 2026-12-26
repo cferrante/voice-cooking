@@ -14,6 +14,7 @@ ends with the page.
 """
 
 import asyncio
+import itertools
 import time
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -43,7 +44,9 @@ from pipecat.workers.runner import WorkerRunner
 
 from voice import timer_watch, utterance, wire
 from voice.conversation import Conversation, Event, Heard, Said, Speak
-from voice.microphone import VOLUME_LIMIT, Reading
+from voice.microphone import VOLUME_LIMIT, Microphone, Notice, Reading
+
+READINGS_PER_LEVEL = 3  # the page is sent every third level: one each 96 ms
 
 
 class WireSerializer(FrameSerializer):
@@ -99,9 +102,43 @@ class Detector(SileroVADAnalyzer):
         state = super()._run_analyzer(buffer)
         hearing = state in (VADState.SPEAKING, VADState.STOPPING)
         for speech, level, raw in self._measured:
-            self._tell(Reading(speech=speech, level=level, raw=raw, hearing=hearing))
+            self._tell(Reading(speech=speech, level=level, raw=raw, hearing=hearing, limit=self.params.min_volume))
         self._measured.clear()
         return state
+
+
+class MicrophoneWatch:
+    """Tells the page the microphone's level, and when the cook isn't heard (decision 029).
+
+    It runs as a task of its own: the processor waits while speech is turned into text, and a level
+    sent in line with the audio would wait too, then arrive in a burst."""
+
+    def __init__(self, send: Callable[[Frame], Awaitable[None]], playing: Callable[[], bool]) -> None:
+        self._send, self._playing = send, playing
+        self._rules = Microphone()
+        self._readings: asyncio.Queue[Reading] = asyncio.Queue()
+        self._loop: asyncio.AbstractEventLoop | None = None
+
+    def tell(self, reading: Reading) -> None:
+        """Takes a reading from the detector's thread; one from before `run` is dropped."""
+        if self._loop is not None:
+            self._loop.call_soon_threadsafe(self._readings.put_nowait, reading)
+
+    async def run(self) -> None:
+        """Sends what each reading calls for, until cancelled."""
+        self._loop = asyncio.get_running_loop()
+        for count in itertools.count():
+            reading = await self._readings.get()
+            if count % READINGS_PER_LEVEL == 0:
+                await self._send(to_page("level", level=round(reading.level, 3), limit=reading.limit))
+            for event in self._rules.read(reading, playing=self._playing()):
+                if isinstance(event, Notice):
+                    await self._send(to_page("microphone", text=event.text))
+                else:
+                    heard = "heard" if event.heard else "not heard"
+                    logger.info(
+                        f"microphone: speech {heard}, highest level {event.peak:.2f}, limit {reading.limit:.2f}"
+                    )
 
 
 class CookingProcessor(FrameProcessor):
@@ -117,6 +154,8 @@ class CookingProcessor(FrameProcessor):
         self._playing_until = 0  # when the audio sent so far ends, on the conversation's clock
         self._timer: asyncio.Task[None] | None = None  # waits for the running timer's end
         self._turns: set[asyncio.Task[None]] = set()  # every turn under way, answered or not yet
+        self.microphone = MicrophoneWatch(lambda frame: self.push_frame(frame), self.playing)
+        self._watching: asyncio.Task[None] | None = None  # sends the microphone's level and messages
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
@@ -137,7 +176,13 @@ class CookingProcessor(FrameProcessor):
         else:
             await self.push_frame(frame, direction)
             if isinstance(frame, StartFrame):
+                self._watching = asyncio.create_task(self.microphone.run())
                 self._reply = asyncio.create_task(self._send(self._talk.greeting()))
+
+    def playing(self) -> bool:
+        """Whether a reply is being made or played."""
+        making = self._reply is not None and not self._reply.done()
+        return making or self._playing_until > self._talk.clock_ns()
 
     async def _on_thread(self, call: Any, *args: Any) -> Any:
         """Runs on the conversation's one thread, after whatever it is doing."""
@@ -228,7 +273,7 @@ class CookingProcessor(FrameProcessor):
         await asyncio.wait({task})  # unlike awaiting it, lets this turn be cancelled meanwhile
 
     async def cleanup(self) -> None:
-        tasks = {task for task in (self._reply, self._timer, *self._turns) if task is not None}
+        tasks = {task for task in (self._reply, self._timer, self._watching, *self._turns) if task is not None}
         for task in tasks:
             task.cancel()
         # Each finishes before the thread shuts: a reply cut short closes on it, which logs its turn.
@@ -251,9 +296,10 @@ async def run(websocket: Any, origins: list[str], conversation: Conversation) ->
             allowed_origins=origins,
         ),
     )
-    vad = VADProcessor(vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=utterance.SILENCE_S)))
+    cooking = CookingProcessor(conversation)
+    vad = VADProcessor(vad_analyzer=Detector(cooking.microphone.tell))
     worker = PipelineWorker(
-        Pipeline([transport.input(), vad, CookingProcessor(conversation), transport.output()]),
+        Pipeline([transport.input(), vad, cooking, transport.output()]),
         params=PipelineParams(audio_in_sample_rate=wire.SAMPLE_RATE, audio_out_sample_rate=wire.SAMPLE_RATE),
         enable_rtvi=False,
         idle_timeout_secs=None,

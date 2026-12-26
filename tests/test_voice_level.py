@@ -1,0 +1,171 @@
+"""The microphone's level and messages on their way to the page, and the agent's log line: step 006,
+AC 1, 2, 8 and 11. With no speech model: made-up readings, or the running agent with stand-in
+speech and a detector told to take any sound for speech."""
+
+import asyncio
+import time
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from loguru import logger
+
+from tests.standins import StandInSynthesizer, StandInTranscriber
+from tests.test_voice_agent import Listening, Loader, page, run_agent
+from tests.test_voice_detector import noise, silence
+from voice.conversation import Conversation
+from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Reading
+from voice.pipeline import CookingProcessor, Detector, MicrophoneWatch
+
+SILENCE = Reading(speech=False, level=0.0, raw=0.0, hearing=False, limit=0.6)
+ROOM = Reading(speech=False, level=0.4512345, raw=0.45, hearing=False, limit=0.6)
+QUIET = Reading(speech=True, level=0.534, raw=0.53, hearing=False, limit=0.6)
+HEARD = Reading(speech=True, level=0.8, raw=0.8, hearing=True, limit=0.6)
+
+
+@pytest.fixture
+def agent_log() -> Iterator[list[str]]:
+    lines: list[str] = []
+    sink = logger.add(lambda message: lines.append(message.record["message"]), level="INFO")
+    yield lines
+    logger.remove(sink)
+
+
+def sent(parts: list[tuple[Reading, float]], playing: Callable[[], bool] = lambda: False) -> list[dict[str, Any]]:
+    """What the page is sent for `parts`, each a reading and how many seconds of it, told from
+    another thread as the detector does."""
+    messages: list[dict[str, Any]] = []
+
+    async def send(frame: Any) -> None:
+        messages.append(frame.message)
+
+    async def scene() -> None:
+        watch = MicrophoneWatch(send, playing)
+        task = asyncio.create_task(watch.run())
+        await asyncio.sleep(0)  # it is running before the first reading comes
+
+        def tell() -> None:
+            for reading, seconds in parts:
+                for _ in range(round(seconds / READING_S)):
+                    watch.tell(reading)
+
+        await asyncio.to_thread(tell)
+        await asyncio.sleep(0.05)
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(asyncio.wait_for(scene(), timeout=10))
+    return messages
+
+
+def told(messages: list[dict[str, Any]]) -> list[str]:
+    return [m["text"] for m in messages if m["type"] == "microphone"]
+
+
+def test_the_level_and_the_limit_are_sent_at_least_five_times_a_second() -> None:  # AC 1
+    levels = [m for m in sent([(ROOM, 10)]) if m["type"] == "level"]
+    assert 50 <= len(levels) <= 110
+    assert levels[0] == {"type": "level", "level": 0.451, "limit": 0.6}
+
+
+def test_a_message_is_sent_when_it_changes() -> None:  # AC 2, 3, 4, 5
+    parts = [(SILENCE, 8.0), (ROOM, 1.0), (QUIET, 0.5), (ROOM, 1.0), (HEARD, 0.5), (ROOM, 1.0)]
+    assert told(sent(parts)) == [NO_SOUND, "", TOO_QUIET, ""]
+
+
+def test_the_level_is_sent_but_no_message_while_a_reply_plays() -> None:  # AC 8
+    messages = sent([(SILENCE, 8.0), (QUIET, 0.5), (ROOM, 1.0)], playing=lambda: True)
+    assert told(messages) == [] and len(messages) > 40
+
+
+def test_each_stretch_of_speech_is_one_log_line(agent_log: list[str]) -> None:  # AC 11
+    sent([(QUIET, 0.5), (ROOM, 1.0), (HEARD, 0.5), (ROOM, 1.0)])
+    assert [line for line in agent_log if line.startswith("microphone")] == [
+        "microphone: speech not heard, highest level 0.53, limit 0.60",
+        "microphone: speech heard, highest level 0.80, limit 0.60",
+    ]
+
+
+def test_a_reply_counts_as_playing_until_its_audio_ends(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 8
+    now = 0
+    talk = Conversation(StandInTranscriber(), StandInSynthesizer(), lambda _turn: None, clock_ns=lambda: now)
+
+    async def nothing(*_args: Any) -> None:
+        return
+
+    async def scene() -> None:
+        nonlocal now
+        processor = CookingProcessor(talk)
+        monkeypatch.setattr(processor, "push_frame", nothing)
+        assert not processor.playing()
+        processor._reply = asyncio.create_task(processor._send(talk.greeting()))
+        assert processor.playing()  # being made, with no audio sent yet
+        await processor._reply
+        assert processor.playing()  # all sent, still playing
+        now = processor._playing_until - 1
+        assert processor.playing()
+        now += 1
+        assert not processor.playing()
+        await processor.cleanup()
+
+    asyncio.run(asyncio.wait_for(scene(), timeout=10))
+
+
+class SlowTranscriber(StandInTranscriber):
+    """Takes a second and a half, and keeps when it began and ended."""
+
+    def __init__(self) -> None:
+        super().__init__("Lovely weather.")
+        self.began = self.ended = 0.0
+
+    def transcribe(self, pcm: bytes) -> str:
+        self.began = time.monotonic()
+        time.sleep(1.5)
+        self.ended = time.monotonic()
+        return super().transcribe(pcm)
+
+
+def test_the_level_keeps_coming_while_speech_is_turned_into_text(  # AC 1, 11
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, agent_log: list[str]
+) -> None:
+    pipecats_own: Any = Detector.__bases__[0]
+    monkeypatch.setattr(pipecats_own, "voice_confidence", lambda _self, pcm: float(any(pcm)))  # any sound is speech
+    transcriber = SlowTranscriber()
+    for port in run_agent(Loader(lambda: (transcriber, StandInSynthesizer())), tmp_path / "turns.jsonl"):
+        with page(port) as ws:
+            listening = Listening(ws)
+            listening.wait_for("reply")
+            listening.say_at_pace(noise(1, -20) + silence(3.5))
+            listening.wait_for("heard", timeout=20)
+    during = [at for at, m in listening.messages if m["type"] == "level" and transcriber.began < at < transcriber.ended]
+    assert len(during) >= 5 * 1.5
+    assert max(b - a for a, b in zip(during, during[1:], strict=False)) < 0.5  # steady, not in one burst
+    (line,) = [line for line in agent_log if line.startswith("microphone")]
+    assert line.startswith("microphone: speech heard, highest level 0.") and "weather" not in line
+
+
+class BriefSynthesizer(StandInSynthesizer):
+    """Speaks any reply in a hundredth of a second."""
+
+    def synthesize(self, text: str) -> Iterator[bytes]:
+        yield silence(0.01)
+
+
+@pytest.mark.parametrize(
+    ("synthesizer", "shown"),
+    [(StandInSynthesizer(), []), (BriefSynthesizer(), [NO_SOUND])],
+    ids=["the start still playing", "the start over"],
+)
+def test_the_running_agent_tells_the_page_only_when_no_reply_plays(  # AC 2, 8
+    tmp_path: Path, synthesizer: StandInSynthesizer, shown: list[str]
+) -> None:
+    for port in run_agent(Loader(lambda: (StandInTranscriber(), synthesizer)), tmp_path / "turns.jsonl"):
+        with page(port) as ws:
+            listening = Listening(ws)
+            listening.wait_for("reply")
+            time.sleep(0.1)
+            listening.say(silence(6))  # sent faster than it would be spoken, so the long start still plays
+            listening.wait_for("level", count=60, timeout=10)
+            time.sleep(0.1)
+    assert told([m for _, m in listening.messages]) == shown
