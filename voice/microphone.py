@@ -1,0 +1,106 @@
+"""When to tell the cook that the microphone isn't heard (decision 029): the rules only, with no
+Pipecat, no audio device and no clock.
+
+Voice detection gives a `Reading` for each 32 ms of sound. `Microphone.read` takes them in order and
+returns what follows from each: a `Notice` to show or clear on the page, or a `Stretch` of speech
+that has just ended. Time is counted in readings, so it is the time of the sound received.
+"""
+
+from dataclasses import dataclass
+
+from voice.utterance import SILENCE_S
+
+READING_S = 0.032  # how much sound a reading covers: 512 samples at 16 kHz
+NO_SOUND_S = 5.0  # how long the level reads zero before the cook is told
+SPEECH_S = 0.2  # speech shorter than this isn't judged, as voice detection wouldn't take it either
+FORGET_S = 10.0  # how long the too-quiet notice stays with no more quiet speech
+
+NO_SOUND = (
+    "I can't hear anything from the microphone. Say something: if the bar doesn't move, "
+    "check that the right microphone is chosen and isn't muted."
+)
+TOO_QUIET = "I can hear speech, but it's too quiet for me. Move closer, or turn up the microphone's input volume."
+
+
+@dataclass(frozen=True)
+class Reading:
+    speech: bool  # recognised as speech, whatever its level
+    level: float  # 0 to 1, smoothed: what the volume limit is compared with
+    raw: float  # the level before smoothing, which does reach zero
+    hearing: bool  # voice detection has accepted the speech and hasn't seen its end
+
+
+@dataclass(frozen=True)
+class Notice:
+    text: str  # what the page shows; empty clears it
+
+
+@dataclass(frozen=True)
+class Stretch:
+    """Speech with no pause of `SILENCE_S` in it, once that pause has come."""
+
+    peak: float  # its highest level
+    heard: bool  # whether voice detection accepted any of it
+
+
+def _readings(seconds: float) -> int:
+    return round(seconds / READING_S)
+
+
+class Microphone:
+    def __init__(self) -> None:
+        self._showing = ""
+        self._zeros = 0  # readings in a row with no sound, outside a reply
+        self._since_quiet = 0  # readings since the last quiet speech, for the notice to go
+        # The stretch of speech under way:
+        self._speech = 0  # its readings recognised as speech; 0 when there is no stretch
+        self._pause = 0  # readings since the last of them
+        self._peak = 0.0
+        self._heard = False
+        self._over_reply = False  # a reply played during some of it
+
+    def read(self, reading: Reading, *, playing: bool) -> list[Notice | Stretch]:
+        """What follows from the next reading; `playing` says whether a reply is being played."""
+        events: list[Notice | Stretch] = []
+        self._zeros = 0 if playing or reading.raw > 0 else self._zeros + 1
+        self._since_quiet = 0 if reading.speech and not reading.hearing else self._since_quiet + 1
+
+        ended = self._follow_speech(reading, playing)
+        if ended is not None:
+            events.append(ended)
+
+        if self._showing == NO_SOUND and reading.raw > 0:
+            events += self._show("")
+        if self._showing == TOO_QUIET and (reading.hearing or self._since_quiet >= _readings(FORGET_S)):
+            events += self._show("")
+        if ended is not None and not ended.heard and not self._over_reply:
+            events += self._show(TOO_QUIET)
+        if self._zeros >= _readings(NO_SOUND_S):
+            events += self._show(NO_SOUND)
+        return events
+
+    def _follow_speech(self, reading: Reading, playing: bool) -> Stretch | None:
+        """Adds the reading to the stretch under way, and returns the stretch if this ends it."""
+        if reading.speech:
+            if self._speech == 0:
+                self._peak, self._heard, self._over_reply = 0.0, False, False
+            self._speech += 1
+            self._pause = 0
+            self._peak = max(self._peak, reading.level)
+            self._heard = self._heard or reading.hearing
+        if self._speech == 0:
+            return None
+        self._over_reply = self._over_reply or playing
+        if not reading.speech:
+            self._pause += 1
+        if self._pause < _readings(SILENCE_S):
+            return None
+        judged = self._heard or self._speech >= _readings(SPEECH_S)
+        self._speech = self._pause = 0
+        return Stretch(self._peak, self._heard) if judged else None
+
+    def _show(self, text: str) -> list[Notice]:
+        if text == self._showing:
+            return []
+        self._showing = text
+        return [Notice(text)]

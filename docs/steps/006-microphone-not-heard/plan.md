@@ -36,7 +36,7 @@ How the step is built, part by part, before any row.
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 006.1 | The rules for the messages, and for a stretch of speech | `tests/test_microphone.py`, with made-up readings: no sound for 5 s, told once and cleared by any sound, at the start and later in a session; quiet speech told after the pause, cleared by speech that is heard or after 10 s; speech that touches the mark but isn't heard counts as quiet; nothing shown for heard speech, noise or while a reply plays; one summary for each stretch (AC 2-8, 11) | Tests pass; one break caught for each message | Not started |
+| 006.1 | The rules for the messages, and for a stretch of speech | `tests/test_microphone.py`, with made-up readings: no sound for 5 s, told once and cleared by any sound, at the start and later in a session; quiet speech told after the pause, cleared by speech that is heard or after 10 s; speech that touches the mark but isn't heard counts as quiet; nothing shown for heard speech, noise or while a reply plays; one summary for each stretch (AC 2-8, 11) | Tests pass; one break caught for each message | ✅ |
 | 006.2 | Readings from the real detector | `tests/test_voice_detector.py`: 30 s of steady noise at two levels gives no message (AC 7). Marked `model`, with commands spoken by Piper: full volume is heard with no message, and 40 dB quieter gives the too-quiet message and no turn (AC 4, 6) | Tests pass; one break caught; the detector's results on the same speech are the same with and without the subclass | Not started |
 | 006.3 | The level, the messages and the log line leave the agent | `tests/test_voice_level.py`: the level and the limit arrive at least 5 times a second, also while speech is being turned into text; a message is sent when it changes, and not during a reply; the log line holds the highest level and whether it was heard, and none of the words (AC 1, 2, 8, 11) | Tests pass; one break caught | Not started |
 | 006.4 | The page shows the bar, its mark and the message, and says when the microphone is lost | None for the page's own code: a manual check, as for the page before | The bar moves with a voice; the message shows and clears; Stop clears both | Not started |
@@ -53,6 +53,18 @@ problem was found goes in the commit body, not here.
 | ID | Check | Result |
 |---|---|---|
 | 006.1 | Measured: the planned rule on the real detector, before any code | 2026-12-26, 13 commands and one longer sentence spoken by Piper over faint noise: at full volume and 10 and 20 dB quieter, all 14 heard; at 35 dB, 7 touched the mark but weren't heard; at 40 dB, none heard and 13 found too quiet. "back" at 40 dB was too short to count. 30 s of steady noise at four levels gave no speech |
+| 006.1 | Failed first | 13 failed: the module had its names but no rules |
+| 006.1 | Passed first time | The 7 cases where nothing should show, which an empty module meets; the breaks below prove each |
+| 006.1 | Passes | `make verify-fast` 402 passed |
+| 006.1 | Break: *the no-sound rule reads the smoothed level* | 1 failed |
+| 006.1 | Break: *"too quiet" judged by the highest level, not by whether speech was heard* | 1 failed: speech that touches the mark |
+| 006.1 | Break: *a message for speech that was heard* | 2 failed |
+| 006.1 | Break: *any sound taken for speech* | 11 failed. The noise tests missed it at first, since their noise never paused; they now end with a silence |
+| 006.1 | Break: *quiet speech judged over a reply* | 2 failed |
+| 006.1 | Break: *silence counted during a reply* | 1 failed |
+| 006.1 | Break: *silence counted across sounds* | 2 failed |
+| 006.1 | Break: *a sound shorter than 0.2 s judged* | 1 failed |
+| 006.1 | Break: *no pause needed; a message that never goes, or that sound or heard speech doesn't clear* | Four breaks, each caught |
 
 ## Deviations
 

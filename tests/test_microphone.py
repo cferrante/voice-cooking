@@ -1,0 +1,170 @@
+"""When the cook is told that the microphone isn't heard: step 006, AC 2 to 8 and 11. Pure: made-up
+readings, no detector, no audio and no clock."""
+
+import pytest
+
+from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Microphone, Notice, Reading, Stretch
+
+SILENCE = Reading(speech=False, level=0.0, raw=0.0, hearing=False)
+FADED = Reading(speech=False, level=1e-9, raw=0.0, hearing=False)  # smoothing never quite reaches zero
+ROOM = Reading(speech=False, level=0.45, raw=0.45, hearing=False)
+TAP = Reading(speech=False, level=0.8, raw=0.8, hearing=False)  # loud, but not speech
+QUIET = Reading(speech=True, level=0.53, raw=0.53, hearing=False)
+TOUCHES = Reading(speech=True, level=0.62, raw=0.62, hearing=False)  # at the limit, too briefly to be heard
+HEARD = Reading(speech=True, level=0.8, raw=0.8, hearing=True)
+
+SHOW_NO_SOUND, SHOW_TOO_QUIET, CLEAR = Notice(NO_SOUND), Notice(TOO_QUIET), Notice("")
+
+
+class Kitchen:
+    """Feeds readings to the rules and keeps what comes back, each with the time it came."""
+
+    def __init__(self) -> None:
+        self.microphone = Microphone()
+        self.seconds = 0.0
+        self.notices: list[tuple[float, Notice]] = []
+        self.stretches: list[Stretch] = []
+
+    def hears(self, reading: Reading, seconds: float, *, playing: bool = False) -> None:
+        for _ in range(round(seconds / READING_S)):
+            self.seconds += READING_S
+            for event in self.microphone.read(reading, playing=playing):
+                if isinstance(event, Notice):
+                    self.notices.append((self.seconds, event))
+                else:
+                    self.stretches.append(event)
+
+    def shown(self) -> list[Notice]:
+        return [notice for _, notice in self.notices]
+
+
+@pytest.fixture
+def kitchen() -> Kitchen:
+    return Kitchen()
+
+
+@pytest.mark.parametrize("nothing", [SILENCE, FADED])
+def test_no_sound_for_five_seconds_is_told_once(kitchen: Kitchen, nothing: Reading) -> None:  # AC 2
+    kitchen.hears(nothing, 4.9)
+    assert kitchen.shown() == []
+    kitchen.hears(nothing, 30)
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+    assert kitchen.notices[0][0] == pytest.approx(5, abs=0.05)
+
+
+def test_no_sound_is_told_in_the_middle_of_a_session_too(kitchen: Kitchen) -> None:  # AC 2
+    kitchen.hears(ROOM, 60)
+    kitchen.hears(HEARD, 1)
+    kitchen.hears(ROOM, 60)
+    kitchen.hears(SILENCE, 6)
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+
+
+def test_a_moment_of_sound_starts_the_five_seconds_again(kitchen: Kitchen) -> None:  # AC 2
+    for _ in range(3):
+        kitchen.hears(SILENCE, 4)
+        kitchen.hears(ROOM, READING_S)
+    assert kitchen.shown() == []
+
+
+def test_any_sound_clears_the_no_sound_notice(kitchen: Kitchen) -> None:  # AC 3
+    kitchen.hears(SILENCE, 6)
+    kitchen.hears(ROOM, 1)
+    assert kitchen.shown() == [SHOW_NO_SOUND, CLEAR]
+    kitchen.hears(SILENCE, 6)  # the next silence is told again
+    assert kitchen.shown() == [SHOW_NO_SOUND, CLEAR, SHOW_NO_SOUND]
+
+
+@pytest.mark.parametrize("speech", [QUIET, TOUCHES])
+def test_speech_that_is_not_heard_is_told_after_its_pause(kitchen: Kitchen, speech: Reading) -> None:  # AC 4
+    kitchen.hears(ROOM, 1)
+    kitchen.hears(speech, 0.5)
+    kitchen.hears(ROOM, 0.7)
+    assert kitchen.shown() == []
+    kitchen.hears(ROOM, 1)
+    assert kitchen.shown() == [SHOW_TOO_QUIET]
+    assert kitchen.notices[0][0] == pytest.approx(1 + 0.5 + 0.8, abs=0.1)
+
+
+def test_quiet_words_with_short_gaps_are_told_once(kitchen: Kitchen) -> None:  # AC 4
+    for _ in range(5):
+        kitchen.hears(QUIET, 0.3)
+        kitchen.hears(ROOM, 0.4)
+    kitchen.hears(ROOM, 1)
+    kitchen.hears(QUIET, 0.3)
+    kitchen.hears(ROOM, 1)
+    assert kitchen.shown() == [SHOW_TOO_QUIET]
+
+
+def test_a_sound_too_short_to_be_speech_is_not_judged(kitchen: Kitchen) -> None:  # AC 4: at least 0.2 s
+    kitchen.hears(QUIET, 0.13)
+    kitchen.hears(ROOM, 2)
+    assert kitchen.shown() == [] and kitchen.stretches == []
+
+
+def test_heard_speech_clears_the_too_quiet_notice_as_it_starts(kitchen: Kitchen) -> None:  # AC 5
+    kitchen.hears(QUIET, 0.5)
+    kitchen.hears(ROOM, 1)
+    kitchen.hears(HEARD, READING_S)
+    assert kitchen.shown() == [SHOW_TOO_QUIET, CLEAR]
+
+
+def test_the_too_quiet_notice_goes_ten_seconds_after_the_last_quiet_speech(kitchen: Kitchen) -> None:  # AC 5
+    kitchen.hears(QUIET, 0.5)
+    kitchen.hears(ROOM, 6)
+    kitchen.hears(QUIET, 0.5)  # more of it: the ten seconds start again
+    last = kitchen.seconds
+    kitchen.hears(ROOM, 9.9)
+    assert kitchen.shown() == [SHOW_TOO_QUIET]
+    kitchen.hears(ROOM, 1)
+    assert kitchen.shown() == [SHOW_TOO_QUIET, CLEAR]
+    assert kitchen.notices[-1][0] == pytest.approx(last + 10, abs=0.05)
+
+
+def test_heard_speech_with_quieter_ends_shows_nothing(kitchen: Kitchen) -> None:  # AC 6
+    kitchen.hears(ROOM, 1)
+    kitchen.hears(QUIET, 0.3)
+    kitchen.hears(HEARD, 1)
+    kitchen.hears(QUIET, 0.3)
+    kitchen.hears(ROOM, 4)
+    assert kitchen.shown() == []
+
+
+@pytest.mark.parametrize("noise", [ROOM, TAP])
+def test_sound_that_is_not_speech_shows_nothing(kitchen: Kitchen, noise: Reading) -> None:  # AC 7
+    kitchen.hears(noise, 30)
+    kitchen.hears(SILENCE, 2)  # it stops: speech would be judged now
+    assert kitchen.shown() == [] and kitchen.stretches == []
+
+
+def test_nothing_is_told_while_a_reply_plays(kitchen: Kitchen) -> None:  # AC 8
+    kitchen.hears(SILENCE, 3)
+    kitchen.hears(SILENCE, 20, playing=True)
+    kitchen.hears(SILENCE, 4.9)  # counted from the reply's end, not from before it
+    assert kitchen.shown() == []
+    kitchen.hears(SILENCE, 0.2)
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+
+
+@pytest.mark.parametrize("still_playing", [True, False])
+def test_quiet_speech_over_a_reply_is_not_told(kitchen: Kitchen, still_playing: bool) -> None:  # AC 8
+    kitchen.hears(QUIET, 0.5, playing=True)
+    kitchen.hears(ROOM, 2, playing=still_playing)  # also when the reply ends before the pause does
+    assert kitchen.shown() == []
+
+
+@pytest.mark.parametrize(
+    ("parts", "stretch"),
+    [
+        ([QUIET], Stretch(peak=0.53, heard=False)),
+        ([QUIET, TOUCHES, QUIET], Stretch(peak=0.62, heard=False)),
+        ([QUIET, HEARD, QUIET], Stretch(peak=0.8, heard=True)),
+    ],
+)
+def test_each_stretch_of_speech_is_summed_up_once(  # AC 11
+    kitchen: Kitchen, parts: list[Reading], stretch: Stretch
+) -> None:
+    for part in parts:
+        kitchen.hears(part, 0.3)
+    kitchen.hears(TAP, 3)  # louder than the quiet speech, but not part of it
+    assert kitchen.stretches == [stretch]
