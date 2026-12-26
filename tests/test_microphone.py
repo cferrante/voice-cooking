@@ -181,6 +181,18 @@ def test_the_too_quiet_notice_goes_ten_seconds_after_the_last_quiet_speech(kitch
     assert kitchen.notices[-1][0] == pytest.approx(last + 10, abs=0.05)
 
 
+@pytest.mark.parametrize("between", [ROOM, SILENCE])
+def test_a_moment_taken_for_speech_does_not_keep_the_too_quiet_notice(  # AC 5
+    kitchen: Kitchen, between: Reading
+) -> None:
+    kitchen.hears(QUIET, 0.5)
+    for _ in range(3):
+        kitchen.hears(between, 4)
+        kitchen.hears(QUIET, 0.1)  # too short to be judged as speech
+    assert kitchen.shown()[:2] == [SHOW_TOO_QUIET, CLEAR]
+    assert kitchen.notices[1][0] == pytest.approx(0.5 + 10, abs=0.05)
+
+
 def test_heard_speech_with_quieter_ends_shows_nothing(kitchen: Kitchen) -> None:  # AC 6
     kitchen.hears(ROOM, 1)
     kitchen.hears(QUIET, 0.3)

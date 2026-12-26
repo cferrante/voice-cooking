@@ -76,11 +76,13 @@ class Microphone:
             self._back = 0
         elif self._back or not reading.silent:
             self._back += 1
-        self._since_quiet = 0 if reading.speech and not reading.hearing else self._since_quiet + 1
 
         ended = self._follow_speech(reading, playing)
         if ended is not None:
             events.append(ended)
+        # A shorter sound, such as a clatter taken for speech, doesn't keep the notice up.
+        quiet_speech = reading.speech and not reading.hearing and self._speech >= _readings(SPEECH_S)
+        self._since_quiet = 0 if quiet_speech else self._since_quiet + 1
 
         # A moment of faint sound isn't a working microphone; speech is, and needs no more reading time.
         sound_back = self._speech >= _readings(SPEECH_S) or self._back >= _readings(SOUND_BACK_S)
