@@ -21,7 +21,7 @@ from typing import Any
 
 from loguru import logger
 from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.audio.vad.vad_analyzer import VADParams
+from pipecat.audio.vad.vad_analyzer import VADParams, VADState
 from pipecat.frames.frames import (
     Frame,
     InputAudioRawFrame,
@@ -43,6 +43,7 @@ from pipecat.workers.runner import WorkerRunner
 
 from voice import timer_watch, utterance, wire
 from voice.conversation import Conversation, Event, Heard, Said, Speak
+from voice.microphone import VOLUME_LIMIT, Reading
 
 
 class WireSerializer(FrameSerializer):
@@ -69,6 +70,38 @@ class WireSerializer(FrameSerializer):
 
 def to_page(message_type: str, /, **fields: Any) -> OutputTransportMessageUrgentFrame:
     return OutputTransportMessageUrgentFrame(message={"type": message_type, **fields})
+
+
+class Detector(SileroVADAnalyzer):
+    """Pipecat's speech detector, which also tells what it made of each 32 ms of sound. It decides
+    as before: the overrides only look. Two of them, and the volume tracker, are private to
+    Pipecat, so an update may change them; tests/test_voice_detector.py would then fail.
+
+    `tell` is called on the detector's own thread."""
+
+    def __init__(self, tell: Callable[[Reading], None]) -> None:
+        super().__init__(params=VADParams(stop_secs=utterance.SILENCE_S, min_volume=VOLUME_LIMIT))
+        self._tell = tell
+        self._speech = False
+        self._measured: list[tuple[bool, float, float]] = []
+
+    def voice_confidence(self, buffer: bytes) -> float:
+        confidence = super().voice_confidence(buffer)
+        self._speech = bool(confidence >= self.params.confidence)
+        return confidence
+
+    def _get_smoothed_volume(self, audio: bytes) -> float:
+        level = super()._get_smoothed_volume(audio)
+        self._measured.append((self._speech, level, self._volume_tracker.volume))
+        return level
+
+    def _run_analyzer(self, buffer: bytes) -> VADState:
+        state = super()._run_analyzer(buffer)
+        hearing = state in (VADState.SPEAKING, VADState.STOPPING)
+        for speech, level, raw in self._measured:
+            self._tell(Reading(speech=speech, level=level, raw=raw, hearing=hearing))
+        self._measured.clear()
+        return state
 
 
 class CookingProcessor(FrameProcessor):

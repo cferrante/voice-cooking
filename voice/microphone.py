@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from voice.utterance import SILENCE_S
 
+VOLUME_LIMIT = 0.6  # the level speech must stay at or above to be heard (decision 030)
 READING_S = 0.032  # how much sound a reading covers: 512 samples at 16 kHz
 NO_SOUND_S = 5.0  # how long the level reads zero before the cook is told
 SPEECH_S = 0.2  # speech shorter than this isn't judged, as voice detection wouldn't take it either
