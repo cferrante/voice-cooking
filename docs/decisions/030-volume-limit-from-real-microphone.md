@@ -7,8 +7,9 @@ Date: 2026-12-26
 Accepted
 
 Updated 2026-12-26: the input volume may not stay where it is set. During a session in Chrome on Windows it
-went from 50 to 97, most likely moved by the browser's automatic volume. For the reading, it is set to 50
-just before Start and noted before and after. The rule below is unchanged.
+went from 50 to 97, most likely moved by the browser's automatic volume
+([decision 031](031-browser-automatic-volume-stays-on.md)). A rule for when the reading counts was added below,
+before any reading was taken.
 
 ## Context
 
@@ -33,6 +34,14 @@ under the limit every time, so the setting is fixed here, before the reading.
 | At least 8 of the 10 aren't heard at 0.6 but reach 0.4 | 0.4, kept only if both checks below pass |
 | At least 8 of the 10 are heard at 0.6 | 0.6: a middling setting is loud enough on this microphone |
 | Anything else: fainter, mixed, or not recognised as speech | 0.6: a limit of 0.4 wouldn't reliably help, and the page's message tells the cook what to do |
+
+The input volume is set to 50 just before Start, and noted again after the tenth command.
+
+| Input volume after the ten commands | What happens |
+|---|---|
+| Still 50 | The reading counts |
+| Moved, the first time | The reading doesn't count. The volume is set back to 50 and the ten commands are said once more |
+| Moved again | The result is inconclusive, and the limit stays at 0.6 |
 
 | Check at 0.4 | Pass |
 |---|---|

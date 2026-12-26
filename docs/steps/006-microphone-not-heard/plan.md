@@ -48,7 +48,7 @@ How the step is built, part by part, before any row.
 | 006.4 | The page names the microphone, shows the bar, its mark and the message, and says when the microphone is lost (AC 13) | None for the page's own code: a manual check, as for the page before | The bar moves with a voice; the message shows and clears; Stop clears both | ✅ |
 | 006.10 | The no-sound message shows only for complete silence, and never replaces the too-quiet message | `tests/test_microphone.py`: a minute with the level at zero and a trace of sound in each second shows nothing (AC 14); 5 s of exact zeros shows the message (AC 2); it clears after 5 s with a trace in every second, and stays if one second has none (AC 3); it waits while the too-quiet message shows (AC 2). `tests/test_voice_detector.py`: the real detector tells exact zeros from samples of 1 (AC 2, 14) | Tests pass; one break caught for each rule; with a real microphone, a quiet minute shows no message, and muting shows it after 5 s | ✅ |
 | 006.5 | README and changelog explain the bar and the messages, with a short table, "If you aren't heard": the bar doesn't move, another microphone is named, the bar stops short of the mark. It also says that the browser may change the input volume, and that it can stay changed after Stop | None: text only | The link, README and wording checks pass; each quoted message matches the code | ✅ |
-| 006.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome. If row 006.7 moves the limit, that change is reviewed too | Not started |
+| 006.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome. If row 006.7 moves the limit, that change is reviewed too | ✅ |
 | 006.6 | The microphone muted, turned down, left quiet for a minute, and unplugged; muted and left quiet again with background conversation and noise, simulated with a television | None: a manual check (AC 9, 10) | Each result in Evidence. If the quiet minute shows the no-sound message again, the rule changes in a new row | Not started |
 | 006.7 | The reading at an input volume of 50, set just before Start, with no background sound, and the limit it sets | None: a manual check (AC 12). If the limit moves, a test that 35 dB quieter speech is heard fails first | The ten levels, and the input volume before and after, in Evidence, the limit set by [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)'s rule, and its dated note added | Not started |
 
@@ -119,6 +119,12 @@ problem was found goes in the commit body, not here.
 | 006.10 | Break: *the no-sound message replaces the too-quiet one* | 1 failed |
 | 006.10 | Break: *silence never told; silence judged during a reply* | 4 failed; 3 failed |
 | 006.5 | Passes | The link, README and wording checks pass, and the three quoted messages match the code. The changelog lines get their pull request link when it is opened |
+| 006.9 | Failed first | For finding 1, 2 failed; for finding 4, 2 failed. Finding 8 was seen in Chrome 159 with no window |
+| 006.9 | Passed first time | The tests for findings 3 and 5, whose code was right; the breaks below prove them |
+| 006.9 | Passes | `make verify` passed: 432 tests, and 42 with the speech models |
+| 006.9 | Break: *any moment of speech restarts the 10 s; quiet speech never does* | 2 failed; 3 failed |
+| 006.9 | Break: *an error ends the task; isn't logged; is logged every time* | 2, 2 and 1 failed |
+| 006.9 | Break: *the limit written in; silence during a reply not counted; the level task left running* | 1 failed for each |
 
 ## Deviations
 
@@ -136,3 +142,11 @@ Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipp
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | A moment of sound taken for speech restarted the too-quiet message's 10 s, so it could stay up for good and hold back the no-sound message | Fixed in `0f71773`: only quiet speech of 0.2 s or more restarts them |
+| 2 | Decision 030 didn't say what a reading is worth if the input volume moves during it | Fixed with this table: decision 030 now says when the reading counts, when it is repeated and when it is inconclusive |
+| 3 | No test showed that the limit sent to the page is the detector's own | Fixed in `2bd2e14`: a test with the detector's limit changed to 0.4 |
+| 4 | An error while sending a level ended the task that sends them, with nothing in the log | Fixed in `6eb05b5`: the first error is logged, and the levels after it still go |
+| 5 | No test for silence during a reply, or for ending the level task with the session | Fixed in `2bd2e14`: a test for each |
+| 6 | Keeping the browser's automatic volume on had no decision record, and its benefit wasn't measured | Fixed with this table: measured, and recorded as [decision 031](../../decisions/031-browser-automatic-volume-stays-on.md) |
+| 7 | The README's Status says this step's work comes next | No change needed yet: the step's closing commit updates it, as the repository guide asks |
+| 8 | A microphone lost while the page was starting showed "Couldn't start" with an internal error, and pressing Start again at once failed too | Fixed in `a1140c0`: reproduced in Chrome before the fix, and gone after it |

@@ -85,3 +85,4 @@ Every record in number order, including those superseded.
 | 028 | Fixed rules decide which questions get a reply, and that reply waits its turn | Accepted | [028](decisions/028-questions-answered-by-rule-and-wait.md) |
 | 029 | The agent measures the microphone's level, with voice detection's own measure | Accepted | [029](decisions/029-agent-measures-microphone-level.md) |
 | 030 | Voice detection's volume limit is set by a reading from a real microphone | Accepted | [030](decisions/030-volume-limit-from-real-microphone.md) |
+| 031 | The browser's automatic volume stays on | Accepted | [031](decisions/031-browser-automatic-volume-stays-on.md) |
