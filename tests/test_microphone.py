@@ -67,9 +67,30 @@ def test_a_moment_of_sound_starts_the_five_seconds_again(kitchen: Kitchen) -> No
     assert kitchen.shown() == []
 
 
-def test_any_sound_clears_the_no_sound_notice(kitchen: Kitchen) -> None:  # AC 3
+@pytest.mark.parametrize("speech", [QUIET, HEARD])
+def test_speech_clears_the_no_sound_notice_at_once(kitchen: Kitchen, speech: Reading) -> None:  # AC 3
     kitchen.hears(SILENCE, 6)
-    kitchen.hears(ROOM, 1)
+    kitchen.hears(speech, 0.5)
+    assert kitchen.shown() == [SHOW_NO_SOUND, CLEAR]
+    assert kitchen.notices[-1][0] == pytest.approx(6 + 0.2, abs=0.05)
+
+
+def test_a_short_sound_leaves_the_no_sound_notice_to_be_read(kitchen: Kitchen) -> None:  # AC 3
+    kitchen.hears(SILENCE, 6)
+    for sound in (ROOM, TAP, QUIET):  # the last one too short to be speech
+        kitchen.hears(sound, 0.1)
+        kitchen.hears(SILENCE, 1)
+        kitchen.hears(ROOM, 4)
+        kitchen.hears(SILENCE, 0.1)
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+
+
+def test_five_seconds_of_sound_clear_the_no_sound_notice(kitchen: Kitchen) -> None:  # AC 3
+    kitchen.hears(ROOM, 20)  # sound from before the silence doesn't count
+    kitchen.hears(SILENCE, 6)
+    kitchen.hears(ROOM, 4.9)
+    assert kitchen.shown() == [SHOW_NO_SOUND]
+    kitchen.hears(ROOM, 0.2)
     assert kitchen.shown() == [SHOW_NO_SOUND, CLEAR]
     kitchen.hears(SILENCE, 6)  # the next silence is told again
     assert kitchen.shown() == [SHOW_NO_SOUND, CLEAR, SHOW_NO_SOUND]

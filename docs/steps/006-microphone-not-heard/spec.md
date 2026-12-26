@@ -4,6 +4,9 @@
 
 Approved
 
+Amended 2026-12-26: the no-sound message stays long enough to read (criterion 3), and the agent's log says
+when each message shows and clears (criterion 11). In a manual check, the message went before it could be read.
+
 ## Outcome
 
 A cook whose microphone is silent, or too quiet, sees that on the page within seconds, with what to
@@ -17,7 +20,7 @@ check, before wondering why a command got no answer.
 | No sound | After 5 s in which the level reads zero, the page says: "I can't hear anything from the microphone. Say something: if the bar doesn't move, check that the right microphone is chosen and isn't muted." |
 | Speech that is too quiet | When speech is [too quiet](../../glossary.md#too-quiet), recognised but not heard, the page says: "I can hear speech, but it's too quiet for me. Move closer, or turn up the microphone's input volume." |
 | Microphone lost | When the browser reports that the microphone has gone, such as one unplugged, the session stops and the page says so |
-| The agent's log | One line for each stretch of speech: its highest level, and whether it was heard. It holds no words |
+| The agent's log | One line for each stretch of speech: its highest level, and whether it was heard. It holds no words. One line each time a message shows or clears, with the level at that moment |
 | Voice detection's volume limit | Stays at 0.6 until the bar works, then a reading from a real microphone decides whether it becomes 0.4 ([decision 030](../../decisions/030-volume-limit-from-real-microphone.md)) |
 | README | "By voice" explains the bar and the messages |
 
@@ -37,7 +40,7 @@ check, before wondering why a command got no answer.
 |---|---|---|---|
 | 1 | The page connected and the speech models loaded | Audio arrives | The agent sends the page the level, from 0 to 1, with the level speech must reach, at least 5 times a second |
 | 2 | At any time in a session, not only at its start, with no reply playing | The level reads zero for 5 s without a break | The page is told that there is no sound: once for each such silence, however long it lasts |
-| 3 | The no-sound message showing | The level rises above zero | The page is told to clear it |
+| 3 | The no-sound message showing | Speech of at least 0.2 s is recognised, or sound of any kind goes on for 5 s without a break | The page is told to clear it: at once for speech, after the 5 s for other sound. A shorter sound leaves it showing |
 | 4 | Speech of at least 0.2 s that is [too quiet](../../glossary.md#too-quiet), whether it never reaches the mark or touches it too briefly | It is followed by a 0.8 s pause | The page is told once that speech is too quiet. No turn is logged and nothing is spoken |
 | 5 | The too-quiet message showing | Speech loud enough to be heard starts, or 10 s pass with no more quiet speech | The page is told to clear it |
 | 6 | Speech that stays above the mark long enough to be [heard](../../glossary.md#heard), its first and last sounds quieter | It is heard | No message is shown, and the turn is answered as before |
@@ -45,7 +48,7 @@ check, before wondering why a command got no answer.
 | 8 | A reply playing | The microphone gives no sound, or quiet speech is heard | No message is shown, since [echo cancellation](../../glossary.md#echo-cancellation) can silence the microphone then; the 5 s count starts when the reply ends |
 | 9 | A session on the page, with a real microphone | It is muted in the system's settings, then unmuted and its input volume turned low, then restored | Manual check.<br/><br/>Pass: the no-sound message, then the too-quiet message, each show within the times above, and "next" is answered once the volume is restored. Then, with the microphone working and nobody speaking for a minute, the no-sound message doesn't show |
 | 10 | A session on the page | The microphone is unplugged, or its permission is withdrawn | Manual check.<br/><br/>Pass: the page says "The microphone was disconnected.", and Start works again |
-| 11 | The page connected | A stretch of speech ends, heard or not | The agent's log gets one line with its highest level and whether it was heard, and none of its words |
+| 11 | The page connected | A stretch of speech ends, heard or not; or a message shows or clears | The agent's log gets one line: for speech, its highest level and whether it was heard, and none of its words; for a message, which one, whether it showed or cleared, and the level |
 | 12 | The bar and the log line working, and the system's input volume set to 50 of 100 | A person says ten commands at their usual distance and voice | Manual check.<br/><br/>Pass: the ten levels are recorded in the plan, and the limit is set by decision 030's rule. If it becomes 0.4, both of that decision's checks pass, or it goes back to 0.6. Either outcome closes the step |
 
 ## When it goes wrong
@@ -53,6 +56,7 @@ check, before wondering why a command got no answer.
 | Case | What the person sees | Criterion |
 |---|---|---|
 | The wrong microphone is chosen, or it is muted | A still bar and, after 5 s, the no-sound message | 2, 9 |
+| The input volume is at 0, but a faint sound still gets through now and then | The no-sound message, which a short sound doesn't clear | 3, 9 |
 | The input volume is too low | The bar moves but stops short of the mark, or only touches it; the too-quiet message follows the first words | 4, 9, 12 |
 | The room is silent and the browser's noise suppression removes everything, or leaves only sound too faint to measure, so a working microphone also reads zero | The no-sound message. It stays true, and asks for speech, which clears it. If criterion 9's quiet minute shows that this happens, the rule is changed before the step closes | 2, 3, 9 |
 | Other people talk far from the microphone | The too-quiet message, which is true but not useful; it clears after 10 s without such speech | 5 |

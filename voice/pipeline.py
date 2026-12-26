@@ -44,7 +44,7 @@ from pipecat.workers.runner import WorkerRunner
 
 from voice import timer_watch, utterance, wire
 from voice.conversation import Conversation, Event, Heard, Said, Speak
-from voice.microphone import VOLUME_LIMIT, Microphone, Notice, Reading
+from voice.microphone import MESSAGE_NAMES, VOLUME_LIMIT, Microphone, Notice, Reading
 
 READINGS_PER_LEVEL = 3  # the page is sent every third level: one each 96 ms
 
@@ -127,6 +127,7 @@ class MicrophoneWatch:
     async def run(self) -> None:
         """Sends what each reading calls for, until cancelled."""
         self._loop = asyncio.get_running_loop()
+        showing = ""
         for count in itertools.count():
             reading = await self._readings.get()
             if count % READINGS_PER_LEVEL == 0:
@@ -134,6 +135,9 @@ class MicrophoneWatch:
             for event in self._rules.read(reading, playing=self._playing()):
                 if isinstance(event, Notice):
                     await self._send(to_page("microphone", text=event.text))
+                    change, name = "shown" if event.text else "cleared", MESSAGE_NAMES[event.text or showing]
+                    logger.info(f"microphone: message {change}, {name}, level {reading.level:.2f}")
+                    showing = event.text
                 else:
                     heard = "heard" if event.heard else "not heard"
                     logger.info(

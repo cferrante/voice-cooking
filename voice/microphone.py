@@ -13,6 +13,7 @@ from voice.utterance import SILENCE_S
 VOLUME_LIMIT = 0.6  # the level speech must stay at or above to be heard (decision 030)
 READING_S = 0.032  # how much sound a reading covers: 512 samples at 16 kHz
 NO_SOUND_S = 5.0  # how long the level reads zero before the cook is told
+SOUND_BACK_S = 5.0  # how long sound goes on before that notice goes, so it can be read
 SPEECH_S = 0.2  # speech shorter than this isn't judged, as voice detection wouldn't take it either
 FORGET_S = 10.0  # how long the too-quiet notice stays with no more quiet speech
 
@@ -21,6 +22,8 @@ NO_SOUND = (
     "check that the right microphone is chosen and isn't muted."
 )
 TOO_QUIET = "I can hear speech, but it's too quiet for me. Move closer, or turn up the microphone's input volume."
+
+MESSAGE_NAMES = {NO_SOUND: "no sound", TOO_QUIET: "too quiet"}  # for the agent's log
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,7 @@ class Microphone:
     def __init__(self) -> None:
         self._showing = ""
         self._zeros = 0  # readings in a row with no sound, outside a reply
+        self._sounds = 0  # readings in a row with some sound
         self._since_quiet = 0  # readings since the last quiet speech, for the notice to go
         # The stretch of speech under way:
         self._speech = 0  # its readings recognised as speech; 0 when there is no stretch
@@ -65,13 +69,16 @@ class Microphone:
         """What follows from the next reading; `playing` says whether a reply is being played."""
         events: list[Notice | Stretch] = []
         self._zeros = 0 if playing or reading.raw > 0 else self._zeros + 1
+        self._sounds = self._sounds + 1 if reading.raw > 0 else 0
         self._since_quiet = 0 if reading.speech and not reading.hearing else self._since_quiet + 1
 
         ended = self._follow_speech(reading, playing)
         if ended is not None:
             events.append(ended)
 
-        if self._showing == NO_SOUND and reading.raw > 0:
+        # A moment of faint sound isn't a working microphone; speech is, and needs no more reading time.
+        sound_back = self._speech >= _readings(SPEECH_S) or self._sounds >= _readings(SOUND_BACK_S)
+        if self._showing == NO_SOUND and sound_back:
             events += self._show("")
         if self._showing == TOO_QUIET and (reading.hearing or self._since_quiet >= _readings(FORGET_S)):
             events += self._show("")

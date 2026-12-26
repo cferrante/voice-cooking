@@ -30,6 +30,7 @@ How the step is built, part by part, before any row.
 | The assistant's own voice, or [echo cancellation](../../glossary.md#echo-cancellation), changes what the microphone gives during a reply | 006.1: nothing is judged while a reply plays, and the 5 s count starts again when it ends |
 | Reading the detector's score and level uses parts of Pipecat that aren't public | 006.2: kept in one class, with a test on the real detector that fails if they change |
 | A level sent 10 times a second could fill the page's list of events | 006.4: the level moves only the bar |
+| A message that goes before it can be read | 006.8: only recognised speech clears the no-sound message at once |
 | The input volume is left at 50 after the reading | 006.7: today's value is written down first and put back at the end |
 
 ## Work
@@ -39,8 +40,10 @@ How the step is built, part by part, before any row.
 | 006.1 | The rules for the messages, and for a stretch of speech | `tests/test_microphone.py`, with made-up readings: no sound for 5 s, told once and cleared by any sound, at the start and later in a session; quiet speech told after the pause, cleared by speech that is heard or after 10 s; speech that touches the mark but isn't heard counts as quiet; nothing shown for heard speech, noise or while a reply plays; one summary for each stretch (AC 2-8, 11) | Tests pass; one break caught for each message | ✅ |
 | 006.2 | Readings from the real detector | `tests/test_voice_detector.py`: 30 s of steady noise at two levels gives no message (AC 7). Marked `model`, with commands spoken by Piper: full volume is heard with no message, and 40 dB quieter gives the too-quiet message and no turn (AC 4, 6) | Tests pass; one break caught; the detector's results on the same speech are the same with and without the subclass | ✅ |
 | 006.3 | The level, the messages and the log line leave the agent | `tests/test_voice_level.py`: the level and the limit arrive at least 5 times a second, also while speech is being turned into text; a message is sent when it changes, and not during a reply; the log line holds the highest level and whether it was heard, and none of the words (AC 1, 2, 8, 11) | Tests pass; one break caught | ✅ |
+| 006.8 | The no-sound message stays long enough to read, and the log says when each message shows and clears | `tests/test_microphone.py`: a short sound leaves the message showing, and so do several with silence between; recognised speech clears it at once; 5 s of unbroken sound clears it (AC 3). `tests/test_voice_level.py`: a log line for each message shown and cleared, with the level (AC 11) | Tests pass; one break caught for each way of clearing | ✅ |
 | 006.4 | The page shows the bar, its mark and the message, and says when the microphone is lost | None for the page's own code: a manual check, as for the page before | The bar moves with a voice; the message shows and clears; Stop clears both | Not started |
 | 006.5 | README and changelog explain the bar and the messages | None: text only | The link, README and wording checks pass; each quoted message matches the code | Not started |
+| 006.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome. If row 006.7 moves the limit, that change is reviewed too | Not started |
 | 006.6 | The microphone muted, turned down, left quiet for a minute, and unplugged | None: a manual check (AC 9, 10) | Each result in Evidence. If the quiet minute shows the no-sound message, the rule changes in a new row | Not started |
 | 006.7 | The reading at an input volume of 50, and the limit it sets | None: a manual check (AC 12). If the limit moves, a test that 35 dB quieter speech is heard fails first | The ten levels in Evidence, the limit set by [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)'s rule, and its dated note added | Not started |
 
@@ -83,11 +86,20 @@ problem was found goes in the commit body, not here.
 | 006.3 | Break: *a reply counted as over once its audio is sent; one being made not counted* | 2 failed; 1 failed |
 | 006.3 | Break: *the agent's wiring: a reply never playing, always playing, the detector not connected* | 1, 1 and 3 failed |
 | 006.3 | Break: *no log line* | 2 failed |
+| 006.8 | Failed first | 5 failed: any sound cleared the message, and no message was logged |
+| 006.8 | Passes | `make verify` passed: 419 tests, and 42 with the speech models. In Chrome 159 with no window, the message stayed through two short faint sounds and went when "next" was said, 6.3 s after it showed |
+| 006.8 | Break: *any sound clears it, as before* | 4 failed |
+| 006.8 | Break: *a moment taken for speech clears it* | 3 failed |
+| 006.8 | Break: *speech doesn't clear it at once; sound never clears it* | 3 failed; 2 failed |
+| 006.8 | Break: *sound counted across silences* | 3 failed |
+| 006.8 | Break: *a message not logged; the wrong one named when it clears* | 1 failed; 3 failed |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
+| 1 | Row 006.8 added after row 006.3, and done before row 006.4 is finished | The first manual check found the no-sound message cleared too soon to read. The tests missed it because they checked what the spec asked, that any sound clears it, and the spec didn't ask for time to read it |
+| 2 | Row 006.9 added: the review has a row of its own, before the last manual checks | The plan had a section for the findings, but nothing said when the review happens. Done before rows 006.6 and 006.7, those checks run on reviewed code |
 
 ## Review findings
 

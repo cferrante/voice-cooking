@@ -81,9 +81,19 @@ def test_the_level_is_sent_but_no_message_while_a_reply_plays() -> None:  # AC 8
 
 def test_each_stretch_of_speech_is_one_log_line(agent_log: list[str]) -> None:  # AC 11
     sent([(QUIET, 0.5), (ROOM, 1.0), (HEARD, 0.5), (ROOM, 1.0)])
-    assert [line for line in agent_log if line.startswith("microphone")] == [
+    assert [line for line in agent_log if line.startswith("microphone: speech")] == [
         "microphone: speech not heard, highest level 0.53, limit 0.60",
         "microphone: speech heard, highest level 0.80, limit 0.60",
+    ]
+
+
+def test_each_message_shown_or_cleared_is_one_log_line(agent_log: list[str]) -> None:  # AC 11
+    sent([(SILENCE, 6.0), (ROOM, 6.0), (QUIET, 0.5), (ROOM, 1.0), (HEARD, 0.5)])
+    assert [line for line in agent_log if line.startswith("microphone: message")] == [
+        "microphone: message shown, no sound, level 0.00",
+        "microphone: message cleared, no sound, level 0.45",
+        "microphone: message shown, too quiet, level 0.45",
+        "microphone: message cleared, too quiet, level 0.80",
     ]
 
 
@@ -141,7 +151,7 @@ def test_the_level_keeps_coming_while_speech_is_turned_into_text(  # AC 1, 11
     during = [at for at, m in listening.messages if m["type"] == "level" and transcriber.began < at < transcriber.ended]
     assert len(during) >= 5 * 1.5
     assert max(b - a for a, b in zip(during, during[1:], strict=False)) < 0.5  # steady, not in one burst
-    (line,) = [line for line in agent_log if line.startswith("microphone")]
+    (line,) = [line for line in agent_log if line.startswith("microphone: speech")]
     assert line.startswith("microphone: speech heard, highest level 0.") and "weather" not in line
 
 
