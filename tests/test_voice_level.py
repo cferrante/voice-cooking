@@ -97,6 +97,34 @@ def test_each_message_shown_or_cleared_is_one_log_line(agent_log: list[str]) -> 
     ]
 
 
+@pytest.mark.parametrize("failures", [1, 1000])
+def test_a_level_that_fails_to_go_is_logged_once_and_the_rest_still_go(  # AC 1
+    agent_log: list[str], failures: int
+) -> None:
+    tried = 0
+
+    async def send(_frame: Any) -> None:
+        nonlocal tried
+        tried += 1
+        if tried <= failures:
+            raise RuntimeError("the page is gone")
+
+    async def scene() -> None:
+        watch = MicrophoneWatch(send, lambda: False)
+        task = asyncio.create_task(watch.run())
+        await asyncio.sleep(0)
+        for _ in range(30):
+            watch.tell(ROOM)
+        await asyncio.sleep(0.05)
+        assert not task.done()
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(asyncio.wait_for(scene(), timeout=10))
+    assert tried == 10
+    assert agent_log == ["microphone: a level or message couldn't be sent"]
+
+
 def test_a_reply_counts_as_playing_until_its_audio_ends(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 8
     now = 0
     talk = Conversation(StandInTranscriber(), StandInSynthesizer(), lambda _turn: None, clock_ns=lambda: now)

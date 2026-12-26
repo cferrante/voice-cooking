@@ -120,6 +120,7 @@ class MicrophoneWatch:
         self._rules = Microphone()
         self._readings: asyncio.Queue[Reading] = asyncio.Queue()
         self._loop: asyncio.AbstractEventLoop | None = None
+        self._showing = ""  # the message on the page, for the log
 
     def tell(self, reading: Reading) -> None:
         """Takes a reading from the detector's thread; one from before `run` is dropped."""
@@ -129,22 +130,28 @@ class MicrophoneWatch:
     async def run(self) -> None:
         """Sends what each reading calls for, until cancelled."""
         self._loop = asyncio.get_running_loop()
-        showing = ""
+        failed = False
         for count in itertools.count():
             reading = await self._readings.get()
-            if count % READINGS_PER_LEVEL == 0:
-                await self._send(to_page("level", level=round(reading.level, 3), limit=reading.limit))
-            for event in self._rules.read(reading, playing=self._playing()):
-                if isinstance(event, Notice):
-                    await self._send(to_page("microphone", text=event.text))
-                    change, name = "shown" if event.text else "cleared", MESSAGE_NAMES[event.text or showing]
-                    logger.info(f"microphone: message {change}, {name}, level {reading.level:.2f}")
-                    showing = event.text
-                else:
-                    heard = "heard" if event.heard else "not heard"
-                    logger.info(
-                        f"microphone: speech {heard}, highest level {event.peak:.2f}, limit {reading.limit:.2f}"
-                    )
+            try:
+                await self._follow(reading, with_level=count % READINGS_PER_LEVEL == 0)
+            except Exception:  # whatever it is, the next level is still worth sending
+                if not failed:  # logged once: it could come with every level, 10 times a second
+                    logger.exception("microphone: a level or message couldn't be sent")
+                failed = True
+
+    async def _follow(self, reading: Reading, *, with_level: bool) -> None:
+        if with_level:
+            await self._send(to_page("level", level=round(reading.level, 3), limit=reading.limit))
+        for event in self._rules.read(reading, playing=self._playing()):
+            if isinstance(event, Notice):
+                change, name = "shown" if event.text else "cleared", MESSAGE_NAMES[event.text or self._showing]
+                self._showing = event.text
+                await self._send(to_page("microphone", text=event.text))
+                logger.info(f"microphone: message {change}, {name}, level {reading.level:.2f}")
+            else:
+                heard = "heard" if event.heard else "not heard"
+                logger.info(f"microphone: speech {heard}, highest level {event.peak:.2f}, limit {reading.limit:.2f}")
 
 
 class CookingProcessor(FrameProcessor):
