@@ -156,7 +156,9 @@
       // Fires when it is unplugged or its permission is withdrawn, not when stop() ends it.
       stream.getAudioTracks()[0].onended = () => stop("The microphone was disconnected.");
       ctx = new AudioContext();
+      const ours = stream;
       await ctx.audioWorklet.addModule("/capture.js");
+      if (stream !== ours) return; // the microphone went meanwhile, and stop() has said so
       const capture = new AudioWorkletNode(ctx, "capture");
       const mute = ctx.createGain();
       mute.gain.value = 0; // keeps the capture node running without playing the microphone aloud
