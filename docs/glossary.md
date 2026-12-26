@@ -1,0 +1,64 @@
+# Glossary
+
+Terms the specs and decision records use, in plain words. Each has its own heading, so a document
+can link straight to it.
+
+## Decibel (dB)
+
+A unit for comparing how strong two sounds are. Sound made 20 dB quieter has a tenth of its original
+amplitude; 40 dB quieter, a hundredth.
+
+## Echo cancellation
+
+The browser's removal of the assistant's own voice from the microphone's sound, so the assistant doesn't
+hear itself. It was tested before the voice loop was built on it
+([step 002's plan](steps/002-voice-loop/plan.md), row 002.4). While a reply plays it can also quiet other
+sound.
+
+## Heard
+
+Speech that [voice detection](#voice-detection) accepts: it is recognised as speech, and stays at or above
+the [volume limit](#volume-limit) for 0.2 s. It is then turned into text. Its opposite is speech that is
+[too quiet](#too-quiet). Loud sound that isn't speech, such as a running tap, shouldn't be heard either.
+
+## Level
+
+How loud the microphone's sound is, on voice detection's scale from 0 to 1. The scale is converted
+from [LUFS](#lufs):
+
+| LUFS | Level | Meaning |
+|---|---|---|
+| -10 or louder | 1.0 | The top of the scale |
+| -50 | 0.6 | The [volume limit](#volume-limit) in use |
+| -70 | 0.4 | The quietest sound that can be measured |
+| Quieter than about -70 | 0 | Too faint to measure, though not always complete silence |
+
+## LUFS
+
+Loudness units relative to full scale: a standard measure (ITU-R BS.1770) of how loud sound seems to a
+listener. 0 is about the loudest a digital signal can be, so real sound is negative, and a lower number is
+quieter. One unit is the size of one [decibel](#decibel-db).
+
+## Smoothing
+
+Steadying a reading that jumps about by blending each new value with the ones before it. The
+[level](#level) voice detection uses is one fifth the new reading and four fifths the last result, so it
+climbs and fades over a few tenths of a second instead of jumping. After a sound it fades towards zero but
+never quite reaches it.
+
+## Too quiet
+
+Speech that [voice detection](#voice-detection) recognises but doesn't accept, because it doesn't stay at or
+above the [volume limit](#volume-limit) for 0.2 s. It may touch the limit briefly. It is never turned into
+text, so the assistant doesn't answer it. Its opposite is speech that is [heard](#heard).
+
+## Voice detection
+
+The part of the voice agent that marks when speech starts and stops, using the Silero model,
+which comes with Pipecat ([decision 016](decisions/016-pipecat-over-websocket.md)), and the
+[volume limit](#volume-limit). Only the sound it marks as speech is turned into text.
+
+## Volume limit
+
+The [level](#level) speech must stay at or above, for 0.2 s, for voice detection to accept it. Speech that
+doesn't is [too quiet](#too-quiet).
