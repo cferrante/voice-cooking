@@ -4,6 +4,9 @@
 
 Approved
 
+Amended 2026-12-27: `./cook` is stated to be safe to run again (scope), and criterion 22 covers a run after the
+repo is updated. Criteria 5, 6 and 11 already covered the other cases, but nothing said so in one place.
+
 ## Outcome
 
 A person with an Apple-chip Mac, or Linux, downloads the repo and runs one command. It says how much it
@@ -15,7 +18,8 @@ apart from a browser.
 | Part | What it does |
 |---|---|
 | `./cook` | The first time, lists what it will download and the size of each part, asks, installs what a session needs and nothing else, starts the assistant and prints its address. After that, it only starts it |
-| `./cook stop` | Stops the assistant |
+| Safe to run again | `./cook` is idempotent: running it twice leaves the same result as running it once, with everything installed and one assistant running. Each run installs only what is missing or has changed ([decision 032](../../decisions/032-one-command-to-install-and-start.md); criteria 5, 6, 11 and 22) |
+| `./cook stop` | Stops the assistant. Run again, it says "not running" and changes nothing |
 | No tool to install first | The repo holds a script, written by mise, that downloads mise at a fixed version and checks it against a checksum. `./cook` always uses that version, even where another is installed |
 | Start, stop and status on a Mac | They find the agent's process in a way both systems have. Today they read `/proc`, which a Mac lacks, so `stop` says "not running" and leaves the agent running |
 | `make setup` on a Mac | Works for people who change the code, once a newer `make` and `bash` are installed with Homebrew: `mise.lock` gains an Apple-chip entry for every tool, and the README gives the commands |
@@ -63,6 +67,7 @@ apart from a browser.
 | 19 | The README | It is opened | What the assistant is, a screenshot, and `./cook` all come within its first 40 lines, and the whole is at most 90 lines, from 162 |
 | 20 | Everything the README said before this step that is still true | The README and the pages it links are read | It is still there, in one place only |
 | 21 | A reader who has seen only the README | They are asked how to run it, stop it, remove it, see what it can't do, and start changing the code | They find each answer in the README or one link away |
+| 22 | Everything is installed, then the repo is updated and a pinned version has changed | `./cook` is run | It lists only the parts that changed, with their sizes, and asks. After a yes, the new version is used |
 
 ### What ./cook shows before it downloads
 

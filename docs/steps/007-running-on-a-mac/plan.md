@@ -13,19 +13,45 @@ How the step is built, part by part, before any row.
 
 | Part | How |
 |---|---|
-|  |  |
+| Finding the agent | `voice/control.py` asks `ps` for the command line of the recorded process ID, in place of reading `/proc`. Both systems have `ps`, so there is one way to do it and no new package |
+| `bin/mise` | Written by `mise generate install-script` at a fixed version, committed as it is ([decision 033](../../decisions/033-mise-installed-by-its-own-script.md)) |
+| `./cook` | A `bash` script at the top of the repo, using only what the `bash` 3.2 of macOS understands. In order: check the system, see what is missing, list and ask, install, start. When nothing is missing it goes straight to the start |
+| Installing | mise installs Python, uv and the six speech model files, by name, from `mise.lock`. uv then installs the packages from `uv.lock` into `.venv`, without the developers' group |
+| Starting and stopping | `./cook` and `./cook stop` run `python -m voice start` and `stop` with the Python in `.venv` ([decision 014](../../decisions/014-voice-control-in-python.md)) |
+| Sizes in the list | Written in `./cook`, one set for each system. A test compares the Python packages with the sizes in `uv.lock`; the rest are measured from a fresh install |
+| Tests of `./cook` | `scripts/cook_test.sh` runs it in a copy of the repo with an empty home folder. Stand-ins for mise and uv record what they are asked to do, so the quick tests download nothing. One full install runs in `make verify` |
+| The Mac | The work is done on Linux. The Mac check shows the rest, so it comes after the review, when the code has settled |
 
 ## Known pitfalls, handled up front
 
 | Pitfall | Handled in |
 |---|---|
-|  |  |
+| By default, mise installs every pinned tool before it runs a task | 007.5: `./cook` runs no mise task, and names each tool it installs |
+| `uv sync` without the developers' group removes those packages from a `.venv` that `make setup` made | 007.5: nothing is installed when nothing is missing, and packages already there are kept |
+| The agent finds its models by running the `mise` on the `PATH`, which may be missing, or an older version | 007.5: `./cook` gives the agent the version it uses itself |
+| mise asks whether to trust a config file it hasn't seen | 007.5: this repo's file is trusted for that run only, and no setting is saved |
+| A process that has ended but wasn't collected still shows in `ps` | 007.1: a process in that state counts as stopped |
+| Three test scripts use options that only Linux tools have, such as `cp --parents` and `sha256sum` | 007.2: options that both systems have |
+| Two test helpers read `/proc` to list network connections | 007.2: `lsof` on a Mac. A helper that can't look fails, so it never counts as "no connection" |
+| A test on Linux can't show that something works on a Mac | 007.10: the row isn't done until the Mac check passes |
+| Moving README text can lose some of it | 007.7: each part of the old README is ticked off against its new place |
 
 ## Work
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 007.1 |  |  |  | Not started |
+| 007.1 | Start, stop and status find the agent through `ps` | `tests/test_voice_control.py`, with `/proc` hidden: `status` says "running", `stop` ends the process and frees the port, and a recorded ID that now belongs to another program is left alone (AC 8, 9, 10) | Tests pass with and without `/proc`; breaks caught: the check that the process is the agent, and the wait for its end | Not started |
+| 007.2 | The repo's own tests can run on a Mac | `scripts/voice-tools_test.sh` checks the lock entry of the system it runs on, and that every tool has one for both systems: fails today, with no Mac entries. The connection helpers' reading of `lsof` output, from a sample | `mise.lock` has both entries for each tool, with the Linux ones unchanged; `make verify` passes on Linux; one break caught for each | Not started |
+| 007.3 | `bin/mise` | `scripts/cook_test.sh`: the script is there, can be run, fixes one version, and holds a checksum for each of the two systems | Tests pass; with a checksum changed in a copy, it refuses the download; run for real in an empty home folder on Linux | Not started |
+| 007.4 | `./cook` checks the system, lists the sizes and asks | `scripts/cook_test.sh`: the list matches the spec's, with parts that add up to the total; no, or Enter alone, asks for nothing to be downloaded; with no terminal it names `--yes`; another system is refused; the sizes of the Python packages match `uv.lock` (AC 2, 3, 4, 12) | Tests pass; one break caught for each | Not started |
+| 007.5 | `./cook` installs and starts; `./cook stop` stops | `scripts/cook_test.sh`: only what a session needs is installed; a second run installs nothing and needs no network, after `./cook` and after `make setup`; a running assistant is left as it is; a failed download starts nothing, and the next run completes; after a changed pin, only that part is listed and installed; `./cook stop` twice changes nothing the second time; another mise, and its tools, are untouched; `wget` is enough without `curl` (AC 1, 5, 6, 7, 11, 17, 22) | Tests pass; one break caught for each; in `make verify`, one full install in an empty home folder starts the assistant, and its sizes are within 10% of the list | Not started |
+| 007.6 | The rule in `AGENTS.md`, and the setup steps in `CONTRIBUTING.md`, for both systems; the lock command names both; the changelog | None: text only | The link and wording checks pass; each command was run as written on Linux | Not started |
+| 007.7 | The README reorganised, saying that `./cook` is safe to run again, with its details moved to `docs/using.md` and `docs/turn-log.md`, and two or three screenshots | None for the text. A check that the README has at most 90 lines, with `./cook` and a screenshot in the first 40 (AC 19) | The check passes; every part of the old README has one new place, or a reason why it is gone (AC 20); the steps to remove the install were followed, with another project's tools still there after (AC 18); nothing private shows in a screenshot | Not started |
+| 007.8 | The Mac check, `.github/workflows/mac.yml` ([decision 034](../../decisions/034-mac-check-beside-linux.md)) | A test of the workflow file: it runs on every pull request and on nothing else, skips no path, has a time limit, and runs `./cook`, `status`, `./cook stop`, `make setup` and `make verify` (AC 13) | The test passes; breaks caught; the workflow lint and audit pass | Not started |
+| 007.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants. A second reader, given only the README, answers the questions of criterion 21 | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome; every question answered from the README or one link away | Not started |
+| 007.10 | The pull request opened, and both checks passing | The Mac check itself: its first run is expected to find faults that Linux can't show | Both checks pass on the same commit; the Mac's sizes are within 10% of the list (AC 1, 2, 8, 9, 13) | Not started |
+| 007.11 | The developers' checks tried on a Mac without `make` or a newer `bash`, in a pull request that is closed without merging | None: a trial (AC 14) | Evidence lists each check as passing, or with what it needs | Not started |
+| 007.12 | A person new to the assistant sets it up from the README. If one is available, a person with a Mac uses it by voice | None: manual checks (AC 15, 16) | The time to the first spoken step in Evidence; the voice check's results, or the README says that this version hasn't been used by voice on a Mac | Not started |
 
 ## Evidence
 
@@ -35,7 +61,8 @@ problem was found goes in the commit body, not here.
 
 | ID | Check | Result |
 |---|---|---|
-| 007.1 | Failed first |  |
+| Before the plan | Measured: Apple-chip entries | `mise lock` with both systems found one for each of the 7 tools that differ by system, and left the Linux entries unchanged (2026-12-27, in a copy) |
+| Before the plan | Measured: `ps` | On Linux it gives the command line of a running process, and fails for one that has ended |
 
 ## Deviations
 
