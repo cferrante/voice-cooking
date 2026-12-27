@@ -45,6 +45,8 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
   ([#11](https://github.com/cferrante/voice-cooking/pull/11))
 - **Stopping:** `stop` no longer ends another program whose command holds the words "voice" and "serve"
   ([#11](https://github.com/cferrante/voice-cooking/pull/11))
+- **Status:** `status` finds the assistant on the port it was started on, even when `VOICE_PORT` has changed since
+  ([#11](https://github.com/cferrante/voice-cooking/pull/11))
 - **Starting:** the assistant starts on a computer that uses a web proxy. Before, it said that it didn't start
   ([#11](https://github.com/cferrante/voice-cooking/pull/11))
 - **Quantities:** "How much butter do I put in?" now gets "I didn't understand that question." Before, it got

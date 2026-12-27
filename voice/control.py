@@ -86,6 +86,14 @@ def agent_pid(state: Path) -> int | None:
     return pid if is_agent(pid) else None
 
 
+def agent_port(state: Path, environ: Mapping[str, str]) -> int:
+    """The port the running agent was started on, which VOICE_PORT may no longer name."""
+    try:
+        return int((state / "agent.port").read_text())
+    except OSError, ValueError:
+        return port_from(environ)
+
+
 def start(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
     port, state = port_from(environ), state_dir_from(environ)
     running = agent_pid(state)
@@ -118,6 +126,7 @@ def start(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
             err.write(f"voice: the agent didn't start; see {log}\n")
             return 1
         time.sleep(0.1)
+    (state / "agent.port").write_text(f"{port}\n")
     (state / "agent.pid").write_text(f"{agent.pid}\n")
     out.write(f"voice: serving http://localhost:{port} (pid {agent.pid})\n")
     return 0
@@ -127,6 +136,7 @@ def stop(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
     state = state_dir_from(environ)
     pid = agent_pid(state)
     (state / "agent.pid").unlink(missing_ok=True)
+    (state / "agent.port").unlink(missing_ok=True)
     if pid is None:
         out.write("voice: not running\n")
         return 0
@@ -141,8 +151,8 @@ def stop(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
 
 
 def status(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
-    port, state = port_from(environ), state_dir_from(environ)
-    pid = agent_pid(state)
+    state = state_dir_from(environ)
+    pid, port = agent_pid(state), agent_port(state, environ)
     if pid is not None and answers(port):
         out.write(f"voice: running at http://localhost:{port} (pid {pid})\n")
         return 0

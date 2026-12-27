@@ -94,3 +94,15 @@ def test_an_agent_that_ended_is_not_running(environ: dict[str, str]) -> None:  #
         assert time.monotonic() - before < 5, "stop waited for a process that had ended"
     finally:
         ended.wait()
+
+
+def test_an_agent_on_another_port_is_found_there(environ: dict[str, str]) -> None:
+    started = voice("start", int(environ["VOICE_PORT"]), Path(environ["VOICE_STATE_DIR"]))
+    try:
+        assert started.returncode == 0, started.stderr
+        elsewhere = {**environ, "VOICE_PORT": str(spare_port())}
+        code, said = run(control.status, elsewhere)
+        assert (code, f"http://localhost:{environ['VOICE_PORT']} " in said) == (0, True), said
+    finally:
+        run(control.stop, environ)
+    assert run(control.status, environ) == (1, "voice: not running\n")
