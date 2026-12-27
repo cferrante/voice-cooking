@@ -32,61 +32,112 @@ a fix or a feature is needed, and before each version of this repo is released.
 
 ## How a change is made
 
-1. **Spec, then plan.** [docs/roadmap.md](docs/roadmap.md) lists the milestones, every step
-   and at most two next ones. A step starts as a folder in `docs/steps/`, copied from
-   `docs/steps/000-template/` and listed in the roadmap, whose `spec.md` (outcome, scope,
-   acceptance criteria, what happens when it goes wrong, constraints, decisions) is agreed
-   before anything else, then its `plan.md`, which is shown before the first commit. Every plan has
-   one shape: a header line (Milestone · Step · Status, the status matching the roadmap
-   row); `## Approach` and `## Known pitfalls, handled up front`, tables of how each part is
-   built and which row handles each risk; `## Work`, a table of ID (`NNN.N`, cited by
-   commits, deviations and findings) | Work | Test that must fail first | Done when |
-   Status; `## Evidence`, one line per check (ID | Check | Result), each check named
-   Failed first, Passed first time, Passes, Break: *what was broken*, or Measured;
-   `## Deviations`; `## Review findings`. A status of ✅ counts as Done. Rows run in the
-   order the work is done and are never renumbered. A gap found mid-step that is part of the
-   step's outcome becomes a new row (and a criterion, once agreed), fixed in its own commit. "Done when"
-   must be checkable before the merge; anything measurable only later goes in a decision
-   record's update note.
-   A step that builds nothing has a plan with its outcome and no spec. While a spec is a
-   Draft, each point not yet settled is marked `[NEEDS CLARIFICATION]`; an Approved spec
-   holds none.
-2. **A branch and pull request per step.** Nothing is committed to `main` directly.
-3. **Test first.** A new test is seen failing for the right reason before the code that
-   makes it pass. A red run counts only when its own assertion fails: a panic, a build error or
-   a timeout shows that something broke, not that the test checks the right thing, so a stub
-   returns a well-formed wrong value. A test that passes on its first run is suspect: break the
-   code on purpose to prove the test catches it. Such a break counts only once it builds.
-4. **One logical change per commit,** each leaving `make verify-fast` green. The subject
-   follows [Conventional Commits](https://www.conventionalcommits.org):
-   `type(scope): description` or `type: description`, imperative, lower-case after the colon,
-   at most 72 characters, with `!` before the colon for a breaking change ("feat(retry): add
-   the retry limit"). The type is one of `feat`, `fix`, `docs`, `test`, `refactor`, `ci`,
-   `chore` or `dev` (the developer tooling: tasks, hooks, local setup). Only git's own merge,
-   revert, `fixup!`, `squash!` and `amend!` subjects take another form. The body says why.
-   A check this repo adds (its own lint or tests) goes in `repo.mk` as a target listed in
-   `REPO_CHECKS`, and a script to lint in `REPO_SHELL_FILES`, never in the `Makefile`, which
-   holds only the common targets. A warning a script must keep is disabled in the script
-   itself, with its reason, where review sees it.
-5. **Review in a fresh context** at the end of each step, by someone or an agent that
-   didn't write the change. Each finding is reproduced (or shown not to hold) before it is
-   fixed, test-first, one commit per change, and gets an outcome in the step's plan: fixed
-   (with the commit), skipped (with why) or no change needed (with why).
-6. **Show how to try it.** A change anyone can run comes with numbered steps and the output
-   each one shows, run exactly as written first; they go in the pull request's `## Testing`
-   section, not in committed files.
-7. **Close the step, then merge only green.** Before the merge, the step's roadmap row and
-   spec are set to Done, and its milestone too if it was the last step, which also releases a
-   version ([Changelog](#changelog)); the step's plan isn't edited after. CI runs
-   `make setup verify` on every pull request. In a clone with no remote there is no pull
-   request, so `make verify` is green on the step's branch instead. Either way it reaches `main` by fast-forward, `git switch main && git merge --ff-only <branch>`,
-   then `git push`, which also marks the pull request merged. A fast-forward adds no commit, so
-   what lands on `main` is what was checked on the branch. GitHub's merge buttons make new ones, so
-   they aren't used, and no merge, cherry-pick or revert is made on `main` itself. A branch that
-   has fallen behind merges `main` in (`git merge --no-ff main`) and is checked again; it is
-   not rebased, since that gives its commits new IDs and plans cite them.
+Work is done in steps. Each step has an outcome, a spec and a plan. For a typo or a small bug, see
+[Small fixes](#small-fixes): it needs neither.
 
-Anything not done as planned is recorded as a deviation in the step it belongs to.
+1. **Agree on the spec, then on the plan.** The spec says what will be true at the end; the plan says how to
+   get there. [Specs and plans](#specs-and-plans)
+2. **Work on a branch,** one for each step. Nothing is committed to `main` directly.
+3. **Write the test first,** and see it fail for the right reason. [Tests](#tests)
+4. **Make one logical change per commit,** each with `make verify-fast` passing. [Commits](#commits)
+5. **Have it reviewed** by someone, or an agent, that didn't write it. [Review](#review)
+6. **Open a pull request that shows how to try it:** numbered steps, with the output of each.
+   [Pull requests](#pull-requests)
+7. **Merge when every check passes,** by fast-forward. [Closing and merging](#closing-and-merging)
+
+### Small fixes
+
+A typo, a broken link, or a bug fix that fits in one commit and needs no decision has no spec and no plan. It needs:
+
+- a branch and a pull request, which says what was wrong and how to check the fix;
+- a test that fails without the fix, if the behaviour changes;
+- a line in the [changelog](#changelog), if someone running the assistant would notice it.
+
+Anything larger is a step.
+
+### Specs and plans
+
+[docs/roadmap.md](docs/roadmap.md) lists the milestones, every step, and at most two next ones. To start a step,
+copy the folder `docs/steps/000-template/` and list the copy in the roadmap. It holds two files:
+
+| File | What it holds | Agreed |
+|---|---|---|
+| `spec.md` | Outcome, scope, acceptance criteria, what happens when it goes wrong, constraints, decisions | Before anything else |
+| `plan.md` | How each part is built, the known risks, the work row by row, the evidence, deviations and review findings | Before the first commit |
+
+- While a spec is a Draft, each point not yet settled is marked `[NEEDS CLARIFICATION]`. An Approved spec has
+  none.
+- Every plan keeps the template's headings, tables and header line, whose status matches the roadmap row.
+- Each row of work has an ID (`NNN.N`), which commits, deviations and findings cite. Rows run in the order the
+  work is done and are never renumbered. A status of ✅ counts as Done.
+- "Done when" must be something to check before the merge. What can be measured only later goes in a decision
+  record's update note.
+- Evidence is one line per check, named Failed first, Passed first time, Passes, Break: *what was broken*, or
+  Measured.
+- A gap found on the way that is part of the step's outcome becomes a new row, fixed in its own commit. If it
+  needs a new acceptance criterion, that is agreed first.
+- Anything not done as planned is recorded as a deviation.
+- A step that builds nothing has a plan, with its outcome, and no spec.
+
+### Tests
+
+- A failing test counts only when its own assertion fails. A crash, a build error or a timeout shows that something
+  broke, not that the test checks the right thing. If the code doesn't exist yet, start with a stub that returns
+  a well-formed wrong value.
+- Be suspicious of a test that passes on its first run. Break the code on purpose to prove that the test catches
+  it. The broken code must still build.
+
+### Commits
+
+The subject follows [Conventional Commits](https://www.conventionalcommits.org), such as
+"feat(retry): add the retry limit":
+
+| Part | Rule |
+|---|---|
+| Form | `type(scope): description`, or `type: description` |
+| Type | `feat`, `fix`, `docs`, `test`, `refactor`, `ci`, `chore`, or `dev` (developer tooling: tasks, hooks, local setup) |
+| Description | Imperative, lower-case after the colon. The whole subject has at most 72 characters |
+| Breaking change | `!` before the colon |
+| Exceptions | Git's own merge, revert, `fixup!`, `squash!` and `amend!` subjects |
+
+The body says why. [Commit messages and pull requests](#commit-messages-and-pull-requests) has the writing style.
+
+A new check, lint or test of this repo's own goes in `repo.mk`: a target in `REPO_CHECKS`, or a script to lint
+in `REPO_SHELL_FILES`. The `Makefile` holds only the common targets and isn't edited. To keep code that a linter
+warns about, turn the warning off in the script itself and give the reason there.
+
+### Review
+
+Each step ends with a review. A finding is reproduced, or shown not to hold, before anything is changed. Fixes are
+made test-first, one commit per change. Each finding gets an outcome in the step's plan:
+
+- fixed, with the commit;
+- skipped, with why;
+- no change needed, with why.
+
+### Pull requests
+
+The steps to try a change go in the pull request's `## Testing` section, not in committed files. Run them exactly
+as written first, and copy the output from that run.
+
+CI runs `make setup verify` on every pull request. In a clone with no remote there is no pull request, so
+`make verify` passes on the branch instead.
+
+### Closing and merging
+
+1. Set the step's roadmap row and its spec to Done. If it was the milestone's last step, set the milestone to
+   Done too, which also releases a version ([Changelog](#changelog)). The step's plan isn't edited after.
+2. If `main` has moved on, merge it into the branch (`git merge --no-ff main`) and run the checks again. The branch
+   isn't rebased: that gives its commits new IDs, and plans cite them.
+3. Merge by fast-forward, then push, which also marks the pull request as merged:
+
+   ```bash
+   git switch main && git merge --ff-only <branch>
+   git push
+   ```
+
+A fast-forward adds no commit, so what lands on `main` is exactly what was checked. GitHub's merge buttons make new
+commits, so they aren't used, and no merge commit, cherry-pick or revert is made on `main` itself.
 
 ## Changelog
 

@@ -98,6 +98,7 @@ problem was found goes in the commit body, not here.
 | 5 | 007.5: after `make setup`, `./cook` uses the mise that is already there. It downloads its own only when something has to be installed | Otherwise it would download mise with nothing to install, against AC 5 |
 | 6 | 007.5: the full install is `scripts/cook-install-check`, not part of `scripts/cook_test.sh` | `make verify-fast` runs every `*_test.sh`, and this one downloads about 500 MB |
 | 7 | 007.5: a fix outside `./cook`, for computers with a web proxy | Without it, `./cook` fails there |
+| 8 | 007.6: "How a change is made" in `CONTRIBUTING.md` rewritten too: a short list first, then a heading for each topic. New: a small fix needs no spec or plan | It was hard to read for a new contributor, and asked for a spec and a plan even for a typo |
 
 ## Review findings
 
