@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved
+Done
 
 Amended 2026-12-27: `./cook` is stated to be safe to run again (scope), and criterion 22 covers a run after the
 repo is updated. Criteria 5, 6 and 11 already covered the other cases, but nothing said so in one place.

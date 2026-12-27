@@ -1,6 +1,6 @@
 # Step 007: running on a Mac, plan
 
-Milestone: M2 · Step: 007 · Status: In progress
+Milestone: M2 · Step: 007 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
@@ -52,7 +52,7 @@ How the step is built, part by part, before any row.
 | 007.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants. A second reader, given only the README, answers the questions of criterion 21 | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome; every question answered from the README or one link away | ✅ |
 | 007.10 | The pull request opened, and both checks passing | The Mac check itself: its first run is expected to find faults that Linux can't show | Both checks pass on the same commit; the Mac's sizes are within 10% of the list (AC 1, 2, 8, 9, 13) | ✅ |
 | 007.11 | The developers' checks tried on a Mac without `make` or a newer `bash`, in a pull request that is closed without merging | None: a trial (AC 14) | Evidence lists each check as passing, or with what it needs | ✅ |
-| 007.12 | A person new to the assistant sets it up from the README. If one is available, a person with a Mac uses it by voice | None: manual checks (AC 15, 16) | The time to the first spoken step in Evidence; the voice check's results, or the README says that this version hasn't been used by voice on a Mac | Not started |
+| 007.12 | A person new to the assistant sets it up from the README. If one is available, a person with a Mac uses it by voice | None: manual checks (AC 15, 16) | The time to the first spoken step in Evidence; the voice check's results, or the README says that this version hasn't been used by voice on a Mac | ✅ |
 
 ## Evidence
 
@@ -102,6 +102,9 @@ problem was found goes in the commit body, not here.
 | 007.10 | Measured: time | 188 s on the Mac, of its 15 minutes, and 178 s on Linux. The first `./cook` took 11 s, on GitHub's network |
 | 007.10 | 5 fewer quick tests on the Mac than on Linux | Those that read `/proc`, which macOS lacks. The same checks run there through `lsof` |
 | 007.11 | Measured: each check of `make verify` by itself, on macOS 26 with its own `bash` 3.2.57, and a stand-in for `make` that always fails | 12 of 17 pass and 5 fail, as listed below. No failure comes from the older `bash`. What those 5 tests do after their call to `make` wasn't reached |
+| 007.12 | Passes, with an LLM agent in place of a new person (AC 15): from opening the README to step 1 on the page | 58 s on Linux, in an empty home folder, of which 30 s was the download and install at about 15 MB/s. The project was already downloaded, and the agent used `./cook --yes`, since it had no terminal to answer in |
+| 007.12 | Its points about the README | Fixed: it didn't say that the assistant speaks first, or that a step with no time gives no timer. No change needed: `./cook` itself names `--yes`; by voice, `turns.jsonl` starts at the first turn; the space on disk isn't what a person decides on |
+| 007.12 | Not tested | A new person; speech heard or spoken in this run; the assistant used by voice on a Mac (AC 16): nobody was available, and the README says so |
 
 What the developers' checks need on a Mac (AC 14):
 
@@ -143,6 +146,7 @@ Where each part of the old README went (AC 20):
 | 7 | 007.5: a fix outside `./cook`, for computers with a web proxy | Without it, `./cook` fails there |
 | 8 | 007.6: "How a change is made" in `CONTRIBUTING.md` rewritten too: a short list first, then a heading for each topic. New: a small fix needs no spec or plan | It was hard to read for a new contributor, and asked for a spec and a plan even for a typo |
 | 9 | 007.11: the trial ran on a temporary branch, with no pull request | A pull request would also start both normal checks at each push. The results are under Evidence |
+| 10 | 007.12: an LLM agent with only the README did the setup, in place of a new person | Nobody was available. The README says that no new person has tried it |
 
 ## Review findings
 

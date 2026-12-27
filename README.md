@@ -21,6 +21,7 @@ cd voice-cooking
 1. `./cook` installs everything else it needs. First it lists what it will download and asks: about 435 MB on a Mac,
    or 500 MB on Linux.
 2. Open the address it prints in Chrome or Edge, press **Start** and allow the microphone.
+   The assistant speaks first: it reads you step 1.
 3. When you have finished, press **Stop**, then run `./cook stop`: the assistant runs in the background until then.
 
 No git? This replaces the first line:
@@ -34,7 +35,7 @@ No git? This replaces the first line:
 |---|---|
 | "Next", "back" or "repeat" | That step, read aloud |
 | "How much milk?" | The recipe's own line: "3 tablespoons whole milk" |
-| "Start the timer" | A timer for the step you are on |
+| "Start the timer" | A timer for the step you are on, if the recipe gives that step a time |
 
 [Using the assistant](docs/using.md) has every form it accepts, how it behaves,
 [what to do if you aren't heard](docs/using.md#if-you-arent-heard), and a mode for typing instead of speaking.
@@ -56,7 +57,7 @@ isn't committed with a change. [The turn log](docs/turn-log.md) says what it hol
 |---|---|
 | One recipe by voice in the browser, or by typing, with one timer | Built |
 | Honest replies when it doesn't know, and help when the microphone isn't heard | Built |
-| Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet |
+| Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet, and no new person has tried this setup on any computer |
 | Recipes from Mealie, and more than one timer | Planned |
 
 The [roadmap](docs/roadmap.md) has every step, and the [changelog](CHANGELOG.md) what changed in each version.
