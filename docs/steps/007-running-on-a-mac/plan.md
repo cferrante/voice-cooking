@@ -49,7 +49,7 @@ How the step is built, part by part, before any row.
 | 007.6 | The rule in `AGENTS.md`, and the setup steps in `CONTRIBUTING.md`, for both systems; the lock command names both; the changelog | None: text only | The link and wording checks pass; each command was run as written on Linux | ✅ |
 | 007.7 | The README reorganised, saying that `./cook` is safe to run again, with its details moved to `docs/using.md` and `docs/turn-log.md`, and two or three screenshots | None for the text. A check that the README has at most 90 lines, with `./cook` and a screenshot in the first 40 (AC 19) | The check passes; every part of the old README has one new place, or a reason why it is gone (AC 20); the steps to remove the install were followed, with another project's tools still there after (AC 18); nothing private shows in a screenshot | ✅ |
 | 007.8 | The Mac check, `.github/workflows/mac.yml` ([decision 034](../../decisions/034-mac-check-beside-linux.md)) | A test of the workflow file: it runs on every pull request and on nothing else, skips no path, has a time limit, and runs `./cook`, `status`, `./cook stop`, `make setup` and `make verify` (AC 13) | The test passes; breaks caught; the workflow lint and audit pass | ✅ |
-| 007.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants. A second reader, given only the README, answers the questions of criterion 21 | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome; every question answered from the README or one link away | Not started |
+| 007.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants. A second reader, given only the README, answers the questions of criterion 21 | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome; every question answered from the README or one link away | ✅ |
 | 007.10 | The pull request opened, and both checks passing | The Mac check itself: its first run is expected to find faults that Linux can't show | Both checks pass on the same commit; the Mac's sizes are within 10% of the list (AC 1, 2, 8, 9, 13) | Not started |
 | 007.11 | The developers' checks tried on a Mac without `make` or a newer `bash`, in a pull request that is closed without merging | None: a trial (AC 14) | Evidence lists each check as passing, or with what it needs | Not started |
 | 007.12 | A person new to the assistant sets it up from the README. If one is available, a person with a Mac uses it by voice | None: manual checks (AC 15, 16) | The time to the first spoken step in Evidence; the voice check's results, or the README says that this version hasn't been used by voice on a Mac | Not started |
@@ -94,6 +94,9 @@ problem was found goes in the commit body, not here.
 | 007.8 | Failed first | All 8 cases in `scripts/mac-check_test.sh`: there was no Mac check |
 | 007.8 | Break: *it runs on `main` too; a path skipped; a step that may fail; a job that can be skipped; no time limit; `make verify` left out; `./cook stop` left out; `./cook` with more than macOS has; another mise; write access* | Each caught |
 | 007.8 | Passes: the check's three `./cook` steps, run on Linux in an empty home folder | They install, start, find, stop and no longer find the assistant. The check itself hasn't run: 007.10 |
+| 007.9 | Passes: a reader with only the README | All five questions of AC 21 answered: four in the README, the fifth one link away. What was unclear is in findings 11 to 16 |
+| 007.9 | Passes: run for real after the fixes, on Linux | After an update of mise, `./cook` lists only mise, 57 MB. `./cook stop` works with `.venv` moved away. The removal steps leave no mise, with two versions there |
+| 007.9 | Not tested | The README's download without git: the address answers only once the repository is public |
 
 Where each part of the old README went (AC 20):
 
@@ -129,3 +132,20 @@ Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipp
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | After an update of mise alone, `./cook` listed nearly everything as missing | Fixed in `9f1208f`: the earlier mise finds what is installed, so only mise is listed |
+| 2 | Python packages could be downloaded without being listed, when uv or Python changed too | Fixed in `9f1208f`: `./cook` lists them and asks a second time |
+| 3 | With the assistant on another port, `./cook` tried to start a second one and failed | Fixed in `85c77f2`: the port is recorded beside the process ID |
+| 4 | The Mac check's test passed with `make verify \|\| true` | Fixed in `1e2dec3`: each command must be a line of its own, with nothing that hides a failure |
+| 5 | "Nothing to install first" wasn't true of `git clone` | Fixed in `9d51546`: the README names the browser, and gives a download that needs no git |
+| 6 | `./cook stop` said "not running" while the assistant ran, with `.venv` gone | Fixed in `784b737` |
+| 7 | The removal steps left earlier versions of mise behind | Fixed in `9d51546`. A folder set with `MISE_DATA_DIR` or `XDG_DATA_HOME` isn't covered: a person who sets one knows where it is |
+| 8 | Decision 032 named a test that compares `./cook`'s list with what a session uses, and there was none | Fixed in `9f1208f`: the tests take the list of models from `voice/models.py` |
+| 9 | Pages that no longer matched: the diagram's text, and where the Homebrew steps are | Fixed in `9d51546`. The changelog's line on Macs is checked in 007.10 |
+| 10 | `MISE_DATA_DIR` starting with "~" made a folder of that name in the repo | Fixed in `9f1208f` |
+| 11 | README reader: what the removal steps delete was said only below them, and mise and uv weren't explained | Fixed in `9d51546` |
+| 12 | README reader: "On a Mac" with no warning, where Status says that it isn't tried | Fixed in `9d51546`: a link to Status beside it. 007.10 changes both |
+| 13 | README reader: Mealie wasn't explained, and the first sentence promised its recipes | Fixed in `9d51546` |
+| 14 | README reader: the guide didn't say how to contribute without write access | Fixed in `9d51546`: a fork, and an issue before anything large |
+| 15 | README reader: the README didn't say that the text of what is heard is saved | Fixed in `9d51546` |
+| 16 | README reader: decision 019 not marked as changed by 028, and "swaps in one file" against "a few places" | Second part fixed in `9d51546`. No change needed for 019: a record changed in part stays accepted, and its dated note names 028 |
+| 17 | README reader: terms such as "loopback" and "95th percentile" aren't explained | Skipped here: a later pass over all the documents links such terms to the glossary. Whisper and Piper are explained in `9d51546` |
