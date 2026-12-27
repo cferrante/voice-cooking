@@ -31,9 +31,8 @@ def check(what: str, passed: bool) -> None:
 
 
 def place(command: str) -> int:
-    """Where the first line that runs this command is, or -1."""
-    found = rf"(^|\s){re.escape(command)}(\s|$|\))"
-    return next((i for i, line in enumerate(commands) if re.search(found, line)), -1)
+    """Where the line that is exactly this command is, or -1: nothing around it can hide its failure."""
+    return commands.index(command) if command in commands else -1
 
 
 # YAML 1.1 reads the key `on` as true. With no value, pull_request has no branch or path filter.
@@ -41,25 +40,23 @@ check("it runs on every pull request and on nothing else", flow.get(True) == {"p
 check("it is one job, on an Apple-chip Mac", len(jobs) == 1 and job.get("runs-on") == "macos-26")
 check(
     "no step can be skipped, or fail unseen",
-    bool(steps) and not any(key in part for part in (job, *steps) for key in ("if", "continue-on-error")),
+    bool(steps) and not any(key in part for part in (job, *steps) for key in ("if", "continue-on-error", "shell"))
+    and not any("||" in line or line.startswith("set +e") for line in commands),
 )
 check("it stops after 15 minutes", 0 < job.get("timeout-minutes", 0) <= 15)
 check("it can only read the repo", flow.get("permissions") == {"contents": "read"} and "permissions" not in job)
+macos_only = "PATH=/usr/bin:/bin:/usr/sbin:/sbin"
 order = [
-    "./cook --yes",
-    "voice status",
-    "./cook stop",
+    f"{macos_only} ./cook --yes",
+    f"{macos_only} ./cook",
+    "out=$(.venv/bin/python -B -m voice status)",
+    f"out=$({macos_only} ./cook stop)",
     "brew install make bash jq",
     "make setup",
     "make verify",
 ]
 places = [place(command) for command in order]
-check(f"it runs, in order: {', '.join(order)}", -1 not in places and places == sorted(places))
-new_person = [line for line in commands[: place("brew install make bash jq")] if "./cook" in line]
-check(
-    "./cook runs with only what macOS has",
-    bool(new_person) and all("PATH=/usr/bin:/bin:/usr/sbin:/sbin" in line for line in new_person),
-)
+check(f"it runs, in order, each by itself: {'; '.join(order)}", -1 not in places and places == sorted(places))
 pinned = re.search(r"MISE_VERSION:-([\d.]+)", installer)
 mise = [step["with"]["version"] for step in steps if step.get("uses", "").startswith("jdx/mise-action@")]
 check("its mise is the version bin/mise fixes", pinned is not None and mise == [pinned[1]])
