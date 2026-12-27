@@ -66,7 +66,8 @@ The [roadmap](docs/roadmap.md) has every step, and the [changelog](CHANGELOG.md)
 
 Most of the downloads are in the shared folders of mise and uv, the two tools that `./cook` installs with. These steps
 delete this folder with its turn log, every tool that mise installed and no project uses now, and uv's cache. The tools
-your other projects use stay; uv downloads again what they need from its cache. From inside the folder, run:
+your other projects use stay, unless mise can't read a project's settings file; `mise install` in that project brings
+them back. uv downloads again what they need from its cache. From inside the folder, run:
 
 ```sh
 ./cook stop
