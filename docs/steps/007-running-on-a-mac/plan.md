@@ -51,7 +51,7 @@ How the step is built, part by part, before any row.
 | 007.8 | The Mac check, `.github/workflows/mac.yml` ([decision 034](../../decisions/034-mac-check-beside-linux.md)) | A test of the workflow file: it runs on every pull request and on nothing else, skips no path, has a time limit, and runs `./cook`, `status`, `./cook stop`, `make setup` and `make verify` (AC 13) | The test passes; breaks caught; the workflow lint and audit pass | ✅ |
 | 007.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants. A second reader, given only the README, answers the questions of criterion 21 | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome; every question answered from the README or one link away | ✅ |
 | 007.10 | The pull request opened, and both checks passing | The Mac check itself: its first run is expected to find faults that Linux can't show | Both checks pass on the same commit; the Mac's sizes are within 10% of the list (AC 1, 2, 8, 9, 13) | ✅ |
-| 007.11 | The developers' checks tried on a Mac without `make` or a newer `bash`, in a pull request that is closed without merging | None: a trial (AC 14) | Evidence lists each check as passing, or with what it needs | Not started |
+| 007.11 | The developers' checks tried on a Mac without `make` or a newer `bash`, in a pull request that is closed without merging | None: a trial (AC 14) | Evidence lists each check as passing, or with what it needs | ✅ |
 | 007.12 | A person new to the assistant sets it up from the README. If one is available, a person with a Mac uses it by voice | None: manual checks (AC 15, 16) | The time to the first spoken step in Evidence; the voice check's results, or the README says that this version hasn't been used by voice on a Mac | Not started |
 
 ## Evidence
@@ -101,6 +101,20 @@ problem was found goes in the commit body, not here.
 | 007.10 | Measured: sizes on the Mac, listed and real | Speech models 211 and 211.0 MB, mise 60 and 64.7, Python and uv 42 and 41.7. All within 10% |
 | 007.10 | Measured: time | 188 s on the Mac, of its 15 minutes, and 178 s on Linux. The first `./cook` took 11 s, on GitHub's network |
 | 007.10 | 5 fewer quick tests on the Mac than on Linux | Those that read `/proc`, which macOS lacks. The same checks run there through `lsof` |
+| 007.11 | Measured: each check of `make verify` by itself, on macOS 26 with its own `bash` 3.2.57, and a stand-in for `make` that always fails | 12 of 17 pass and 5 fail, as listed below. No failure comes from the older `bash`. What those 5 tests do after their call to `make` wasn't reached |
+
+What the developers' checks need on a Mac (AC 14):
+
+| Check | Without `make` or a newer `bash` |
+|---|---|
+| Setup: the tools and models through mise, the Python packages through uv | Passes |
+| Shell lint, secret scan, workflow lint, workflow audit | Pass |
+| Python: format, lint, types and both groups of tests | Pass |
+| The full `./cook` install | Passes |
+| `cook_test.sh`, `mac-check_test.sh`, `readme_test.sh` | Pass |
+| `makefile_test.sh` | Needs `make`: it tests the `Makefile` itself |
+| `py-setup_test.sh`, `voice-tools_test.sh` | Need `make`: they run `make setup` |
+| `py-check_test.sh`, `workflow-audit_test.sh` | Need `make`: they run the check through its target |
 
 Where each part of the old README went (AC 20):
 
@@ -128,6 +142,7 @@ Where each part of the old README went (AC 20):
 | 6 | 007.5: the full install is `scripts/cook-install-check`, not part of `scripts/cook_test.sh` | `make verify-fast` runs every `*_test.sh`, and this one downloads about 500 MB |
 | 7 | 007.5: a fix outside `./cook`, for computers with a web proxy | Without it, `./cook` fails there |
 | 8 | 007.6: "How a change is made" in `CONTRIBUTING.md` rewritten too: a short list first, then a heading for each topic. New: a small fix needs no spec or plan | It was hard to read for a new contributor, and asked for a spec and a plan even for a typo |
+| 9 | 007.11: the trial ran on a temporary branch, with no pull request | A pull request would also start both normal checks at each push. The results are under Evidence |
 
 ## Review findings
 
