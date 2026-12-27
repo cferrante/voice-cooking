@@ -2,11 +2,33 @@
 
 ## Getting started
 
-1. Install [mise](https://mise.jdx.dev) (`curl -fsSL https://mise.run | sh`), clone the
-   repo, then run `make setup`. It installs the tools `mise.toml` pins, from the downloads and
-   checksums in `mise.lock`; make's targets run those versions. To add or upgrade a tool,
-   change `mise.toml`, then run `mise lock --platform linux-x64` and commit both files.
-2. Run `make verify`. It should end with "verify: all checks passed".
+To run the assistant, `./cook` is enough. To change it:
+
+1. Install what `make setup` needs:
+
+   | System | Commands |
+   |---|---|
+   | Ubuntu | `sudo apt install git make jq curl` |
+   | A Mac with an Apple chip | `brew install make bash jq`, then `export PATH="$(brew --prefix)/opt/make/libexec/gnubin:$(brew --prefix)/bin:$PATH"` in each terminal, or once in `~/.zshrc`. The `make` and `bash` that macOS has are too old |
+   | Both | [mise](https://mise.jdx.dev): `curl -fsSL https://mise.run \| sh` |
+
+2. Clone the repo and run `make setup`. It installs the tools `mise.toml` pins, from the downloads
+   and checksums in `mise.lock`; make's targets run those versions.
+3. Run `make verify`. It should end with "verify: all checks passed". It downloads about 500 MB each
+   time, to test `./cook` from an empty home folder, and removes it again. `make verify-fast`, for
+   each commit, doesn't.
+
+### Changing a pinned version
+
+| To change | Do this |
+|---|---|
+| A tool or a speech model | Change `mise.toml`, run `mise lock --platform linux-x64,macos-arm64`, and commit both files. If a download's size changes by more than 10%, change it in `cook` too: `make verify` checks it |
+| A Python package | Change `pyproject.toml`, run `uv lock`, and commit both files |
+| mise itself | Run `mise generate install-script -V <version>`, put the result below the comment at the top of `bin/mise`, and set the same version in `.github/workflows/ci.yml`. A test fails when the two differ |
+
+mise has new versions most days, so not each one is taken. Update it when a
+[security notice](https://github.com/jdx/mise/security/advisories) affects the version in use, when
+a fix or a feature is needed, and before each version of this repo is released.
 
 ## How a change is made
 

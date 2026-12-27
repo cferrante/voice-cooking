@@ -6,14 +6,17 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Commands
 
+- `./cook`: installs what a session needs, after asking, and starts the voice agent; run again, it
+  installs only what is missing or has changed. `./cook stop` stops it. `./cook --yes` doesn't ask.
 - `python3 -B -m cooking [--log PATH]`: a session in text mode on the built-in recipe; the
   turn log goes to `--log`, else `TURN_LOG`, else `./turns.jsonl`.
 - `uv run --locked python -B -m voice start|status|stop`: the voice agent in the background,
   on `VOICE_PORT` (default 7890); its log is `.voice/agent.log`. `serve` is internal: `start`
   runs it.
 - `make setup`: once per clone; needs mise. Installs the tools `mise.toml` pins, from
-  `mise.lock` (a tool change: edit `mise.toml`, run `mise lock --platform linux-x64`,
-  commit both).
+  `mise.lock` (a tool change: edit `mise.toml`, run
+  `mise lock --platform linux-x64,macos-arm64`, commit both). On a Mac, and to update mise
+  itself: [CONTRIBUTING.md](CONTRIBUTING.md#getting-started).
 - `make verify-fast`: lint and the repo's own shell tests, `TEST_JOBS` at once (default one
   per core). Run it before each commit; it must pass.
 - `make py-check`: the Python check, part of `verify-fast` through `repo.mk`: runs
@@ -21,8 +24,8 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Python tools: a change to `pyproject.toml`'s `dev` group needs `uv lock`; commit both.
   `make setup` makes `.venv` from `uv.lock`.
 - `make verify`: adds the full-history secret scan, workflow lint and audit (zizmor), and the tests marked
-  `model`, which load a speech model (`mise run py:test-models`). CI runs it; run it before
-  a pull request.
+  `model`, which load a speech model (`mise run py:test-models`), and a full `./cook` install in an
+  empty home folder, which downloads about 500 MB each time. CI runs it; run it before a pull request.
 - This repo's own targets go in `repo.mk` (`REPO_CHECKS += <target>` adds one to
   `verify-fast`, `REPO_SHELL_FILES += <path>` lints another script); the `Makefile` holds
   only the common targets and isn't edited.
@@ -44,7 +47,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 | Every step moves the current milestone's outcome; a tooling-only step names the step that needs it | Branch review compares the step's outcome with its milestone row |
 | A Mealie convention arrives only in the step that [decision 002](docs/decisions/002-mealie-conventions-when-needed.md) names as its trigger, or by a record that changes the trigger | Branch review compares the diff with decision 002's table and notes |
 | Existing code changes step by step; a restart needs its own decision record | Branch review flags a rewrite with no record |
-| Every tool a step adds is installed by `make setup`; no step adds a separate setup command | Branch review checks the diff's new tools against the `setup` target |
+| Every tool a step adds is installed by `make setup`. `./cook` installs only a part of it, from the same lock files; no step adds another setup command | Branch review checks the diff's new tools against the `setup` target, and against `./cook` if a session needs them |
 | README "Status" says what is built, in progress and planned | Branch review compares it with the roadmap; each step's closing commit updates it |
 
 ## Gotchas

@@ -12,6 +12,11 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ### Added
 
+- **Setup:** `./cook` installs the assistant and starts it, with nothing to install first. It shows the size of
+  each download and asks. `./cook stop` stops the assistant
+  ([#11](https://github.com/cferrante/voice-cooking/pull/11))
+- **Mac:** the assistant can be installed on a Mac with an Apple chip
+  ([#11](https://github.com/cferrante/voice-cooking/pull/11))
 - **Questions:** many questions the assistant can't answer now get "I didn't understand that question.", by
   voice too, where there was silence. Some still get none, such as "How hot should the pan be?" By voice,
   the reply waits until the one playing ends
@@ -36,6 +41,12 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ### Fixed
 
+- **Stopping:** `stop` and `status` find the assistant on a Mac. Before, they said "not running" while it ran
+  ([#11](https://github.com/cferrante/voice-cooking/pull/11))
+- **Stopping:** `stop` no longer ends another program whose command holds the words "voice" and "serve"
+  ([#11](https://github.com/cferrante/voice-cooking/pull/11))
+- **Starting:** the assistant starts on a computer that uses a web proxy. Before, it said that it didn't start
+  ([#11](https://github.com/cferrante/voice-cooking/pull/11))
 - **Quantities:** "How much butter do I put in?" now gets "I didn't understand that question." Before, it got
   "The recipe doesn't say how much of that.", which was false. "How much butter?" gets the amount, as before
   ([#9](https://github.com/cferrante/voice-cooking/pull/9))
