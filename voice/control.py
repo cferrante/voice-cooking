@@ -24,6 +24,7 @@ DEFAULT_STATE_DIR = ".voice"
 START_TIMEOUT_S = 30.0
 STOP_TIMEOUT_S = 10.0
 ROOT = Path(__file__).resolve().parent.parent
+SERVE = ["-m", "voice", "serve"]  # how the agent's command line ends
 
 
 class SettingError(ValueError):
@@ -65,14 +66,22 @@ def answers(port: int) -> bool:
         return False
 
 
+def is_agent(pid: int) -> bool:
+    """Whether this process is running the agent. `ps` is on Linux and macOS alike; one that has
+    ended has no command line there, even before its parent collects it."""
+    listed = subprocess.run(
+        ["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, text=True, check=False
+    )
+    return listed.stdout.split()[-len(SERVE) :] == SERVE
+
+
 def agent_pid(state: Path) -> int | None:
     """The recorded process ID, if that process is still this agent; a stale record reads None."""
     try:
         pid = int((state / "agent.pid").read_text())
-        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
     except OSError, ValueError:
         return None
-    return pid if b"voice" in cmdline and b"serve" in cmdline else None
+    return pid if is_agent(pid) else None
 
 
 def start(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
@@ -92,7 +101,7 @@ def start(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
     log = state / "agent.log"
     with log.open("ab") as log_file:
         agent = subprocess.Popen(
-            [sys.executable, "-B", "-m", "voice", "serve"],
+            [sys.executable, "-B", *SERVE],
             cwd=ROOT,
             env=dict(environ),
             stdin=subprocess.DEVNULL,
@@ -121,9 +130,9 @@ def stop(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
         return 0
     os.kill(pid, signal.SIGTERM)
     deadline = time.monotonic() + STOP_TIMEOUT_S
-    while Path(f"/proc/{pid}").exists() and time.monotonic() < deadline:
+    while is_agent(pid) and time.monotonic() < deadline:
         time.sleep(0.1)
-    if Path(f"/proc/{pid}").exists():
+    if is_agent(pid):
         os.kill(pid, signal.SIGKILL)
     out.write(f"voice: stopped (pid {pid})\n")
     return 0

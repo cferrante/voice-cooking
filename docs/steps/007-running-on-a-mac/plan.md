@@ -40,7 +40,7 @@ How the step is built, part by part, before any row.
 
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
-| 007.1 | Start, stop and status find the agent through `ps` | `tests/test_voice_control.py`, with `/proc` hidden: `status` says "running", `stop` ends the process and frees the port, and a recorded ID that now belongs to another program is left alone (AC 8, 9, 10) | Tests pass with and without `/proc`; breaks caught: the check that the process is the agent, and the wait for its end | Not started |
+| 007.1 | Start, stop and status find the agent through `ps` | `tests/test_voice_control.py`, with `/proc` hidden: `status` says "running", `stop` ends the process and frees the port, and a recorded ID that now belongs to another program is left alone (AC 8, 9, 10) | Tests pass with and without `/proc`; breaks caught: the check that the process is the agent, and the wait for its end | ✅ |
 | 007.2 | The repo's own tests can run on a Mac | `scripts/voice-tools_test.sh` checks the lock entry of the system it runs on, and that every tool has one for both systems: fails today, with no Mac entries. The connection helpers' reading of `lsof` output, from a sample | `mise.lock` has both entries for each tool, with the Linux ones unchanged; `make verify` passes on Linux; one break caught for each | Not started |
 | 007.3 | `bin/mise` | `scripts/cook_test.sh`: the script is there, can be run, fixes one version, and holds a checksum for each of the two systems | Tests pass; with a checksum changed in a copy, it refuses the download; run for real in an empty home folder on Linux | Not started |
 | 007.4 | `./cook` checks the system, lists the sizes and asks | `scripts/cook_test.sh`: the list matches the spec's, with parts that add up to the total; no, or Enter alone, asks for nothing to be downloaded; with no terminal it names `--yes`; another system is refused; the sizes of the Python packages match `uv.lock` (AC 2, 3, 4, 12) | Tests pass; one break caught for each | Not started |
@@ -63,6 +63,10 @@ problem was found goes in the commit body, not here.
 |---|---|---|
 | Before the plan | Measured: Apple-chip entries | `mise lock` with both systems found one for each of the 7 tools that differ by system, and left the Linux entries unchanged (2026-12-27, in a copy) |
 | Before the plan | Measured: `ps` | On Linux it gives the command line of a running process, and fails for one that has ended |
+| 007.1 | Failed first | With `/proc` hidden, `status` didn't find the running agent. With it there, `stop` ended another program whose command line held the words "voice" and "serve": a fault on Linux too |
+| 007.1 | Passed first time | A process that ended but wasn't collected reads as "not running", as it did before |
+| 007.1 | Break: *any command line holding both words counts as the agent* | Caught: the other program was ended |
+| 007.1 | Break: *`stop` doesn't wait for the end* | Caught: the port was still in use |
 
 ## Deviations
 
