@@ -20,6 +20,9 @@ Updated again 2026-12-13: with LiveKit replaced ([decision 016](016-pipecat-over
 server and `livekit-client` are no longer pinned; the page is this repo's own plain
 JavaScript, so the speech model files are the only downloads pinned this way.
 
+Updated 2026-12-27: changed in part by [032](032-one-command-to-install-and-start.md). `make setup` is no longer the
+only setup command: `./cook` installs the models too, from the same pins and checksums.
+
 ## Why
 
 | Driver | What it means for this decision |

@@ -21,10 +21,10 @@ something, the spec approved before any code. This page and the step folders mus
 | 004 | M2 | [Shared build and contribution files](steps/004-shared-files/) | Done |
 | 005 | M2 | [Truthful replies](steps/005-truthful-replies/) | Done |
 | 006 | M2 | [A microphone that isn't heard](steps/006-microphone-not-heard/) | Done |
+| 007 | M2 | [Running on a Mac](steps/007-running-on-a-mac/) | In progress |
 
 ## Next
 
-- Running on a Mac: a new person with an Apple-chip Mac installs one tool and runs one command,
-  which says how much it will download before it starts. Linux works the same way.
+Not chosen yet.
 
 M1 ran end to end by voice in step 003. The rest of M2 is broken into steps as these finish.

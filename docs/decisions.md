@@ -86,3 +86,6 @@ Every record in number order, including those superseded.
 | 029 | The agent measures the microphone's level, with voice detection's own measure | Accepted | [029](decisions/029-agent-measures-microphone-level.md) |
 | 030 | Voice detection's volume limit is set by a reading from a real microphone | Accepted | [030](decisions/030-volume-limit-from-real-microphone.md) |
 | 031 | The browser's automatic volume stays on | Accepted | [031](decisions/031-browser-automatic-volume-stays-on.md) |
+| 032 | One command, `./cook`, installs and starts the assistant | Accepted | [032](decisions/032-one-command-to-install-and-start.md) |
+| 033 | The repo holds mise's own install script | Accepted | [033](decisions/033-mise-installed-by-its-own-script.md) |
+| 034 | A Mac check runs beside the Linux one | Accepted | [034](decisions/034-mac-check-beside-linux.md) |
