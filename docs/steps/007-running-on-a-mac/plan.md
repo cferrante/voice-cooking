@@ -47,7 +47,7 @@ How the step is built, part by part, before any row.
 | 007.4 | `./cook` checks the system, lists the sizes and asks | `scripts/cook_test.sh`: the list matches the spec's, with parts that add up to the total; no, or Enter alone, asks for nothing to be downloaded; with no terminal it names `--yes`; another system is refused; the sizes of the Python packages match `uv.lock` (AC 2, 3, 4, 12) | Tests pass; one break caught for each | ✅ |
 | 007.5 | `./cook` installs and starts; `./cook stop` stops | `scripts/cook_test.sh`: only what a session needs is installed; a second run installs nothing and needs no network, after `./cook` and after `make setup`; a running assistant is left as it is; a failed download starts nothing, and the next run completes; after a changed pin, only that part is listed and installed; `./cook stop` twice changes nothing the second time; another mise, and its tools, are untouched; `wget` is enough without `curl` (AC 1, 5, 6, 7, 11, 17, 22) | Tests pass; one break caught for each; in `make verify`, one full install in an empty home folder starts the assistant, and its sizes are within 10% of the list | ✅ |
 | 007.6 | The rule in `AGENTS.md`, and the setup steps in `CONTRIBUTING.md`, for both systems; the lock command names both; the changelog | None: text only | The link and wording checks pass; each command was run as written on Linux | ✅ |
-| 007.7 | The README reorganised, saying that `./cook` is safe to run again, with its details moved to `docs/using.md` and `docs/turn-log.md`, and two or three screenshots | None for the text. A check that the README has at most 90 lines, with `./cook` and a screenshot in the first 40 (AC 19) | The check passes; every part of the old README has one new place, or a reason why it is gone (AC 20); the steps to remove the install were followed, with another project's tools still there after (AC 18); nothing private shows in a screenshot | Not started |
+| 007.7 | The README reorganised, saying that `./cook` is safe to run again, with its details moved to `docs/using.md` and `docs/turn-log.md`, and two or three screenshots | None for the text. A check that the README has at most 90 lines, with `./cook` and a screenshot in the first 40 (AC 19) | The check passes; every part of the old README has one new place, or a reason why it is gone (AC 20); the steps to remove the install were followed, with another project's tools still there after (AC 18); nothing private shows in a screenshot | ✅ |
 | 007.8 | The Mac check, `.github/workflows/mac.yml` ([decision 034](../../decisions/034-mac-check-beside-linux.md)) | A test of the workflow file: it runs on every pull request and on nothing else, skips no path, has a time limit, and runs `./cook`, `status`, `./cook stop`, `make setup` and `make verify` (AC 13) | The test passes; breaks caught; the workflow lint and audit pass | Not started |
 | 007.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants. A second reader, given only the README, answers the questions of criterion 21 | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome; every question answered from the README or one link away | Not started |
 | 007.10 | The pull request opened, and both checks passing | The Mac check itself: its first run is expected to find faults that Linux can't show | Both checks pass on the same commit; the Mac's sizes are within 10% of the list (AC 1, 2, 8, 9, 13) | Not started |
@@ -86,6 +86,25 @@ problem was found goes in the commit body, not here.
 | 007.5 | Tested with stand-ins only | A changed pin (AC 22), and another version of mise already installed (AC 17) |
 | 007.6 | Passes: each new command, as written on Linux | `make setup` in a fresh copy, and `make verify` in 137 s. The two lock commands leave both lock files as they are, and the mise command gives the script in `bin/mise` again. The Homebrew line isn't tested: 007.10 |
 | 007.6 | To check in 007.10 | The changelog links pull request 11, the next number: it isn't open yet |
+| 007.7 | Failed first | `scripts/readme_test.sh` on the old README: 162 lines, and neither `./cook` nor a picture in the first 40 |
+| 007.7 | Break: *91 lines; `./cook` moved down; a picture that doesn't exist* | Each caught |
+| 007.7 | Passes: the README's steps to remove the install, run as printed beside another project that also uses uv | The folder, mise, Python and the models are gone; the other project's tools, uv included, still run |
+| 007.7 | Measured: the pictures | Taken from the real page in Chrome, with recorded speech in place of a microphone and a made-up microphone name. Nothing private shows |
+| 007.7 | To check in 007.10 | The README says "not tried on a Mac yet" |
+
+Where each part of the old README went (AC 20):
+
+| Part of the old README | Now in |
+|---|---|
+| What it is, and for whom | `README.md`, the start |
+| Status | `README.md`, by outcome. Which step built what: `docs/roadmap.md` |
+| Text mode, and the table of commands | `docs/using.md`, "By typing" and "Commands"; the three most used in `README.md` |
+| By voice: starting, behaviour, settings | `docs/using.md`; starting in `README.md`, through `./cook` |
+| If you aren't heard | `docs/using.md`, with a picture |
+| The turn log | `docs/turn-log.md` |
+| How it behaves | `docs/using.md`, "By voice". Two rows are gone, since other lines there say the same: the fixed reply to anything else, and one machine at no cost |
+| Not planned | `README.md`, "What it can't do" |
+| Getting started | `CONTRIBUTING.md`, "Getting started" |
 
 ## Deviations
 

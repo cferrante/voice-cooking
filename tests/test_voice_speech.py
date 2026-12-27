@@ -12,7 +12,7 @@ from voice.interfaces import Synthesizer, Transcriber
 
 pytestmark = pytest.mark.model
 
-# Every form text mode accepts (the README's command table), with the action it must reach.
+# Every form text mode accepts (the command table in docs/using.md), with the action it must reach.
 FORMS = [
     ("next", "next"),
     ("next step", "next"),

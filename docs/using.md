@@ -1,0 +1,119 @@
+# Using the assistant
+
+What it accepts, how it behaves, and what to do when something goes wrong. To install and start it, see the
+[README](../README.md#run-it).
+
+## Commands
+
+| Command | Forms accepted | Reply |
+|---|---|---|
+| Next | `next`, `next step` | The next step; on the last step, says so |
+| Back | `back`, `go back`, `previous` | The step before; on the first step, says so |
+| Repeat | `repeat`, `repeat that`, `again` | The current step again |
+| Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The recipe's own line for a listed ingredient |
+| Timer | `start the timer`, `set a timer` | Starts the one timer for the current step, as long as the step says; a range times its shorter end. On a step with no time, or while a timer runs, says so |
+| A question it can't answer | `how much flour?`, when the recipe lists no flour | "I didn't find that ingredient." |
+| | `how many eggs do I use?`, `how much butter do I put in?` | "I didn't understand that question." |
+| Anything else | | "I can't do that yet." By voice, silence |
+
+A question is a sentence, or part of one, that starts with a word such as "how", "what", "can" or "is", and
+holds "I" or the name of a listed ingredient. A short "how much flour?" counts too. Fixed rules decide this,
+so some real questions are missed: "How hot should the pan be?" is one
+([decision 028](decisions/028-questions-answered-by-rule-and-wait.md)).
+
+Type one command on each line: a line counts as a command only when it holds nothing else. "Next. How much
+flour?", typed as one line, answers the question and stays on the same step; [by voice](#by-voice), the
+command wins.
+
+Case, surrounding spaces and trailing punctuation are ignored.
+
+The timer takes only the two forms speech-to-text hears reliably: "start timer" is often heard
+as "Star Timer" ([decision 024](decisions/024-timer-started-by-command.md)).
+
+## By voice
+
+`./cook` starts a voice agent in the background, which serves a page to the browser on the same machine. The first
+connection loads the speech models, a few seconds; then the recipe's start is spoken. The page shows the current
+step and the timer with the step it came from, and lists what was heard and the reply.
+
+| Behaviour | Detail |
+|---|---|
+| Commands and questions get a reply | Other speech in the room is ignored, and logged as `unknown`; a command within it is still answered. A few background questions, such as "How do I look?", get a short reply by mistake |
+| A command wins over a question | "Next. How much flour?" moves to the next step, and the question goes unanswered |
+| A command said over a reply stops it | Other speech doesn't |
+| A question said over a reply waits | It is answered when that reply ends. Only the newest question waits, and a command or the timer's end drops it |
+| The timer's end is spoken when it comes | Even over a reply, which stops; a command said over the announcement stops it in turn |
+| Nothing leaves the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the loopback address only and accepts only its own page. No outside connection was seen during a session ([decision 021](decisions/021-onnxruntime-telemetry-off.md) turns off a library's telemetry) |
+| A reply starts about 2 s after the cook stops | Median 2.01 s, 95th percentile 2.45 s, over 23 spoken commands on Ubuntu 26.04, x86-64, 8 cores; 0.8 s of it is the silence that ends an utterance |
+
+Its replies keep to these rules:
+
+| Rule | Example |
+|---|---|
+| Answers come only from the recipe, quoting the line used | "How much butter?" gets "The recipe says: 2 tablespoons butter." |
+| It says only what it knows, and doesn't guess | "How much butter do I put in?" gets "I didn't understand that question.", since butter is in the recipe |
+| Code changes the session, never a model | One "next" moves exactly one step |
+
+## If you aren't heard
+
+<img src="images/microphone-not-heard.png" width="480" alt="The page saying that it can't hear anything from the microphone, with an empty level bar">
+
+The page names the microphone in use and shows its level as a bar. Your voice must stay past the mark for a
+moment to be heard.
+
+| What the page shows | What to do |
+|---|---|
+| Another microphone is named | Choose the right one in the browser's microphone settings, then reload the page. Plugging in earphones doesn't always switch to them |
+| "I can't hear anything from the microphone…" | Check that the microphone named on the page isn't muted |
+| "I can hear speech, but it's too quiet for me…", or the bar stops short of the mark | Move closer, or turn up that microphone's input volume |
+| "The microphone was disconnected." | Plug it back in, or choose another, and press **Start**. The recipe starts again at step 1 |
+
+The browser may change the system's input volume during a session, and it can stay changed after **Stop**.
+
+## By typing
+
+Text mode needs only Python 3.14 and downloads nothing. After `./cook` has installed it, that is `.venv/bin/python`:
+
+```sh
+.venv/bin/python -B -m cooking
+```
+
+Type one command on each line; Ctrl-D ends the session. It can also read the commands from a file, and `--log` says
+where the turn log goes:
+
+```sh
+.venv/bin/python -B -m cooking --log /tmp/t.jsonl < script.txt
+```
+
+`-B` keeps Python from writing compiled files into the source folders. Text mode waits for you to type, so a timer
+that has ended is told before the reply to the next line typed.
+
+## Settings and the agent's own commands
+
+| Setting | Default | What it sets |
+|---|---|---|
+| `VOICE_PORT` | 7890 | The port of the page: `VOICE_PORT=7900 ./cook` |
+| `VOICE_STATE_DIR` | `.voice/` | The folder for the agent's process ID and its log, `agent.log` |
+| `TURN_LOG` | `./turns.jsonl` | The [turn log](turn-log.md) |
+
+`./cook` runs the agent's own commands:
+
+| Command | Prints |
+|---|---|
+| `.venv/bin/python -B -m voice start` | `voice: serving http://localhost:7890 (pid N)`. It needs mise on the `PATH`, as after `make setup`, and refuses, naming what's missing, until the speech models are installed |
+| `.venv/bin/python -B -m voice status` | `voice: running at http://localhost:7890 (pid N)`, or `voice: not running` |
+| `.venv/bin/python -B -m voice stop` | `voice: stopped (pid N)`, or `voice: not running` |
+
+## Changing a speech model
+
+Each speech library is behind a small interface, so a change stays in a few places
+([decision 017](decisions/017-voice-parts-behind-own-interfaces.md)):
+
+| Change | What it takes |
+|---|---|
+| Another size of Whisper, in the same format | The addresses in `mise.toml`, the lock file, and the names and sizes in `voice/models.py` and `cook` |
+| Another speech engine | The same, and a new module like `voice/stt_whisper.py` or `voice/tts_piper.py`, with its package in `pyproject.toml` |
+
+Then `make verify` runs the speech tests on it. A larger model may hear more and reply later: Whisper `small.en` is
+486 MB, where the `base.en` in use is 148 MB ([decision 010](decisions/010-local-speech-in-process.md)). The
+speech tests have been run only with `base.en`.
