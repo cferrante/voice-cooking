@@ -125,6 +125,7 @@ problem was found goes in the commit body, not here.
 | 006.9 | Break: *any moment of speech restarts the 10 s; quiet speech never does* | 2 failed; 3 failed |
 | 006.9 | Break: *an error ends the task; isn't logged; is logged every time* | 2, 2 and 1 failed |
 | 006.9 | Break: *the limit written in; silence during a reply not counted; the level task left running* | 1 failed for each |
+| 006.6 | Measured: first unplugging, a real microphone | 2026-12-26: Chrome reported it at once and the session stopped, but the message was missed, on the small line under the title. It now shows in large type with the other microphone messages, and the check is repeated |
 
 ## Deviations
 

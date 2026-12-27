@@ -99,7 +99,7 @@ moment to be heard.
 | Another microphone is named | Choose the right one in the browser's microphone settings, then reload the page. Plugging in earphones doesn't always switch to them |
 | "I can't hear anything from the microphone…" | Check that the microphone named on the page isn't muted |
 | "I can hear speech, but it's too quiet for me…", or the bar stops short of the mark | Move closer, or turn up that microphone's input volume |
-| "The microphone was disconnected." | Plug it back in and press **Start** |
+| "The microphone was disconnected." | Plug it back in, or choose another, and press **Start**. The recipe starts again at step 1 |
 
 The browser may change the system's input volume during a session, and it can stay changed after **Stop**.
 
