@@ -50,7 +50,7 @@ How the step is built, part by part, before any row.
 | 007.7 | The README reorganised, saying that `./cook` is safe to run again, with its details moved to `docs/using.md` and `docs/turn-log.md`, and two or three screenshots | None for the text. A check that the README has at most 90 lines, with `./cook` and a screenshot in the first 40 (AC 19) | The check passes; every part of the old README has one new place, or a reason why it is gone (AC 20); the steps to remove the install were followed, with another project's tools still there after (AC 18); nothing private shows in a screenshot | ✅ |
 | 007.8 | The Mac check, `.github/workflows/mac.yml` ([decision 034](../../decisions/034-mac-check-beside-linux.md)) | A test of the workflow file: it runs on every pull request and on nothing else, skips no path, has a time limit, and runs `./cook`, `status`, `./cook stop`, `make setup` and `make verify` (AC 13) | The test passes; breaks caught; the workflow lint and audit pass | ✅ |
 | 007.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants. A second reader, given only the README, answers the questions of criterion 21 | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome; every question answered from the README or one link away | ✅ |
-| 007.10 | The pull request opened, and both checks passing | The Mac check itself: its first run is expected to find faults that Linux can't show | Both checks pass on the same commit; the Mac's sizes are within 10% of the list (AC 1, 2, 8, 9, 13) | Not started |
+| 007.10 | The pull request opened, and both checks passing | The Mac check itself: its first run is expected to find faults that Linux can't show | Both checks pass on the same commit; the Mac's sizes are within 10% of the list (AC 1, 2, 8, 9, 13) | ✅ |
 | 007.11 | The developers' checks tried on a Mac without `make` or a newer `bash`, in a pull request that is closed without merging | None: a trial (AC 14) | Evidence lists each check as passing, or with what it needs | Not started |
 | 007.12 | A person new to the assistant sets it up from the README. If one is available, a person with a Mac uses it by voice | None: manual checks (AC 15, 16) | The time to the first spoken step in Evidence; the voice check's results, or the README says that this version hasn't been used by voice on a Mac | Not started |
 
@@ -97,6 +97,10 @@ problem was found goes in the commit body, not here.
 | 007.9 | Passes: a reader with only the README | All five questions of AC 21 answered: four in the README, the fifth one link away. What was unclear is in findings 11 to 16 |
 | 007.9 | Passes: run for real after the fixes, on Linux | After an update of mise, `./cook` lists only mise, 57 MB. `./cook stop` works with `.venv` moved away. The removal steps leave no mise, with two versions there |
 | 007.9 | Not tested | The README's download without git: the address answers only once the repository is public |
+| 007.10 | Passed first time: the Mac check, macOS 26 on an Apple chip, and the Linux one, both on `c5b1516` | Its log shows that the work was done: `./cook` installs and starts with macOS's own `bash`, a second run leaves the same process, `status` finds it, `stop` ends it. Then 486 quick tests, 42 with a speech model, and the full install |
+| 007.10 | Measured: sizes on the Mac, listed and real | Speech models 211 and 211.0 MB, mise 60 and 64.7, Python and uv 42 and 41.7. All within 10% |
+| 007.10 | Measured: time | 188 s on the Mac, of its 15 minutes, and 178 s on Linux. The first `./cook` took 11 s, on GitHub's network |
+| 007.10 | 5 fewer quick tests on the Mac than on Linux | Those that read `/proc`, which macOS lacks. The same checks run there through `lsof` |
 
 Where each part of the old README went (AC 20):
 

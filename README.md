@@ -10,7 +10,7 @@ recipe built in; the next ones are to come from [Mealie](https://mealie.io), a r
 
 ## Run it
 
-On a Mac with an Apple chip ([not tried yet](#status)), or Linux on a 64-bit Intel or AMD processor, with Chrome or Edge:
+On a Mac with an Apple chip, or Linux on a 64-bit Intel or AMD processor, with Chrome or Edge:
 
 ```sh
 git clone https://github.com/cferrante/voice-cooking.git
@@ -19,7 +19,7 @@ cd voice-cooking
 ```
 
 1. `./cook` installs everything else it needs. First it lists what it will download and asks: about 435 MB on a Mac,
-   or 500 MB on Linux. Unpacked, the Linux install takes about 1.3 GB of disk space; a Mac's isn't measured yet.
+   or 500 MB on Linux.
 2. Open the address it prints in Chrome or Edge, press **Start** and allow the microphone.
 3. When you have finished, press **Stop**, then run `./cook stop`: the assistant runs in the background until then.
 
@@ -56,7 +56,7 @@ isn't committed with a change. [The turn log](docs/turn-log.md) says what it hol
 |---|---|
 | One recipe by voice in the browser, or by typing, with one timer | Built |
 | Honest replies when it doesn't know, and help when the microphone isn't heard | Built |
-| Running on a Mac with one command | In progress: not tried on a Mac yet |
+| Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet |
 | Recipes from Mealie, and more than one timer | Planned |
 
 The [roadmap](docs/roadmap.md) has every step, and the [changelog](CHANGELOG.md) what changed in each version.

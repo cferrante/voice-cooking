@@ -21,7 +21,7 @@ through it, at the version it fixes: 2026.12.17, the one CI uses.
 
 | Driver | What it means for this decision |
 |---|---|
-| Nothing to install first | The script downloads mise the first time and runs it. Tried 2026-12-27 on Linux in an empty home folder, with `curl` and with only `wget`: about 2 s the first time, 0.01 s after. Not tried on a Mac |
+| Nothing to install first | The script downloads mise the first time and runs it. Tried 2026-12-27 on Linux in an empty home folder, with `curl` and with only `wget`: about 2 s the first time, 0.01 s after. It also works on a Mac, in the check of [decision 034](034-mac-check-beside-linux.md) |
 | Checked before it runs | The script holds the version and a SHA-256 for each system, Apple-chip Macs included |
 | Any mise already installed doesn't matter | An older mise may not read a lock file that a newer one wrote (a note in Mealie's `mise.toml`, read 2026-12-27, which helped here). This repo depends on its lock file, so it fixes the version too |
 | No known security notice | 2026.12.17 is the first version that fixes the two notices mise published on 2026-12-24 (GHSA-88vw-p7pp-r9v8 and GHSA-6mpx-394w-6p3x). This repo uses neither feature they are about |
