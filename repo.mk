@@ -1,8 +1,5 @@
 # This repo's own checks, added to verify-fast (see the Makefile).
 
-# The one command that installs and starts the assistant (decision 032).
-REPO_SHELL_FILES += cook
-
 # The Python check (decision 004): ruff format and lint, mypy, then pytest, through the
 # py:check mise task, in the locked environment. It runs once the repo holds Python code.
 # No bytecode is written: a cached copy is trusted by source size and mtime to the second, so
@@ -20,6 +17,13 @@ verify: py-model-check
 .PHONY: py-model-check
 py-model-check:
 	@PYTHONDONTWRITEBYTECODE=1 mise run --quiet py:test-models
+
+# ./cook from an empty home folder (decision 032): it downloads about 500 MB and removes it again, so
+# it is in make verify, not in verify-fast.
+verify: cook-install-check
+.PHONY: cook-install-check
+cook-install-check:
+	@./scripts/cook-install-check
 
 # A security audit of the workflow files (decision 020), offline, so it needs no token: beside
 # the workflow lint in make verify.

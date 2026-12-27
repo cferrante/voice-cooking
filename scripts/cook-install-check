@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# ./cook for real (step 007, AC 1, 2, 5, 6, 7, 8 and 11): a copy of the repo and an empty home folder,
+# with nothing installed. It downloads about 500 MB, so make verify runs it and verify-fast
+# doesn't: verify-fast runs each file whose name ends in _test.sh.
+set -euo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+port=${COOK_TEST_PORT:-$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')}
+mkdir "$work/repo" "$work/home" "$work/offline"
+fails=0
+
+ok() { echo "ok   $1"; }
+fail() {
+  echo "FAIL $1"
+  tail -n 15 "$work/out"
+  fails=$((fails + 1))
+}
+check() { # check <what> <command...>
+  local what=$1
+  shift
+  if "$@"; then ok "$what"; else fail "$what"; fi
+}
+cook() { # cook <home> <NAME=value...> -- <option...>: ./cook as a new person runs it
+  local home=$1 settings=()
+  shift
+  while [ "$1" != -- ]; do
+    settings+=("$1")
+    shift
+  done
+  shift
+  rc=0
+  env -i HOME="$home" PATH=/usr/bin:/bin VOICE_PORT="$port" ${settings[@]+"${settings[@]}"} \
+    "$work/repo/cook" "$@" >"$work/out" 2>&1 </dev/null || rc=$?
+}
+cleanup() {
+  cook "$work/home" -- stop || true
+  rm -rf "$work"
+}
+trap cleanup EXIT
+answers() { curl -fs --max-time 5 "http://127.0.0.1:$port/health" >/dev/null; }
+recorded() { cat "$work/repo/.voice/agent.pid" 2>/dev/null || echo none; }
+# No server is there, so with these every download fails.
+offline=(HTTPS_PROXY=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9)
+
+# The files as they are in the working tree: what a clone of this change holds.
+(cd "$repo" && git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf -) | tar -xf - -C "$work/repo"
+
+cook "$work/offline" "${offline[@]}" -- --yes
+check "with no network it says what failed and starts nothing" \
+  test "$rc" -eq 1 -a "$(grep -c 'Installing mise failed' "$work/out")" -eq 1 -a "$(recorded)" = none
+
+cook "$work/home" -- --yes
+cp "$work/out" "$work/first"
+check "it installs and starts, from nothing" test "$rc" -eq 0
+check "the address it gives answers" answers
+check "it says how to stop" grep -q "./cook stop" "$work/out"
+pid=$(recorded)
+
+# Each size in the list is within 10% of the download's own.
+case "$(uname -s)" in Darwin) platform=macos-arm64 ;; *) platform=linux-x64 ;; esac
+if "$work/repo/.venv/bin/python" -I - "$work" "$platform" <<'EOF'; then
+import re
+import shutil
+import sys
+import tomllib
+import urllib.request
+from pathlib import Path
+
+work, platform = Path(sys.argv[1]), sys.argv[2]
+tools = tomllib.loads((work / "repo/mise.lock").read_text())["tools"]
+mise = re.search(r"MISE_VERSION:-([\d.]+)", (work / "repo/bin/mise").read_text())[1]
+kind = "zst" if shutil.which("zstd", path="/usr/bin:/bin") else "gz"
+urls = {
+    "Speech models": [t[0][f"platforms.{platform}"]["url"] for n, t in tools.items() if n.startswith("http:")],
+    "Python and uv": [tools[n][0][f"platforms.{platform}"]["url"] for n in ("python", "uv")],
+    "mise": [f"https://github.com/jdx/mise/releases/download/v{mise}/mise-v{mise}-{platform}.tar.{kind}"],
+}
+listed = {n: int(mb) for n, mb in re.findall(r"^  (\S.*?) +(\d+) MB  ", (work / "first").read_text(), re.M)}
+wrong = 0
+for name, parts in urls.items():
+    size = 0
+    for url in parts:
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as reply:
+            size += int(reply.headers["Content-Length"])
+    print(f"     {name}: listed {listed[name]} MB, is {size / 1e6:.1f} MB")
+    wrong += abs(listed[name] - size / 1e6) > 0.1 * size / 1e6
+sys.exit(wrong)
+EOF
+  ok "the listed sizes are within 10%"
+else
+  fail "the listed sizes are within 10%"
+fi
+
+tools=$(find "$work/home/.local/share/mise/installs" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | tr '\n' ' ')
+check "only the tools a session needs are installed ($tools)" test "$tools" = "http-piper-lessac-medium \
+http-piper-lessac-medium-config http-whisper-base-en-config http-whisper-base-en-model \
+http-whisper-base-en-tokenizer http-whisper-base-en-vocabulary python uv "
+check "the developers' packages aren't installed" \
+  test ! -e "$work/repo/.venv/bin/ruff" -a ! -e "$work/repo/.venv/bin/mypy" -a ! -e "$work/repo/.venv/bin/pytest"
+
+cook "$work/home" "${offline[@]}" --
+check "run again, it leaves the assistant as it is" test "$rc" -eq 0 -a "$(recorded)" = "$pid"
+
+cook "$work/home" -- stop
+if [ "$rc" -eq 0 ] && grep -q "stopped" "$work/out" && ! answers; then ok "it stops"; else fail "it stops"; fi
+cook "$work/home" -- stop
+check "stopped again, it says so" grep -q "not running" "$work/out"
+
+cook "$work/home" "${offline[@]}" --
+check "installed, it starts with no network" test "$rc" -eq 0
+check "and answers" answers
+
+[ "$fails" -eq 0 ]

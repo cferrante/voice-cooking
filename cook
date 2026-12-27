@@ -1,30 +1,43 @@
 #!/usr/bin/env bash
-# Installs the assistant and starts it (decision 032). Nothing is downloaded before a yes.
+# Installs the assistant and starts it, or stops it (decision 032). It can be run again at any time:
+# each run installs only what is missing or has changed. Nothing is downloaded before a yes.
 # It runs with the bash that macOS has, 3.2, and needs no other tool to be installed first.
 set -euo pipefail
 
 usage() {
-  echo "Usage: ./cook [--yes]"
+  echo "Usage: ./cook [--yes]   install what is missing, then start the assistant"
+  echo "       ./cook stop      stop the assistant"
   echo "  --yes   download and install without asking"
 }
 
-yes=false
+yes=false stop=false
 case "$#:${1:-}" in
   0:) ;;
   1:--yes) yes=true ;;
+  1:stop) stop=true ;;
   1:-h | 1:--help) usage && exit 0 ;;
   *) usage >&2 && exit 2 ;;
 esac
 
+cd "$(dirname "$0")"
+root=$PWD
+
+voice() { "$root/.venv/bin/python" -B -m voice "$@"; }
+
+if [ "$stop" = true ]; then
+  if [ -x .venv/bin/python ]; then voice stop; else echo "voice: not running"; fi
+  exit 0
+fi
+
 # The size of each download in MB, by system: the models from their servers, the Python packages
 # from uv.lock, the rest from their releases. A test compares the packages' size with uv.lock.
-models=211
+whisper_mb=148 piper_mb=63
 case "$(uname -s) $(uname -m)" in
-  "Darwin arm64") packages=122 mise=60 python_uv=42 ;;
+  "Darwin arm64") packages_mb=122 mise_mb=60 python_mb=27 uv_mb=15 ;;
   "Linux x86_64")
-    packages=178 mise=79 python_uv=54
+    packages_mb=178 mise_mb=79 python_mb=37 uv_mb=17
     # bin/mise takes a smaller archive where zstd can unpack it.
-    if command -v zstd >/dev/null; then mise=57; fi
+    if command -v zstd >/dev/null; then mise_mb=57; fi
     ;;
   *)
     echo "The assistant runs on a Mac with an Apple chip, and on Linux on a 64-bit Intel or AMD processor." >&2
@@ -33,17 +46,86 @@ case "$(uname -s) $(uname -m)" in
     ;;
 esac
 
-part() { printf '  %-21s %5s MB   %s\n' "$1" "$2" "$3"; }
+# Installing always uses the version of mise that bin/mise fixes, from mise's own folder. Settings
+# for another version don't count here, and this repo's mise.toml is trusted for this run only.
+# shellcheck disable=SC2016 # the text to find holds a literal ${
+version=$(sed -n 's/.*mise_version="${MISE_VERSION:-\([0-9.]*\)}".*/\1/p' bin/mise)
+data=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+unset MISE_VERSION
+export MISE_INSTALL_PATH="$data/bootstrap/mise-$version"
+export MISE_TRUSTED_CONFIG_PATHS="$root${MISE_TRUSTED_CONFIG_PATHS:+:$MISE_TRUSTED_CONFIG_PATHS}"
+
+# The assistant finds its speech models by running mise, so the PATH leads to the same one.
+use_own_mise() {
+  mise=$root/bin/mise
+  export PATH="$root/bin:$PATH"
+}
+
+# Until something has to be installed, a mise that is already there will do: after make setup,
+# nothing is missing.
+if [ -x "$MISE_INSTALL_PATH" ]; then use_own_mise; else mise=$(command -v mise || true); fi
+
+tools=()
+add_missing() { # add_missing <tool...>: notes those that aren't installed; false if all are
+  local tool found=1
+  for tool in "$@"; do
+    if [ -z "$mise" ] || ! "$mise" where "$tool" >/dev/null 2>&1; then
+      tools+=("$tool")
+      found=0
+    fi
+  done
+  return "$found"
+}
+
+packages() { # packages [--check]: the packages of uv.lock, leaving any developers' ones as they are
+  local uv python
+  uv=$("$mise" which uv) && python=$("$mise" which python) || return 1
+  UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT="$root/.venv" \
+    "$uv" sync --locked --no-dev --inexact --python "$python" "$@"
+}
+
+whisper=false piper=false python=false uv=false packages=false own_mise=false
+if add_missing http:whisper-base-en-{model,config,tokenizer,vocabulary}; then whisper=true; fi
+if add_missing http:piper-lessac-medium http:piper-lessac-medium-config; then piper=true; fi
+if add_missing python; then python=true; fi
+if add_missing uv; then uv=true; fi
+if [ "$python" = true ] || [ "$uv" = true ]; then
+  # Without them the packages can't be compared, only whether there are any.
+  if [ ! -x .venv/bin/python ]; then packages=true; fi
+elif ! packages --check --offline >/dev/null 2>&1; then
+  packages=true
+fi
+if [ "${#tools[@]}" -gt 0 ] || [ "$packages" = true ]; then
+  if [ ! -x "$MISE_INSTALL_PATH" ]; then own_mise=true; fi
+  install=true
+else
+  install=false
+fi
+
+total=0
+part() { # part <name> <MB> <what it does>
+  parts="${parts:-}$(printf '%s\t  %-21s %5s MB   %s' "$2" "$1" "$2" "$3")"$'\n'
+  total=$((total + $2))
+}
 
 list_parts() {
+  case "$whisper $piper" in
+    "true true") part "Speech models" $((whisper_mb + piper_mb)) "hear you (Whisper) and speak (Piper)" ;;
+    "true false") part "Speech model" "$whisper_mb" "hear you (Whisper)" ;;
+    "false true") part "Speech model" "$piper_mb" "speak (Piper)" ;;
+  esac
+  if [ "$packages" = true ]; then part "Python packages" "$packages_mb" "run the speech models and the page"; fi
+  if [ "$own_mise" = true ]; then part "mise" "$mise_mb" "installs the other parts"; fi
+  case "$python $uv" in
+    "true true") part "Python and uv" $((python_mb + uv_mb)) "run the assistant" ;;
+    "true false") part "Python" "$python_mb" "runs the assistant" ;;
+    "false true") part "uv" "$uv_mb" "installs the Python packages" ;;
+  esac
   echo "To run the assistant, this computer needs:"
   echo
-  part "Speech models" "$models" "hear you (Whisper) and speak (Piper)"
-  part "Python packages" "$packages" "run the speech models and the page"
-  part "mise" "$mise" "installs the other parts"
-  part "Python and uv" "$python_uv" "run the assistant"
+  printf '%s' "$parts" | sort -rn | sed 's/^[0-9]*.//' # largest first
   echo
-  part "Total, about" "$((models + packages + mise + python_uv))" "less if some of it is already installed"
+  printf '  %-21s %5s MB   %s\n' "Total, about" "$total" "less if some of it is already installed"
   echo
   echo "The speech models run on this computer: no account, no cost, and your voice stays here."
   echo "This repo is only about 1 MB."
@@ -68,7 +150,24 @@ agreed() {
   return 1
 }
 
-list_parts
-agreed || exit 1
-echo "./cook can't install yet."
-exit 1
+failed() { # failed <what>
+  echo >&2
+  echo "Installing $1 failed; the reason is above. Nothing was started." >&2
+  echo "What was installed is kept. To go on from there, run ./cook again." >&2
+  exit 1
+}
+
+if [ "$install" = true ]; then
+  list_parts
+  agreed || exit 1
+  if [ "$own_mise" = true ]; then
+    use_own_mise
+    "$mise" config ls >/dev/null || failed "mise" # bin/mise downloads it on its first use
+  fi
+  if [ "${#tools[@]}" -gt 0 ]; then "$mise" install --locked "${tools[@]}" || failed "the tools and speech models"; fi
+  packages --check --offline >/dev/null 2>&1 || packages || failed "the Python packages"
+  if voice status >/dev/null; then voice stop; fi # so that what was just installed is used
+fi
+
+if running=$(voice status); then echo "$running"; else voice start; fi
+echo "Open that address in Chrome or Edge, and press Start. To stop the assistant: ./cook stop"
