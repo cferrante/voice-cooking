@@ -11,6 +11,10 @@ went from 50 to 97, most likely moved by the browser's automatic volume
 ([decision 031](031-browser-automatic-volume-stays-on.md)). A rule for when the reading counts was added below,
 before any reading was taken.
 
+Updated 2026-12-27: the reading was taken, and the limit stays at 0.6. All ten commands were heard, at levels
+of 0.66 to 0.86, with the input volume still at 50 afterwards. It covers one person and one microphone, the
+one on a pair of wired earphones.
+
 ## Context
 
 [Voice detection](../glossary.md#voice-detection) ignores speech below a [volume limit](../glossary.md#volume-limit), and the limit in use is the framework's default,

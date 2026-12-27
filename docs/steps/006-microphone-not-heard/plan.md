@@ -1,6 +1,6 @@
 # Step 006: a microphone that isn't heard, plan
 
-Milestone: M2 · Step: 006 · Status: In progress
+Milestone: M2 · Step: 006 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
@@ -49,8 +49,8 @@ How the step is built, part by part, before any row.
 | 006.10 | The no-sound message shows only for complete silence, and never replaces the too-quiet message | `tests/test_microphone.py`: a minute with the level at zero and a trace of sound in each second shows nothing (AC 14); 5 s of exact zeros shows the message (AC 2); it clears after 5 s with a trace in every second, and stays if one second has none (AC 3); it waits while the too-quiet message shows (AC 2). `tests/test_voice_detector.py`: the real detector tells exact zeros from samples of 1 (AC 2, 14) | Tests pass; one break caught for each rule; with a real microphone, a quiet minute shows no message, and muting shows it after 5 s | ✅ |
 | 006.5 | README and changelog explain the bar and the messages, with a short table, "If you aren't heard": the bar doesn't move, another microphone is named, the bar stops short of the mark. It also says that the browser may change the input volume, and that it can stay changed after Stop | None: text only | The link, README and wording checks pass; each quoted message matches the code | ✅ |
 | 006.9 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings with its outcome. If row 006.7 moves the limit, that change is reviewed too | ✅ |
-| 006.6 | The microphone muted, turned down, left quiet for a minute, and unplugged; muted and left quiet again with background conversation and noise, simulated with a television | None: a manual check (AC 9, 10) | Each result in Evidence. If the quiet minute shows the no-sound message again, the rule changes in a new row | Not started |
-| 006.7 | The reading at an input volume of 50, set just before Start, with no background sound, and the limit it sets | None: a manual check (AC 12). If the limit moves, a test that 35 dB quieter speech is heard fails first | The ten levels, and the input volume before and after, in Evidence, the limit set by [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)'s rule, and its dated note added | Not started |
+| 006.6 | The microphone muted, turned down, left quiet for a minute, and unplugged; muted and left quiet again with background conversation and noise, simulated with a television | None: a manual check (AC 9, 10) | Each result in Evidence. If the quiet minute shows the no-sound message again, the rule changes in a new row | ✅ |
+| 006.7 | The reading at an input volume of 50, set just before Start, with no background sound, and the limit it sets | None: a manual check (AC 12). If the limit moves, a test that 35 dB quieter speech is heard fails first | The ten levels, and the input volume before and after, in Evidence, the limit set by [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)'s rule, and its dated note added | ✅ |
 
 ## Evidence
 
@@ -126,6 +126,10 @@ problem was found goes in the commit body, not here.
 | 006.9 | Break: *an error ends the task; isn't logged; is logged every time* | 2, 2 and 1 failed |
 | 006.9 | Break: *the limit written in; silence during a reply not counted; the level task left running* | 1 failed for each |
 | 006.6 | Measured: first unplugging, a real microphone | 2026-12-26: Chrome reported it at once and the session stopped, but the message was missed, on the small line under the title. It now shows in large type with the other microphone messages, and the check is repeated |
+| 006.6 | Passes | 2026-12-27, manual check with a real microphone: a quiet minute showed nothing, with a television on or off; muted, the no-sound message showed and went after unmuting, both times; a whisper at an input volume of 0 showed the too-quiet message, and "next" was answered once the volume was restored |
+| 006.6 | Passes | 2026-12-27, unplugged again: the message was seen, and Start began a new session with the built-in microphone, from step 1 |
+| 006.7 | Measured: ten commands at an input volume of 50, still 50 afterwards, so the reading counts | 2026-12-27, the microphone of a pair of wired earphones: 0.66, 0.72, 0.77, 0.77, 0.73, 0.80, 0.82, 0.82, 0.86 and 0.83. All ten were heard, so the limit stays at 0.6 and neither check at 0.4 is needed |
+| 006.7 | Measured: the replies | Nine of the ten got the right reply the first time. One "how much butter?" was heard, at 0.77, but misread and answered "I didn't find that ingredient."; said again, it was right, at 0.80 |
 
 ## Deviations
 

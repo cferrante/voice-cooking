@@ -20,7 +20,7 @@ something, the spec approved before any code. This page and the step folders mus
 | 003 | M1 | [One timer and the step page](steps/003-timer-and-step-page/) | Done |
 | 004 | M2 | [Shared build and contribution files](steps/004-shared-files/) | Done |
 | 005 | M2 | [Truthful replies](steps/005-truthful-replies/) | Done |
-| 006 | M2 | [A microphone that isn't heard](steps/006-microphone-not-heard/) | In progress |
+| 006 | M2 | [A microphone that isn't heard](steps/006-microphone-not-heard/) | Done |
 
 ## Next
 

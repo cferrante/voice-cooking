@@ -17,7 +17,7 @@ timer taken from the step's own words and a page showing the current step and th
 | A cooking session in text mode, on one recipe built in | Built (step 001) |
 | The same session by voice in the browser | Built (step 002) |
 | One timer, and a page showing the current step | Built (step 003) |
-| Version 1: one cook, one recipe, in the browser, with recipes from Mealie | In progress: the build and the guides are ready (step 004), and replies never claim more than is known (step 005). A page that shows when the microphone isn't heard and running on a Mac come next |
+| Version 1: one cook, one recipe, in the browser, with recipes from Mealie | In progress: the build and the guides are ready (step 004), replies never claim more than is known (step 005), and the page shows when the microphone isn't heard (step 006). Running on a Mac comes next |
 
 Where the work stands: [docs/roadmap.md](docs/roadmap.md).
 

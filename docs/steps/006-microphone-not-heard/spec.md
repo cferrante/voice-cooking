@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved
+Done
 
 Amended 2026-12-26: the no-sound message stays long enough to read (criterion 3), and the agent's log says
 when each message shows and clears (criterion 11). In a manual check, the message went before it could be read.
@@ -28,7 +28,7 @@ check, before wondering why a command got no answer.
 | Speech that is too quiet | When speech is [too quiet](../../glossary.md#too-quiet), recognised but not heard, the page says: "I can hear speech, but it's too quiet for me. Move closer, or turn up the microphone's input volume." |
 | Microphone lost | When the browser reports that the microphone has gone, such as one unplugged, the session stops and the page says so |
 | The agent's log | One line for each stretch of speech: its highest level, and whether it was heard. It holds no words. One line each time a message shows or clears, with the level at that moment |
-| Voice detection's volume limit | Stays at 0.6 until the bar works, then a reading from a real microphone decides whether it becomes 0.4 ([decision 030](../../decisions/030-volume-limit-from-real-microphone.md)) |
+| Voice detection's volume limit | Stays at 0.6: a reading from a real microphone, taken once the bar worked, gave no reason to lower it to 0.4 ([decision 030](../../decisions/030-volume-limit-from-real-microphone.md)) |
 | README | "By voice" explains the bar and the messages |
 
 ## Out of scope
@@ -87,7 +87,7 @@ check, before wondering why a command got no answer.
 | Background sound in the manual checks | A television stands in for the conversation, music and noise of a busy kitchen. It is easy to repeat, but its volume and content aren't fixed, so its results are observations, not exact measurements |
 | The browser may move the input volume | Measured 2026-12-26, Chrome on Windows: set to 50, the system's input volume was found at 97 during a session, with a television playing loud music. The browser's automatic volume, which the page asks for, is the likely cause. It stays on ([decision 031](../../decisions/031-browser-automatic-volume-stays-on.md)) |
 | What that limit costs today | Of 13 commands spoken by Piper ([decision 012](../../decisions/012-test-speech-made-by-piper.md)), 8 were detected at 30 [dB](../../glossary.md#decibel-db) quieter, 1 at 35 dB and none at 40 dB, while Whisper ([decision 010](../../decisions/010-local-speech-in-process.md)) read all 13 correctly (measured 2026-12-26, [decision 030](../../decisions/030-volume-limit-from-real-microphone.md)) |
-| What isn't measured yet | The level of a real voice through a browser, which also adjusts the volume itself. Criterion 12 measures it |
+| A real voice through a browser | Measured 2026-12-27 for criterion 12: ten commands at an input volume of 50 reached 0.66 to 0.86, and all ten were heard. One person, one microphone |
 | Downloads | None: no new package, model or tool |
 | Network | The level goes only to the page, over the WebSocket it already has ([decision 016](../../decisions/016-pipecat-over-websocket.md)), on the loopback address |
 | Tests | Every criterion not marked manual is a test in `make verify-fast`, or in `make verify` if it needs a speech model |
