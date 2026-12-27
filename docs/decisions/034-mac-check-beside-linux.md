@@ -32,7 +32,7 @@ the Linux one both pass.
 |---|---|
 | Money | None: GitHub's standard runners, Macs included, are free for public repositories (GitHub's billing page, read 2026-12-27) |
 | Time | A pull request waits for the slower of the two checks. To be measured on the first pull request that runs both |
-| Download | About 440 MB for `./cook`, then the developers' tools, on every run, since CI keeps no cache ([decision 022](022-ci-keeps-no-cache.md)) |
+| Download | About 435 MB for `./cook`, then the developers' tools, on every run, since CI keeps no cache ([decision 022](022-ci-keeps-no-cache.md)) |
 | What it can't show | No person speaks and there is no real microphone, so hearing a cook on a Mac stays a manual check |
 
 ## Options rejected

@@ -29,6 +29,7 @@ How the step is built, part by part, before any row.
 | By default, mise installs every pinned tool before it runs a task | 007.5: `./cook` runs no mise task, and names each tool it installs |
 | `uv sync` without the developers' group removes those packages from a `.venv` that `make setup` made | 007.5: nothing is installed when nothing is missing, and packages already there are kept |
 | The agent finds its models by running the `mise` on the `PATH`, which may be missing, or an older version | 007.5: `./cook` gives the agent the version it uses itself |
+| `MISE_VERSION` or `MISE_INSTALL_PATH` in a person's environment makes `bin/mise` use another version | 007.5: `./cook` clears both for the commands it runs |
 | mise asks whether to trust a config file it hasn't seen | 007.5: this repo's file is trusted for that run only, and no setting is saved |
 | A process that has ended but wasn't collected still shows in `ps` | 007.1: a process in that state counts as stopped |
 | Three test scripts use options that only Linux tools have, such as `cp --parents` and `sha256sum` | 007.2: options that both systems have |
@@ -42,7 +43,7 @@ How the step is built, part by part, before any row.
 |---|---|---|---|---|
 | 007.1 | Start, stop and status find the agent through `ps` | `tests/test_voice_control.py`, with `/proc` hidden: `status` says "running", `stop` ends the process and frees the port, and a recorded ID that now belongs to another program is left alone (AC 8, 9, 10) | Tests pass with and without `/proc`; breaks caught: the check that the process is the agent, and the wait for its end | ✅ |
 | 007.2 | The repo's own tests can run on a Mac | `scripts/voice-tools_test.sh` checks the lock entry of the system it runs on, and that every tool has one for both systems: fails today, with no Mac entries. The connection helpers' reading of `lsof` output, from a sample | `mise.lock` has both entries for each tool, with the Linux ones unchanged; `make verify` passes on Linux; one break caught for each | ✅ |
-| 007.3 | `bin/mise` | `scripts/cook_test.sh`: the script is there, can be run, fixes one version, and holds a checksum for each of the two systems | Tests pass; with a checksum changed in a copy, it refuses the download; run for real in an empty home folder on Linux | Not started |
+| 007.3 | `bin/mise` | `scripts/cook_test.sh`: the script is there, can be run, fixes one version, and holds a checksum for each of the two systems | Tests pass; with a checksum changed in a copy, it refuses the download; run for real in an empty home folder on Linux | ✅ |
 | 007.4 | `./cook` checks the system, lists the sizes and asks | `scripts/cook_test.sh`: the list matches the spec's, with parts that add up to the total; no, or Enter alone, asks for nothing to be downloaded; with no terminal it names `--yes`; another system is refused; the sizes of the Python packages match `uv.lock` (AC 2, 3, 4, 12) | Tests pass; one break caught for each | Not started |
 | 007.5 | `./cook` installs and starts; `./cook stop` stops | `scripts/cook_test.sh`: only what a session needs is installed; a second run installs nothing and needs no network, after `./cook` and after `make setup`; a running assistant is left as it is; a failed download starts nothing, and the next run completes; after a changed pin, only that part is listed and installed; `./cook stop` twice changes nothing the second time; another mise, and its tools, are untouched; `wget` is enough without `curl` (AC 1, 5, 6, 7, 11, 17, 22) | Tests pass; one break caught for each; in `make verify`, one full install in an empty home folder starts the assistant, and its sizes are within 10% of the list | Not started |
 | 007.6 | The rule in `AGENTS.md`, and the setup steps in `CONTRIBUTING.md`, for both systems; the lock command names both; the changelog | None: text only | The link and wording checks pass; each command was run as written on Linux | Not started |
@@ -71,12 +72,16 @@ problem was found goes in the commit body, not here.
 | 007.2 | Measured: the lock file | 65 lines added and none removed. Each speech model file has one checksum for both systems |
 | 007.2 | Break: *a Mac entry removed from the lock* | Caught, naming the tool |
 | 007.2 | Break: *`lsof` that lists nothing read as "no connection"; "any address" read as loopback; the near end read in place of the far one* | Each caught |
+| 007.3 | Failed first | All 7 cases in `scripts/cook_test.sh`: there was no `bin/mise` |
+| 007.3 | Break: *the checksum isn't compared; another version than CI's* | Each caught |
+| 007.3 | Measured: a real run on Linux in an empty home folder | 2.4 s with `curl` and 1.9 s with only `wget`, then 0.01 s. It wrote only in mise's own folders. This version reads the repo's lock file, which an earlier one wrote |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
 | 1 | 007.2: the `lsof` reader is tested by running `lsof` on Linux, not on a sample of its output | It can run there, so real output is checked and no sample has to be kept up to date |
+| 2 | 007.3: a changed download, in place of a changed checksum in the script | It tests the same refusal, with nothing to download and the script left as it is |
 
 ## Review findings
 

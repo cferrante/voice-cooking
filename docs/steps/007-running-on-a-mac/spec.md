@@ -7,6 +7,8 @@ Approved
 Amended 2026-12-27: `./cook` is stated to be safe to run again (scope), and criterion 22 covers a run after the
 repo is updated. Criteria 5, 6 and 11 already covered the other cases, but nothing said so in one place.
 
+Amended 2026-12-27: the download sizes, since the repo fixes mise 2026.12.17, and the newest version was measured first.
+
 ## Outcome
 
 A person with an Apple-chip Mac, or Linux, downloads the repo and runs one command. It says how much it
@@ -78,10 +80,10 @@ To run the assistant, this computer needs:
 
   Speech models           211 MB   hear you (Whisper) and speak (Piper)
   Python packages         122 MB   run the speech models and the page
-  mise                     65 MB   installs the other parts
+  mise                     60 MB   installs the other parts
   Python and uv            42 MB   run the assistant
 
-  Total, about            440 MB   less if some of it is already installed
+  Total, about            435 MB   less if some of it is already installed
 
 The speech models run on this computer: no account, no cost, and your voice stays here.
 This repo is only about 1 MB.
@@ -115,8 +117,8 @@ Download and install? [y/N]
 | Before `./cook` | Only what each system has: on a Mac, its own `bash` 3.2 and `curl`; on Ubuntu, `bash` and either `curl` or `wget`. No Homebrew, and no `make` |
 | Where files go | mise's and uv's normal folders in the home folder, which `make setup` uses too, so nothing already there is downloaded twice. The Python packages go in the repo's `.venv`. Deleting the repo therefore leaves the shared files |
 | Version of mise | Fixed by the repo. An older mise may not read a lock file that a newer one wrote |
-| Download on a Mac | About 440 MB: speech models 211, Python packages 122, mise 61 to 66, Python 27, uv 15 (sizes from `uv.lock`, GitHub releases and [decision 013](../../decisions/013-models-pinned-as-mise-tools.md), read 2026-12-27) |
-| Download on Linux | About 500 to 525 MB: speech models 211, Python packages 178, mise 58 to 80, Python 37, uv 17 (same sources and date) |
+| Download on a Mac | About 435 MB: speech models 211, Python packages 122, mise 60 to 65, Python 27, uv 15 (sizes from `uv.lock`, GitHub releases and [decision 013](../../decisions/013-models-pinned-as-mise-tools.md), read 2026-12-27) |
+| Download on Linux | About 500 to 520 MB: speech models 211, Python packages 178, mise 57 to 79, Python 37, uv 17 (same sources and date) |
 | Python packages | Each of the 68 a session needs has an Apple-chip build or runs on any system, except `docopt`, which is built from source on both systems (`uv.lock`, read 2026-12-27) |
 | Versions | `./cook` and `make setup` install from the same `mise.lock` and `uv.lock`, so the two can't differ |
 | Setup rule | `AGENTS.md` says that no step adds a separate setup command. The rule changes to: `./cook` installs only a part of what `make setup` installs, from the same lock files |
