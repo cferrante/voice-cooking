@@ -10,6 +10,11 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+One command installs and starts the assistant, on Linux or on a Mac with an Apple chip. Still one cook and one
+built-in recipe.
+
 ### Added
 
 - **Setup:** `./cook` installs the assistant and starts it, with nothing to install first. It shows the size of
