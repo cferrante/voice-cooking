@@ -11,27 +11,47 @@ from pathlib import Path
 import pytest
 from websockets.sync.client import connect
 
-from tests.connections import outside_connections
+from tests.connections import READERS, listening_on, outside_connections
 from tests.speech import spoken
 from voice.wire import SAMPLE_RATE
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_the_checker_sees_an_outside_connection() -> None:  # AC 8
+@pytest.mark.parametrize("reader", READERS)
+def test_the_checker_sees_an_outside_connection(reader: str) -> None:  # AC 8
     # UDP: connecting sets the far end without sending a packet, so this needs no network.
     # 192.0.2.1 is reserved for documentation (RFC 5737) and is never a real host.
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as away:
         away.connect(("192.0.2.1", 9))
-        assert ("udp", "192.0.2.1", 9) in {c[:3] for c in outside_connections(os.getpid())}
+        assert ("udp", "192.0.2.1", 9) in {c[:3] for c in outside_connections(os.getpid(), reader)}
 
 
-def test_the_checker_passes_loopback_and_listening_sockets() -> None:  # AC 8
+@pytest.mark.parametrize("reader", READERS)
+def test_the_checker_passes_loopback_and_listening_sockets(reader: str) -> None:  # AC 8
     with socket.socket() as server:
         server.bind(("127.0.0.1", 0))
         server.listen()
         with socket.create_connection(server.getsockname()):
-            assert outside_connections(os.getpid()) == set()
+            assert outside_connections(os.getpid(), reader) == set()
+
+
+@pytest.mark.parametrize("reader", READERS)
+def test_the_checker_fails_when_it_cannot_look(reader: str) -> None:  # AC 8
+    ended = subprocess.Popen([sys.executable, "-c", "pass"])
+    ended.wait()
+    with pytest.raises(OSError):  # never an empty answer, which would read as "no connection"
+        outside_connections(ended.pid, reader)
+
+
+@pytest.mark.parametrize("reader", READERS)
+@pytest.mark.parametrize(("bound", "loopback"), [("127.0.0.1", True), ("0.0.0.0", False)])
+def test_the_checker_names_the_listening_address(reader: str, bound: str, loopback: bool) -> None:  # AC 10
+    with socket.socket() as server:
+        server.bind((bound, 0))
+        server.listen()
+        found = listening_on(server.getsockname()[1], reader)
+    assert len(found) == 1 and all(a.is_loopback for a in found) is loopback
 
 
 def test_importing_voice_turns_off_onnxruntime_telemetry() -> None:  # AC 8, decision 021

@@ -13,6 +13,7 @@ import pytest
 from websockets.exceptions import InvalidStatus
 from websockets.sync.client import connect
 
+from tests.connections import listening_on
 from voice.control import DEFAULT_PORT, SettingError, port_from
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,23 +101,10 @@ def test_start_fails_when_a_model_is_missing(tmp_path: Path) -> None:  # AC 15
         voice("stop", port, state)  # if start wrongly launched one, it doesn't outlive the test
 
 
-def listening_addresses(port: int) -> set[str]:
-    """The local addresses listening on a TCP port, from the kernel's socket tables."""
-    found = set()
-    for table in ("/proc/net/tcp", "/proc/net/tcp6"):
-        for line in Path(table).read_text().splitlines()[1:]:
-            local, state = line.split()[1], line.split()[3]
-            address, hex_port = local.rsplit(":", 1)
-            if state == "0A" and int(hex_port, 16) == port:  # 0A: listening
-                found.add(address)
-    return found
-
-
 def test_listens_on_loopback_only(agent: int) -> None:  # AC 10
-    addresses = listening_addresses(agent)
+    addresses = listening_on(agent)
     assert addresses, "nothing is listening on the agent's port"
-    loopback = {"0100007F", "00000000000000000000000001000000"}  # 127.0.0.1 and ::1
-    assert addresses <= loopback, f"listening beyond loopback: {addresses}"
+    assert all(a.is_loopback for a in addresses), f"listening beyond loopback: {addresses}"
 
 
 def test_the_page_loads_its_capture_script(agent: int) -> None:  # AC 1

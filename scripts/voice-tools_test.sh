@@ -27,9 +27,36 @@ tools=(
   "http:piper-lessac-medium-config|en_US-lessac-medium.onnx.json"
 )
 
+# The lock's name for the system this runs on.
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) platform=linux-x64 ;;
+  Darwin-arm64) platform=macos-arm64 ;;
+  *) platform=unsupported ;;
+esac
+
+# Every pinned tool has a download with a SHA-256 for both systems (step 007), whichever one
+# this runs on: a pin updated on one system only would break setup on the other.
+unlocked=$(python3 -I - "$repo/mise.toml" "$repo/mise.lock" <<'EOF'
+import sys, tomllib
+
+tools = tomllib.load(open(sys.argv[1], "rb"))["tools"]
+lock = tomllib.load(open(sys.argv[2], "rb")).get("tools", {})
+for name in tools:
+    for platform in ("linux-x64", "macos-arm64"):
+        entry = (lock.get(name) or [{}])[0].get(f"platforms.{platform}", {})
+        if not entry.get("checksum", "").startswith("sha256:") or not entry.get("url"):
+            print(f"{name} ({platform})")
+EOF
+)
+if [ -z "$unlocked" ]; then
+  ok "every tool is locked for both systems"
+else
+  fail "every tool is locked for both systems: missing $(tr '\n' ' ' <<<"$unlocked")"
+fi
+
 # Pinned: every tool is in mise.toml, and each has a SHA-256 in mise.lock. An http tool's URL
 # names a fixed revision (40 hex digits) or version (@x.y.z), never a branch that moves.
-pins=$(python3 -I - "$repo/mise.toml" "$repo/mise.lock" <<'EOF'
+pins=$(python3 -I - "$repo/mise.toml" "$repo/mise.lock" "$platform" <<'EOF'
 import re, sys, tomllib
 
 conf = tomllib.load(open(sys.argv[1], "rb")).get("tools", {})
@@ -37,7 +64,7 @@ lock = tomllib.load(open(sys.argv[2], "rb")).get("tools", {})
 for name, spec in conf.items():
     url = spec.get("url", "") if isinstance(spec, dict) else ""
     entries = lock.get(name, [])
-    checksum = entries[0].get("platforms.linux-x64", {}).get("checksum", "") if entries else ""
+    checksum = entries[0].get(f"platforms.{sys.argv[3]}", {}).get("checksum", "") if entries else ""
     fixed = "fixed" if re.search(r"/[0-9a-f]{40}/|@\d+\.\d+\.\d+/", url) else "moving"
     sha = "sha256" if checksum.startswith("sha256:") else "none"
     print(name, "http" if name.startswith("http:") else "other", fixed, sha)
@@ -102,12 +129,12 @@ s.serve_forever()' "$work" "$work/port" 2>/dev/null &
 server_pid=$!
 for _ in $(seq 50); do [ -s "$work/port" ] && break; sleep 0.1; done
 port=$(cat "$work/port" 2>/dev/null || true)
-right=$(sha256sum "$work/probe.txt" | cut -d' ' -f1)
+right=$(python3 -I -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$work/probe.txt")
 probe() { # probe <case> <checksum>
   local d="$work/$1"
   mkdir -p "$d"
   printf '[tools]\n"http:probe" = { version = "1", url = "http://127.0.0.1:%s/probe.txt" }\n' "$port" >"$d/mise.toml"
-  printf 'lockfile_version = 5\n\n[[tools."http:probe"]]\nversion = "1"\nbackend = "http:probe"\nspecifiers = ["1"]\n\n[tools."http:probe"."platforms.linux-x64"]\nchecksum = "sha256:%s"\nurl = "http://127.0.0.1:%s/probe.txt"\n' "$2" "$port" >"$d/mise.lock"
+  printf 'lockfile_version = 5\n\n[[tools."http:probe"]]\nversion = "1"\nbackend = "http:probe"\nspecifiers = ["1"]\n\n[tools."http:probe"."platforms.%s"]\nchecksum = "sha256:%s"\nurl = "http://127.0.0.1:%s/probe.txt"\n' "$platform" "$2" "$port" >"$d/mise.lock"
   (cd "$d" && MISE_TRUSTED_CONFIG_PATHS="$d" MISE_DATA_DIR="$d/data" MISE_CACHE_DIR="$d/cache" \
     mise install --locked http:probe 2>&1)
 }

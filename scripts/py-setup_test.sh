@@ -9,7 +9,7 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 # Beside uv's cache, on its filesystem, so the copy's .venv is linked from the cache, not copied.
 cache_home=${XDG_CACHE_HOME:-$HOME/.cache}
 mkdir -p "$cache_home"
-work=$(mktemp -d -p "$cache_home" voice-cooking-setup-test.XXXXXX)
+work=$(mktemp -d "$cache_home/voice-cooking-setup-test.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 fails=0
 
@@ -20,7 +20,7 @@ fail() {
 }
 
 # The tracked files as they are in the working tree: what a clone of this change holds.
-(cd "$repo" && git ls-files -z | xargs -0 cp --parents -t "$work")
+(cd "$repo" && git ls-files -z | tar --null -T - -cf -) | tar -xf - -C "$work"
 
 if (cd "$work" && MISE_TRUSTED_CONFIG_PATHS="$work" make setup >"$work/setup.out" 2>&1); then
   ok "make setup passes in a fresh copy"

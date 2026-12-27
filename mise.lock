@@ -13,6 +13,12 @@ url = "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_
 url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/384924896"
 provenance = "github-attestations"
 
+[tools."aqua:rhysd/actionlint"."platforms.macos-arm64"]
+checksum = "sha256:aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f"
+url = "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/384924893"
+provenance = "github-attestations"
+
 [[tools.gitleaks]]
 version = "8.30.1"
 backend = "aqua:gitleaks/gitleaks"
@@ -24,12 +30,22 @@ checksum_source = "mise-versions"
 url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz"
 url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378332058"
 
+[tools.gitleaks."platforms.macos-arm64"]
+checksum = "sha256:b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"
+checksum_source = "mise-versions"
+url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378332059"
+
 [[tools."http:piper-lessac-medium"]]
 version = "787e2bd"
 backend = "http:piper-lessac-medium"
 specifiers = ["787e2bd"]
 
 [tools."http:piper-lessac-medium"."platforms.linux-x64"]
+checksum = "sha256:5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f"
+url = "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
+
+[tools."http:piper-lessac-medium"."platforms.macos-arm64"]
 checksum = "sha256:5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f"
 url = "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
 
@@ -42,12 +58,20 @@ specifiers = ["787e2bd"]
 checksum = "sha256:efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0"
 url = "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
 
+[tools."http:piper-lessac-medium-config"."platforms.macos-arm64"]
+checksum = "sha256:efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0"
+url = "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
+
 [[tools."http:whisper-base-en-config"]]
 version = "3d3d5de"
 backend = "http:whisper-base-en-config"
 specifiers = ["3d3d5de"]
 
 [tools."http:whisper-base-en-config"."platforms.linux-x64"]
+checksum = "sha256:f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb"
+url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/config.json"
+
+[tools."http:whisper-base-en-config"."platforms.macos-arm64"]
 checksum = "sha256:f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb"
 url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/config.json"
 
@@ -60,6 +84,10 @@ specifiers = ["3d3d5de"]
 checksum = "sha256:2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef"
 url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/model.bin"
 
+[tools."http:whisper-base-en-model"."platforms.macos-arm64"]
+checksum = "sha256:2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef"
+url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/model.bin"
+
 [[tools."http:whisper-base-en-tokenizer"]]
 version = "3d3d5de"
 backend = "http:whisper-base-en-tokenizer"
@@ -69,12 +97,20 @@ specifiers = ["3d3d5de"]
 checksum = "sha256:929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df"
 url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/tokenizer.json"
 
+[tools."http:whisper-base-en-tokenizer"."platforms.macos-arm64"]
+checksum = "sha256:929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df"
+url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/tokenizer.json"
+
 [[tools."http:whisper-base-en-vocabulary"]]
 version = "3d3d5de"
 backend = "http:whisper-base-en-vocabulary"
 specifiers = ["3d3d5de"]
 
 [tools."http:whisper-base-en-vocabulary"."platforms.linux-x64"]
+checksum = "sha256:ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
+url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/vocabulary.txt"
+
+[tools."http:whisper-base-en-vocabulary"."platforms.macos-arm64"]
 checksum = "sha256:ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
 url = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c/vocabulary.txt"
 
@@ -88,6 +124,11 @@ checksum = "sha256:5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039
 url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
+[tools.python."platforms.macos-arm64"]
+checksum = "sha256:3106ec6408d5b9ebbb759ca09a1206e5191223d571af57de5fb34fe8c30fa703"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
 [[tools.shellcheck]]
 version = "0.12.0"
 backend = "aqua:koalaman/shellcheck"
@@ -98,6 +139,12 @@ checksum = "sha256:28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc
 checksum_source = "mise-versions"
 url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz"
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569156"
+
+[tools.shellcheck."platforms.macos-arm64"]
+checksum = "sha256:4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569010"
 
 [[tools.shfmt]]
 version = "3.12.0"
@@ -110,6 +157,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/mvdan/sh/releases/download/v3.12.0/shfmt_v3.12.0_linux_amd64"
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/270490140"
 
+[tools.shfmt."platforms.macos-arm64"]
+checksum = "sha256:d903802e0ce3ecbc82b98512f55ba370b0d37a93f3f78de394f5b657052b33dd"
+checksum_source = "mise-versions"
+url = "https://github.com/mvdan/sh/releases/download/v3.12.0/shfmt_v3.12.0_darwin_arm64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/270490132"
+
 [[tools.uv]]
 version = "0.13.13"
 backend = "aqua:astral-sh/uv"
@@ -121,6 +174,12 @@ url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unkno
 url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744071"
 provenance = "github-attestations"
 
+[tools.uv."platforms.macos-arm64"]
+checksum = "sha256:9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832743768"
+provenance = "github-attestations"
+
 [[tools.zizmor]]
 version = "1.33.1"
 backend = "aqua:zizmorcore/zizmor"
@@ -130,4 +189,10 @@ specifiers = ["1.33.1"]
 checksum = "sha256:3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43"
 url = "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/zizmorcore/zizmor/releases/assets/780655958"
+provenance = "github-attestations"
+
+[tools.zizmor."platforms.macos-arm64"]
+checksum = "sha256:68516d45723aac36e9c87c47d56e8418009fcb919c6ceb44514d85b9d0c1c011"
+url = "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/zizmorcore/zizmor/releases/assets/780655957"
 provenance = "github-attestations"

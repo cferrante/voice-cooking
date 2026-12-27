@@ -21,7 +21,7 @@ script() {
 
 # A new scratch folder in $d: the Makefile and one passing test.
 folder() {
-  d=$(mktemp -d -p "$work")
+  d=$(mktemp -d "$work/XXXXXX")
   cp "$repo/Makefile" "$repo/.shellcheckrc" "$d/"
   script "$d/scripts/a_test.sh" $'#!/usr/bin/env bash\necho "ok   a"'
 }

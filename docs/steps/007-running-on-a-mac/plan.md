@@ -41,7 +41,7 @@ How the step is built, part by part, before any row.
 | ID | Work | Test that must fail first | Done when | Status |
 |---|---|---|---|---|
 | 007.1 | Start, stop and status find the agent through `ps` | `tests/test_voice_control.py`, with `/proc` hidden: `status` says "running", `stop` ends the process and frees the port, and a recorded ID that now belongs to another program is left alone (AC 8, 9, 10) | Tests pass with and without `/proc`; breaks caught: the check that the process is the agent, and the wait for its end | ✅ |
-| 007.2 | The repo's own tests can run on a Mac | `scripts/voice-tools_test.sh` checks the lock entry of the system it runs on, and that every tool has one for both systems: fails today, with no Mac entries. The connection helpers' reading of `lsof` output, from a sample | `mise.lock` has both entries for each tool, with the Linux ones unchanged; `make verify` passes on Linux; one break caught for each | Not started |
+| 007.2 | The repo's own tests can run on a Mac | `scripts/voice-tools_test.sh` checks the lock entry of the system it runs on, and that every tool has one for both systems: fails today, with no Mac entries. The connection helpers' reading of `lsof` output, from a sample | `mise.lock` has both entries for each tool, with the Linux ones unchanged; `make verify` passes on Linux; one break caught for each | ✅ |
 | 007.3 | `bin/mise` | `scripts/cook_test.sh`: the script is there, can be run, fixes one version, and holds a checksum for each of the two systems | Tests pass; with a checksum changed in a copy, it refuses the download; run for real in an empty home folder on Linux | Not started |
 | 007.4 | `./cook` checks the system, lists the sizes and asks | `scripts/cook_test.sh`: the list matches the spec's, with parts that add up to the total; no, or Enter alone, asks for nothing to be downloaded; with no terminal it names `--yes`; another system is refused; the sizes of the Python packages match `uv.lock` (AC 2, 3, 4, 12) | Tests pass; one break caught for each | Not started |
 | 007.5 | `./cook` installs and starts; `./cook stop` stops | `scripts/cook_test.sh`: only what a session needs is installed; a second run installs nothing and needs no network, after `./cook` and after `make setup`; a running assistant is left as it is; a failed download starts nothing, and the next run completes; after a changed pin, only that part is listed and installed; `./cook stop` twice changes nothing the second time; another mise, and its tools, are untouched; `wget` is enough without `curl` (AC 1, 5, 6, 7, 11, 17, 22) | Tests pass; one break caught for each; in `make verify`, one full install in an empty home folder starts the assistant, and its sizes are within 10% of the list | Not started |
@@ -67,11 +67,16 @@ problem was found goes in the commit body, not here.
 | 007.1 | Passed first time | A process that ended but wasn't collected reads as "not running", as it did before |
 | 007.1 | Break: *any command line holding both words counts as the agent* | Caught: the other program was ended |
 | 007.1 | Break: *`stop` doesn't wait for the end* | Caught: the port was still in use |
+| 007.2 | Failed first | `scripts/voice-tools_test.sh`: all 13 tools and models lacked an Apple-chip entry. With a stand-in `lsof` reader that finds nothing, 4 cases in `tests/test_voice_connections.py` |
+| 007.2 | Measured: the lock file | 65 lines added and none removed. Each speech model file has one checksum for both systems |
+| 007.2 | Break: *a Mac entry removed from the lock* | Caught, naming the tool |
+| 007.2 | Break: *`lsof` that lists nothing read as "no connection"; "any address" read as loopback; the near end read in place of the far one* | Each caught |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
+| 1 | 007.2: the `lsof` reader is tested by running `lsof` on Linux, not on a sample of its output | It can run there, so real output is checked and no sample has to be kept up to date |
 
 ## Review findings
 
