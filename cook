@@ -51,8 +51,10 @@ esac
 # shellcheck disable=SC2016 # the text to find holds a literal ${
 version=$(sed -n 's/.*mise_version="${MISE_VERSION:-\([0-9.]*\)}".*/\1/p' bin/mise)
 data=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+case $data in \~/*) data=$HOME/${data#*/} ;; esac # as mise reads it
+fixed_mise="$data/bootstrap/mise-$version"
 unset MISE_VERSION
-export MISE_INSTALL_PATH="$data/bootstrap/mise-$version"
+export MISE_INSTALL_PATH="$fixed_mise"
 export MISE_TRUSTED_CONFIG_PATHS="$root${MISE_TRUSTED_CONFIG_PATHS:+:$MISE_TRUSTED_CONFIG_PATHS}"
 
 # The assistant finds its speech models by running mise, so the PATH leads to the same one.
@@ -61,9 +63,20 @@ use_own_mise() {
   export PATH="$root/bin:$PATH"
 }
 
-# Until something has to be installed, a mise that is already there will do: after make setup,
-# nothing is missing.
-if [ -x "$MISE_INSTALL_PATH" ]; then use_own_mise; else mise=$(command -v mise || true); fi
+# What is already installed is found with the fixed mise, or one that the person has: after make
+# setup, nothing is missing. After an update of bin/mise, the version it had before finds it.
+own_mise=false
+if [ -x "$fixed_mise" ]; then
+  use_own_mise
+else
+  mise=$(command -v mise || true)
+  for earlier in "$data"/bootstrap/mise-*; do :; done # the last one
+  if [ -z "$mise" ] && [ -x "$earlier" ]; then
+    MISE_INSTALL_PATH=$earlier
+    use_own_mise
+    own_mise=true
+  fi
+fi
 
 tools=()
 add_missing() { # add_missing <tool...>: notes those that aren't installed; false if all are
@@ -84,31 +97,32 @@ packages() { # packages [--check]: the packages of uv.lock, leaving any develope
     "$uv" sync --locked --no-dev --inexact --python "$python" "$@"
 }
 
-whisper=false piper=false python=false uv=false packages=false own_mise=false
+whisper=false piper=false python=false uv=false packages=false
 if add_missing http:whisper-base-en-{model,config,tokenizer,vocabulary}; then whisper=true; fi
 if add_missing http:piper-lessac-medium http:piper-lessac-medium-config; then piper=true; fi
 if add_missing python; then python=true; fi
 if add_missing uv; then uv=true; fi
 if [ "$python" = true ] || [ "$uv" = true ]; then
-  # Without them the packages can't be compared, only whether there are any.
+  # Without them the packages can't be compared, only whether there are any. If they turn out to
+  # have changed, there is a second question.
   if [ ! -x .venv/bin/python ]; then packages=true; fi
 elif ! packages --check --offline >/dev/null 2>&1; then
   packages=true
 fi
-if [ "${#tools[@]}" -gt 0 ] || [ "$packages" = true ]; then
-  if [ ! -x "$MISE_INSTALL_PATH" ]; then own_mise=true; fi
+if [ "${#tools[@]}" -gt 0 ] || [ "$packages" = true ] || [ "$own_mise" = true ]; then
+  if [ ! -x "$fixed_mise" ]; then own_mise=true; fi
   install=true
 else
   install=false
 fi
 
-total=0
 part() { # part <name> <MB> <what it does>
-  parts="${parts:-}$(printf '%s\t  %-21s %5s MB   %s' "$2" "$1" "$2" "$3")"$'\n'
+  parts="$parts$(printf '%s\t  %-21s %5s MB   %s' "$2" "$1" "$2" "$3")"$'\n'
   total=$((total + $2))
 }
 
 list_parts() {
+  parts="" total=0
   case "$whisper $piper" in
     "true true") part "Speech models" $((whisper_mb + piper_mb)) "hear you (Whisper) and speak (Piper)" ;;
     "true false") part "Speech model" "$whisper_mb" "hear you (Whisper)" ;;
@@ -134,7 +148,7 @@ list_parts() {
   echo
 }
 
-agreed() {
+agreed() { # agreed <what it says after a no>
   local answer
   if [ "$yes" = true ]; then return 0; fi
   if [ ! -t 0 ]; then
@@ -146,7 +160,7 @@ agreed() {
   case "$answer" in
     [yY] | [yY][eE][sS]) return 0 ;;
   esac
-  echo "Nothing was downloaded."
+  echo "$1"
   return 1
 }
 
@@ -159,13 +173,22 @@ failed() { # failed <what>
 
 if [ "$install" = true ]; then
   list_parts
-  agreed || exit 1
+  agreed "Nothing was downloaded." || exit 1
   if [ "$own_mise" = true ]; then
+    MISE_INSTALL_PATH=$fixed_mise
     use_own_mise
     "$mise" config ls >/dev/null || failed "mise" # bin/mise downloads it on its first use
   fi
   if [ "${#tools[@]}" -gt 0 ]; then "$mise" install --locked "${tools[@]}" || failed "the tools and speech models"; fi
-  packages --check --offline >/dev/null 2>&1 || packages || failed "the Python packages"
+  # Without a download if what is there already will do, and never with one that wasn't listed.
+  if ! packages --check --offline >/dev/null 2>&1 && ! packages --offline >/dev/null 2>&1; then
+    if [ "$packages" = false ]; then
+      whisper=false piper=false python=false uv=false own_mise=false packages=true
+      list_parts
+      agreed "The rest was not downloaded, and nothing was started." || exit 1
+    fi
+    packages || failed "the Python packages"
+  fi
   if voice status >/dev/null; then voice stop; fi # so that what was just installed is used
 fi
 

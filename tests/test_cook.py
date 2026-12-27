@@ -19,6 +19,8 @@ from packaging.requirements import Requirement
 from packaging.tags import compatible_tags, cpython_tags, mac_platforms
 from packaging.utils import parse_wheel_filename
 
+from voice import models
+
 REPO = Path(__file__).parent.parent
 MAC = "Darwin arm64"
 LINUX = "Linux x86_64"
@@ -40,14 +42,7 @@ The README says how to remove them.
 """
 
 
-MODELS = {
-    "http:whisper-base-en-model",
-    "http:whisper-base-en-config",
-    "http:whisper-base-en-tokenizer",
-    "http:whisper-base-en-vocabulary",
-    "http:piper-lessac-medium",
-    "http:piper-lessac-medium-config",
-}
+MODELS = {tool for tool, _ in (*models.WHISPER_FILES, models.PIPER_VOICE, models.PIPER_VOICE_CONFIG)}
 EVERYTHING = {"mise", "python", "uv", "packages", *MODELS}
 
 # Each stand-in notes a download, unless the file `broken` names it: then it fails.
@@ -95,16 +90,19 @@ UV = (
     DOWNLOAD
     + """
 packages=$TEST/repo/.venv/packages
-case " $* " in
-  *" --check "*) [ -e "$packages" ] && [ "$(cat "$packages")" = "$(pinned packages)" ] ;;
-  *)
-    echo "$*" >"$TEST/synced"
-    download packages
-    mkdir -p "$TEST/repo/.venv/bin"
-    cp "$TEST/tools/assistant" "$TEST/repo/.venv/bin/python"
-    pinned packages >"$packages"
-    ;;
-esac
+cached=$HOME/.cache/uv/packages
+is_pinned() { [ -e "$1" ] && [ "$(cat "$1")" = "$(pinned packages)" ]; }
+case " $* " in *" --check "*) is_pinned "$packages"; exit ;; esac
+if ! is_pinned "$cached"; then
+  case " $* " in *" --offline "*) exit 1 ;; esac
+  download packages
+  mkdir -p "${cached%/*}"
+  pinned packages >"$cached"
+fi
+echo "$*" >"$TEST/synced"
+mkdir -p "$TEST/repo/.venv/bin"
+cp "$TEST/tools/assistant" "$TEST/repo/.venv/bin/python"
+pinned packages >"$packages"
 """
 )
 ASSISTANT = """
@@ -171,6 +169,11 @@ class NewComputer:
         """The versions this copy of the repo asks for; "1" unless given."""
         tools = sorted(EVERYTHING - {"mise"})
         (self.folder / "repo" / "pins").write_text("".join(f"{t} {versions.get(t, '1')}\n" for t in tools))
+
+    def fix_mise(self, version: str) -> None:
+        """Changes the version of mise that this copy of the repo fixes."""
+        script = self.folder / "repo/bin/mise"
+        script.write_text(re.sub(r"(MISE_VERSION:-)[\d.]+", rf"\g<1>{version}", script.read_text()))
 
     def break_download(self, tool: str) -> None:
         (self.folder / "broken").write_text(tool)
@@ -436,6 +439,44 @@ def test_after_a_changed_pin_only_that_part_is_listed_and_installed(
     assert code == 0
     assert computer.downloads() == [changed]
     assert computer.starts() == 2  # it was running the old version
+
+
+def test_a_new_version_of_mise_alone_is_the_only_part_listed(computer: NewComputer) -> None:
+    computer.cook("--yes")
+    computer.downloads()
+    computer.fix_mise("2099.1.1")
+    code, shown = computer.cook()
+    assert sizes(shown) == {"mise": 60, "Total, about": 60}
+    assert code == 1
+    code, _ = computer.cook("--yes")
+    assert code == 0
+    assert computer.downloads() == ["mise"]
+    assert (computer.folder / "home/.local/share/mise/bootstrap/mise-2099.1.1").exists()
+    code, shown = computer.cook()
+    assert (code, computer.downloads()) == (0, [])
+
+
+def test_packages_that_changed_with_uv_are_listed_before_their_download(computer: NewComputer) -> None:
+    computer.cook("--yes")
+    computer.downloads()
+    computer.pin(uv="2", packages="2")
+    code, shown = computer.cook(answer="y\nn\n")
+    assert "uv                       15 MB" in shown
+    assert "Python packages         122 MB" in shown
+    assert shown.count(QUESTION) == 2
+    assert shown.endswith("The rest was not downloaded, and nothing was started.\n")
+    assert code == 1
+    assert computer.downloads() == ["uv"]
+    code, _ = computer.cook("--yes")
+    assert code == 0
+    assert computer.downloads() == ["packages"]
+
+
+def test_a_tilde_in_mises_folder_is_the_home_folder(computer: NewComputer) -> None:
+    code, _ = computer.cook("--yes", MISE_DATA_DIR="~/tools")
+    assert code == 0
+    assert list((computer.folder / "home/tools/bootstrap").iterdir())
+    assert not (computer.folder / "repo/~").exists()
 
 
 def test_another_mise_is_left_alone_and_the_repos_own_installs(computer: NewComputer) -> None:
