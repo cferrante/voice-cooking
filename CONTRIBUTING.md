@@ -10,7 +10,7 @@ To run the assistant, `./cook` is enough. To change it:
    |---|---|
    | Ubuntu 26.04, where the checks are run | `sudo apt install git make jq curl` |
    | A Mac with an Apple chip | `brew install make bash jq`, then `export PATH="$(brew --prefix)/opt/make/libexec/gnubin:$(brew --prefix)/bin:$PATH"` in each terminal, or once in `~/.zshrc`. The `make` and `bash` that macOS has are too old |
-   | Both | [mise](https://mise.jdx.dev): `curl -fsSL https://mise.run \| sh` |
+   | Both | [mise](https://mise.jdx.dev): `curl -fsSL https://mise.run \| sh`, then open a new terminal and check that `mise --version` works |
 
 2. Clone the repo and run `make setup`. It installs the tools `mise.toml` pins, from the downloads
    and checksums in `mise.lock`, and the Python packages from `uv.lock` into `.venv` (about 600 MB),
@@ -45,6 +45,9 @@ Work is done in steps. Each step has an outcome, a spec and a plan. For a typo o
 6. **Open a pull request that shows how to try it:** numbered steps, with the output of each.
    [Pull requests](#pull-requests)
 7. **Merge when every check passes,** by fast-forward. [Closing and merging](#closing-and-merging)
+
+Without write access, do this in a fork and open the pull request from there; a maintainer merges it. For anything
+larger than a small fix, open an issue first, so that the spec can be agreed there.
 
 ### Small fixes
 

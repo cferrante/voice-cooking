@@ -1,15 +1,16 @@
 # voice-cooking
 
-A hands-free voice cooking assistant that guides a cook through a Mealie recipe, answering only from the recipe.
+A hands-free voice cooking assistant that guides a cook through a recipe, answering only from the recipe.
 
 It is for a home cook whose hands are busy. It reads a recipe one step at a time, takes short spoken commands,
-and runs a timer. Everything runs on your own computer: no account, no cost, and your voice stays there.
+and runs a timer. Everything runs on your own computer: no account, no cost, and your voice stays there. It has one
+recipe built in; the next ones are to come from [Mealie](https://mealie.io), a recipe manager you run yourself.
 
 <img src="docs/images/step-and-timer.png" width="480" alt="The page during a session: the microphone's level, step 5 of 6 in large type, a timer with two minutes left, and a list of what was said and answered">
 
 ## Run it
 
-On a Mac with an Apple chip, or Linux on a 64-bit Intel or AMD processor:
+On a Mac with an Apple chip ([not tried yet](#status)), or Linux on a 64-bit Intel or AMD processor, with Chrome or Edge:
 
 ```sh
 git clone https://github.com/cferrante/voice-cooking.git
@@ -17,10 +18,13 @@ cd voice-cooking
 ./cook
 ```
 
-1. There is nothing to install first. `./cook` lists what it will download, about 435 MB on a Mac and 500 MB on
-   Linux, and asks before it starts.
+1. `./cook` installs everything else it needs. First it lists what it will download and asks: about 435 MB on a Mac,
+   or 500 MB on Linux. Unpacked, the Linux install takes about 1.3 GB of disk space; a Mac's isn't measured yet.
 2. Open the address it prints in Chrome or Edge, press **Start** and allow the microphone.
-3. When you have finished, press **Stop**, then run `./cook stop`.
+3. When you have finished, press **Stop**, then run `./cook stop`: the assistant runs in the background until then.
+
+No git? This replaces the first line:
+`mkdir voice-cooking && curl -fsSL https://github.com/cferrante/voice-cooking/archive/main.tar.gz | tar xz -C voice-cooking --strip-components 1`
 
 `./cook` is safe to run again: it installs only what is missing or has changed, and leaves a running assistant as it is.
 
@@ -34,6 +38,9 @@ cd voice-cooking
 
 [Using the assistant](docs/using.md) has every form it accepts, how it behaves,
 [what to do if you aren't heard](docs/using.md#if-you-arent-heard), and a mode for typing instead of speaking.
+
+The text of what it hears is saved only on your computer, in `turns.jsonl` in this folder. Git ignores that file, so it
+isn't committed with a change. [The turn log](docs/turn-log.md) says what it holds and what it is for.
 
 ## What it can't do
 
@@ -56,7 +63,9 @@ The [roadmap](docs/roadmap.md) has every step, and the [changelog](CHANGELOG.md)
 
 ## Remove it
 
-Deleting the folder isn't enough, since most of the downloads are in shared folders. From inside the folder, run:
+Most of the downloads are in the shared folders of mise and uv, the two tools that `./cook` installs with. These steps
+delete this folder with its turn log, every tool that mise installed and no project uses now, and uv's cache. The tools
+your other projects use stay; uv downloads again what they need from its cache. From inside the folder, run:
 
 ```sh
 ./cook stop
@@ -64,11 +73,8 @@ cd .. && rm -rf voice-cooking
 mise=$(ls -t ~/.local/share/mise/bootstrap/mise-* | head -1)
 "$mise" prune --yes
 "$mise" cache clear
-rm -rf "$mise" ~/.cache/uv
+rm -rf ~/.local/share/mise/bootstrap ~/.cache/uv
 ```
-
-`prune` removes every tool that mise installed and no project uses now; the tools of your other projects stay. The last
-line empties uv's cache: uv downloads again what another project needs.
 
 ## Change it
 
@@ -77,4 +83,3 @@ line empties uv's cache: uv downloads again what another project needs.
 | Set up the code, run the checks and send a change | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | See how it is built, and why | [Decisions](docs/decisions.md), with a diagram |
 | Try another speech model | [Changing a speech model](docs/using.md#changing-a-speech-model) |
-| See what was heard and answered | [The turn log](docs/turn-log.md) |

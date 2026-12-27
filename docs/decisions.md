@@ -24,7 +24,7 @@ flowchart TB
 
 A home cook types a command, or says it to a page in the browser. The page streams the audio
 over a WebSocket, on the loopback address only, to the voice agent, one process on the same
-machine, which turns speech into text with the speech models `make setup` installs, loaded once,
+machine, which turns speech into text with the speech models `./cook` or `make setup` installs, loaded once,
 and passes it to the cooking session. The session matches the command, moves through the
 recipe and replies; the agent speaks the reply back through the page. Every turn is appended to
 the turn log: typed turns by text mode, spoken ones by the agent. The session also holds one
@@ -43,7 +43,7 @@ The decisions a new reader most needs, most important first. Each links its reco
 | 3 | Pipecat in one process, audio over a WebSocket | One process, one port; interruptions and end of speech provided; all licences open | None; about 182 MB of packages; echo cancellation proved in the step's spike | [016](decisions/016-pipecat-over-websocket.md) |
 | 4 | Local speech inside the agent: faster-whisper and Piper | No account, no network at run time, no extra services | None in money; Piper is GPL-3.0; onnxruntime's telemetry turned off before its import, or it connects out ([021](decisions/021-onnxruntime-telemetry-off.md)) | [010](decisions/010-local-speech-in-process.md) |
 | 5 | A session core with no input or output | Text and voice use the same core; deterministic tests | Edges pass time and streams in | [006](decisions/006-session-core-without-io.md) |
-| 6 | Voice parts behind this repo's own interfaces | Any speech engine or framework swaps in one file; the tests carry over | Two thin glue classes; contract and import-boundary tests | [017](decisions/017-voice-parts-behind-own-interfaces.md) |
+| 6 | Voice parts behind this repo's own interfaces | The code for any speech engine or framework is in one file; the tests carry over | Two thin glue classes; contract and import-boundary tests | [017](decisions/017-voice-parts-behind-own-interfaces.md) |
 | 7 | Python for the cooking session core | Runs in the voice agent's process; no second service | None; Python tooling in the checks | [003](decisions/003-python-session-core.md) |
 | 8 | The turn log as JSON Lines in one file | The log is the test data; append-only, no service | A few hundred bytes a turn | [008](decisions/008-turn-log-json-lines.md) |
 | 9 | By voice, only a command interrupts a reply; besides commands, only a question that fixed rules accept is answered | Background speech never cuts a reply short and is almost never answered | Some questions still get silence, and some background ones get a reply | [019](decisions/019-voice-answers-commands-only.md), [028](decisions/028-questions-answered-by-rule-and-wait.md) |

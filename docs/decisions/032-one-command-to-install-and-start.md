@@ -19,7 +19,7 @@ The same command works on Linux and on a Mac with an Apple chip. It needs only `
 `curl` or `wget` to download with, which come with both systems, so nobody has to install `make` or anything else first.
 
 People who change the code still use `make setup`. This step makes it work on a Mac too, once a newer `make` and
-`bash` are installed with Homebrew, which the README explains. Removing that extra install is the next change: the step
+`bash` are installed with Homebrew, which `CONTRIBUTING.md` explains. Removing that extra install is the next change: the step
 tries every check on a Mac without them, and records what it would take.
 
 ## Why

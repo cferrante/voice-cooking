@@ -24,7 +24,7 @@ apart from a browser.
 | `./cook stop` | Stops the assistant. Run again, it says "not running" and changes nothing |
 | No tool to install first | The repo holds a script, written by mise, that downloads mise at a fixed version and checks it against a checksum. `./cook` always uses that version, even where another is installed |
 | Start, stop and status on a Mac | They find the agent's process in a way both systems have. Today they read `/proc`, which a Mac lacks, so `stop` says "not running" and leaves the agent running |
-| `make setup` on a Mac | Works for people who change the code, once a newer `make` and `bash` are installed with Homebrew: `mise.lock` gains an Apple-chip entry for every tool, and the README gives the commands |
+| `make setup` on a Mac | Works for people who change the code, once a newer `make` and `bash` are installed with Homebrew: `mise.lock` gains an Apple-chip entry for every tool, and `CONTRIBUTING.md` gives the commands |
 | A Mac check | On a pull request, a Mac installs with `./cook`, starts, reports and stops the assistant, then runs `make setup` and `make verify` |
 | A trial of the developer checks | On a branch that isn't merged, the same checks run on a Mac with only the `bash` that macOS has, and no `make`. The result is recorded; the build doesn't change |
 | README | Reorganised for someone seeing the repo for the first time: what it is, a screenshot, how to run it, what to say, and how to change it, in that order. It says how to remove what `./cook` installed, what it takes to replace a speech model ([decision 017](../../decisions/017-voice-parts-behind-own-interfaces.md)), and which faults are known |

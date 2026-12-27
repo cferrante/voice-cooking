@@ -3,6 +3,8 @@
 What it accepts, how it behaves, and what to do when something goes wrong. To install and start it, see the
 [README](../README.md#run-it).
 
+The assistant hears with Whisper, which turns speech into text, and speaks with Piper, which turns text into speech.
+
 ## Commands
 
 | Command | Forms accepted | Reply |
@@ -72,7 +74,7 @@ The browser may change the system's input volume during a session, and it can st
 
 ## By typing
 
-Text mode needs only Python 3.14 and downloads nothing. After `./cook` has installed it, that is `.venv/bin/python`:
+Text mode needs only Python 3.14. If you have it, `python3 -B -m cooking` works with nothing installed. After `./cook`:
 
 ```sh
 .venv/bin/python -B -m cooking
