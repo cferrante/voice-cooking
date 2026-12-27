@@ -7,14 +7,16 @@ import subprocess
 import sys
 import urllib.request
 from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from threading import Thread
 
 import pytest
 from websockets.exceptions import InvalidStatus
 from websockets.sync.client import connect
 
 from tests.connections import listening_on
-from voice.control import DEFAULT_PORT, SettingError, port_from
+from voice.control import DEFAULT_PORT, SettingError, answers, port_from
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -119,3 +121,26 @@ def test_any_other_origin_is_refused(agent: int, origin: str | None) -> None:  #
         with connect(f"ws://127.0.0.1:{agent}/ws", origin=origin, open_timeout=5):  # type: ignore[arg-type]
             pass
     assert refused.value.response.status_code == 403
+
+
+def test_the_agents_own_address_is_never_asked_through_a_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Healthy(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    for name in ("http_proxy", "HTTP_PROXY"):
+        monkeypatch.setenv(name, "http://127.0.0.1:9")  # nothing listens there
+    for name in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    # Python keeps the proxy settings of a process's first request; forget those of earlier tests.
+    monkeypatch.setattr(urllib.request, "_opener", None)
+    with HTTPServer(("127.0.0.1", 0), Healthy) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            assert answers(server.server_port)
+        finally:
+            server.shutdown()

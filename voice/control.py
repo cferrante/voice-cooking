@@ -24,6 +24,8 @@ DEFAULT_STATE_DIR = ".voice"
 START_TIMEOUT_S = 30.0
 STOP_TIMEOUT_S = 10.0
 ROOT = Path(__file__).resolve().parent.parent
+# Asks this computer directly: a proxy setting, common at companies, would send even 127.0.0.1 away.
+NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 SERVE = ["-m", "voice", "serve"]  # how the agent's command line ends
 
 
@@ -60,7 +62,7 @@ def port_is_free(port: int) -> bool:
 
 def answers(port: int) -> bool:
     try:
-        with urllib.request.urlopen(f"http://{HOST}:{port}/health", timeout=1) as reply:
+        with NO_PROXY.open(f"http://{HOST}:{port}/health", timeout=1) as reply:
             return bool(reply.status == 200)
     except OSError:  # URLError is an OSError
         return False
