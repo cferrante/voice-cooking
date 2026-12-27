@@ -9,6 +9,7 @@ import pty
 import re
 import shutil
 import subprocess
+import sys
 import tomllib
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -243,7 +244,7 @@ def computer(tmp_path: Path) -> NewComputer:
         'set -- $SYSTEM "$1"; case $3 in -s) echo "$1" ;; -m) echo "$2" ;; *) echo "$1 $2" ;; esac',
     )
     # What ./cook may use, being on every system, and what only the stand-ins use.
-    for name in ("bash", "dirname", "sed", "sort", "cat", "cp", "mkdir", "rm"):
+    for name in ("bash", "dirname", "ps", "sed", "sleep", "sort", "cat", "cp", "mkdir", "rm"):
         found = shutil.which(name)
         assert found
         (tmp_path / "bin" / name).symlink_to(found)
@@ -382,6 +383,32 @@ def test_stop_twice_changes_nothing_the_second_time(computer: NewComputer) -> No
     assert computer.cook("stop") == (0, "voice: stopped (pid 1)\n")
     assert not computer.running()
     assert computer.cook("stop") == (0, "voice: not running\n")
+
+
+def test_stop_works_when_the_packages_folder_is_gone(computer: NewComputer) -> None:
+    agent = computer.folder / "repo" / "agent"
+    agent.write_text("import time\ntime.sleep(60)\n")
+    with subprocess.Popen([sys.executable, str(agent), "-m", "voice", "serve"]) as running:
+        state = computer.folder / "repo/.voice"
+        state.mkdir()
+        (state / "agent.pid").write_text(f"{running.pid}\n")
+        try:
+            assert computer.cook("stop") == (0, f"voice: stopped (pid {running.pid})\n")
+            assert running.wait(timeout=5) != 0
+        finally:
+            running.kill()
+
+
+def test_without_the_packages_folder_stop_leaves_another_program_alone(computer: NewComputer) -> None:
+    with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"]) as another:
+        state = computer.folder / "repo/.voice"
+        state.mkdir()
+        (state / "agent.pid").write_text(f"{another.pid}\n")
+        try:
+            assert computer.cook("stop") == (0, "voice: not running\n")
+            assert another.poll() is None
+        finally:
+            another.kill()
 
 
 def test_stop_before_anything_is_installed(computer: NewComputer) -> None:

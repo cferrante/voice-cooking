@@ -24,8 +24,25 @@ root=$PWD
 
 voice() { "$root/.venv/bin/python" -B -m voice "$@"; }
 
+# The same as `voice stop`, for when .venv is gone and the assistant still runs.
+stop_without_python() {
+  local pid
+  pid=$(cat "${VOICE_STATE_DIR:-.voice}/agent.pid" 2>/dev/null || true)
+  is_agent() { case "$(ps -ww -o command= -p "${pid:-0}" 2>/dev/null)" in *" -m voice serve") true ;; *) false ;; esac }
+  if ! is_agent; then
+    echo "voice: not running"
+    return
+  fi
+  kill "$pid"
+  for _ in {1..100}; do
+    if ! is_agent; then break; fi
+    sleep 0.1
+  done
+  echo "voice: stopped (pid $pid)"
+}
+
 if [ "$stop" = true ]; then
-  if [ -x .venv/bin/python ]; then voice stop; else echo "voice: not running"; fi
+  if [ -x .venv/bin/python ]; then voice stop; else stop_without_python; fi
   exit 0
 fi
 
@@ -189,7 +206,7 @@ if [ "$install" = true ]; then
     fi
     packages || failed "the Python packages"
   fi
-  if voice status >/dev/null; then voice stop; fi # so that what was just installed is used
+  voice stop >/dev/null # one that still runs from before doesn't use what was just installed
 fi
 
 if running=$(voice status); then echo "$running"; else voice start; fi
