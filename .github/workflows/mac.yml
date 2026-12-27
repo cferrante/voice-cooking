@@ -1,0 +1,71 @@
+# Runs the assistant on an Apple-chip Mac as a new person does, then sets up and runs make verify as a
+# developer does (decision 034). Beside ci.yml: both must pass before a pull request merges, so this
+# one runs on every pull request and never skips. The commit that merges is the one checked here, so
+# nothing runs again on main.
+name: mac
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # A new person's Mac: only what macOS has is on the PATH, so its own bash 3.2 runs ./cook.
+      - name: ./cook installs and starts the assistant
+        run: |
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin ./cook --yes
+          curl -fsS http://127.0.0.1:7890/health
+      - name: ./cook again leaves it running
+        run: |
+          before=$(cat .voice/agent.pid)
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin ./cook
+          test "$(cat .voice/agent.pid)" = "$before"
+      - name: status finds it, and ./cook stop stops it
+        run: |
+          out=$(.venv/bin/python -B -m voice status)
+          echo "$out"
+          grep -qF "voice: running at http://localhost:7890" <<<"$out"
+          out=$(PATH=/usr/bin:/bin:/usr/sbin:/sbin ./cook stop)
+          echo "$out"
+          grep -qF "voice: stopped" <<<"$out"
+          if curl -fsS http://127.0.0.1:7890/health; then echo "it still answers"; exit 1; fi
+          if .venv/bin/python -B -m voice status; then echo "status still finds it"; exit 1; fi
+      # A developer's Mac. The Makefile must refuse macOS's own make, which is too old to stop at a
+      # failing command, and its bash.
+      - name: the old make is refused
+        run: |
+          if out=$(PATH=/usr/bin:/bin make lint 2>&1); then echo "not refused: $out"; exit 1; fi
+          echo "$out"
+          grep -qF "this make is too old" <<<"$out"
+      - name: install what CONTRIBUTING.md asks for
+        run: brew install make bash jq
+      - name: the old bash is refused
+        run: |
+          gnubin="$(brew --prefix)/opt/make/libexec/gnubin"
+          if out=$(PATH="$gnubin:/usr/bin:/bin" make lint 2>&1); then echo "not refused: $out"; exit 1; fi
+          echo "$out"
+          grep -qF "bash 5 or newer is needed" <<<"$out"
+      - name: put the new ones first
+        run: |
+          prefix=$(brew --prefix)
+          printf '%s\n' "$prefix/bin" "$prefix/opt/make/libexec/gnubin" >>"$GITHUB_PATH"
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.17
+          install: false
+          cache: false
+      - name: make setup
+        run: make setup
+      - name: make verify
+        run: make verify

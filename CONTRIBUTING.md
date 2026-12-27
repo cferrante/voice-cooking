@@ -25,7 +25,7 @@ To run the assistant, `./cook` is enough. To change it:
 |---|---|
 | A tool or a speech model | Change `mise.toml`, run `mise lock --platform linux-x64,macos-arm64`, and commit both files. If a download's size changes by more than 10%, change it in `cook` too: `make verify` checks it |
 | A Python package | Change `pyproject.toml`, run `uv lock`, and commit both files |
-| mise itself | Run `mise generate install-script -V <version>`, put the result below the comment at the top of `bin/mise`, and set the same version in `.github/workflows/ci.yml`. A test fails when the two differ |
+| mise itself | Run `mise generate install-script -V <version>`, put the result below the comment at the top of `bin/mise`, and set the same version in `ci.yml` and `mac.yml`, in `.github/workflows/`. A test fails when they differ |
 
 mise has new versions most days, so not each one is taken. Update it when a
 [security notice](https://github.com/jdx/mise/security/advisories) affects the version in use, when
@@ -121,7 +121,8 @@ made test-first, one commit per change. Each finding gets an outcome in the step
 The steps to try a change go in the pull request's `## Testing` section, not in committed files. Run them exactly
 as written first, and copy the output from that run.
 
-CI runs `make setup verify` on every pull request. In a clone with no remote there is no pull request, so
+CI runs `make setup verify` on every pull request, on Linux and on a Mac. The Mac also runs `./cook` first, as a new
+person does. Both checks must pass. In a clone with no remote there is no pull request, so
 `make verify` passes on the branch instead.
 
 ### Closing and merging
