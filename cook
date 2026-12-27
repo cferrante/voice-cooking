@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Installs the assistant and starts it (decision 032). Nothing is downloaded before a yes.
+# It runs with the bash that macOS has, 3.2, and needs no other tool to be installed first.
+set -euo pipefail
+
+usage() {
+  echo "Usage: ./cook [--yes]"
+  echo "  --yes   download and install without asking"
+}
+
+yes=false
+case "$#:${1:-}" in
+  0:) ;;
+  1:--yes) yes=true ;;
+  1:-h | 1:--help) usage && exit 0 ;;
+  *) usage >&2 && exit 2 ;;
+esac
+
+# The size of each download in MB, by system: the models from their servers, the Python packages
+# from uv.lock, the rest from their releases. A test compares the packages' size with uv.lock.
+models=211
+case "$(uname -s) $(uname -m)" in
+  "Darwin arm64") packages=122 mise=60 python_uv=42 ;;
+  "Linux x86_64")
+    packages=178 mise=79 python_uv=54
+    # bin/mise takes a smaller archive where zstd can unpack it.
+    if command -v zstd >/dev/null; then mise=57; fi
+    ;;
+  *)
+    echo "The assistant runs on a Mac with an Apple chip, and on Linux on a 64-bit Intel or AMD processor." >&2
+    echo "This computer is neither ($(uname -s) $(uname -m)). Nothing was downloaded." >&2
+    exit 1
+    ;;
+esac
+
+part() { printf '  %-21s %5s MB   %s\n' "$1" "$2" "$3"; }
+
+list_parts() {
+  echo "To run the assistant, this computer needs:"
+  echo
+  part "Speech models" "$models" "hear you (Whisper) and speak (Piper)"
+  part "Python packages" "$packages" "run the speech models and the page"
+  part "mise" "$mise" "installs the other parts"
+  part "Python and uv" "$python_uv" "run the assistant"
+  echo
+  part "Total, about" "$((models + packages + mise + python_uv))" "less if some of it is already installed"
+  echo
+  echo "The speech models run on this computer: no account, no cost, and your voice stays here."
+  echo "This repo is only about 1 MB."
+  echo "The files go in the shared folders of mise and uv in your home folder, and in .venv here."
+  echo "The README says how to remove them."
+  echo
+}
+
+agreed() {
+  local answer
+  if [ "$yes" = true ]; then return 0; fi
+  if [ ! -t 0 ]; then
+    echo "There is no terminal to ask in. Nothing was downloaded. To install without being asked: ./cook --yes"
+    return 1
+  fi
+  printf 'Download and install? [y/N] '
+  read -r answer || echo
+  case "$answer" in
+    [yY] | [yY][eE][sS]) return 0 ;;
+  esac
+  echo "Nothing was downloaded."
+  return 1
+}
+
+list_parts
+agreed || exit 1
+echo "./cook can't install yet."
+exit 1

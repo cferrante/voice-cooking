@@ -44,7 +44,7 @@ How the step is built, part by part, before any row.
 | 007.1 | Start, stop and status find the agent through `ps` | `tests/test_voice_control.py`, with `/proc` hidden: `status` says "running", `stop` ends the process and frees the port, and a recorded ID that now belongs to another program is left alone (AC 8, 9, 10) | Tests pass with and without `/proc`; breaks caught: the check that the process is the agent, and the wait for its end | ✅ |
 | 007.2 | The repo's own tests can run on a Mac | `scripts/voice-tools_test.sh` checks the lock entry of the system it runs on, and that every tool has one for both systems: fails today, with no Mac entries. The connection helpers' reading of `lsof` output, from a sample | `mise.lock` has both entries for each tool, with the Linux ones unchanged; `make verify` passes on Linux; one break caught for each | ✅ |
 | 007.3 | `bin/mise` | `scripts/cook_test.sh`: the script is there, can be run, fixes one version, and holds a checksum for each of the two systems | Tests pass; with a checksum changed in a copy, it refuses the download; run for real in an empty home folder on Linux | ✅ |
-| 007.4 | `./cook` checks the system, lists the sizes and asks | `scripts/cook_test.sh`: the list matches the spec's, with parts that add up to the total; no, or Enter alone, asks for nothing to be downloaded; with no terminal it names `--yes`; another system is refused; the sizes of the Python packages match `uv.lock` (AC 2, 3, 4, 12) | Tests pass; one break caught for each | Not started |
+| 007.4 | `./cook` checks the system, lists the sizes and asks | `scripts/cook_test.sh`: the list matches the spec's, with parts that add up to the total; no, or Enter alone, asks for nothing to be downloaded; with no terminal it names `--yes`; another system is refused; the sizes of the Python packages match `uv.lock` (AC 2, 3, 4, 12) | Tests pass; one break caught for each | ✅ |
 | 007.5 | `./cook` installs and starts; `./cook stop` stops | `scripts/cook_test.sh`: only what a session needs is installed; a second run installs nothing and needs no network, after `./cook` and after `make setup`; a running assistant is left as it is; a failed download starts nothing, and the next run completes; after a changed pin, only that part is listed and installed; `./cook stop` twice changes nothing the second time; another mise, and its tools, are untouched; `wget` is enough without `curl` (AC 1, 5, 6, 7, 11, 17, 22) | Tests pass; one break caught for each; in `make verify`, one full install in an empty home folder starts the assistant, and its sizes are within 10% of the list | Not started |
 | 007.6 | The rule in `AGENTS.md`, and the setup steps in `CONTRIBUTING.md`, for both systems; the lock command names both; the changelog | None: text only | The link and wording checks pass; each command was run as written on Linux | Not started |
 | 007.7 | The README reorganised, saying that `./cook` is safe to run again, with its details moved to `docs/using.md` and `docs/turn-log.md`, and two or three screenshots | None for the text. A check that the README has at most 90 lines, with `./cook` and a screenshot in the first 40 (AC 19) | The check passes; every part of the old README has one new place, or a reason why it is gone (AC 20); the steps to remove the install were followed, with another project's tools still there after (AC 18); nothing private shows in a screenshot | Not started |
@@ -75,6 +75,10 @@ problem was found goes in the commit body, not here.
 | 007.3 | Failed first | All 7 cases in `scripts/cook_test.sh`: there was no `bin/mise` |
 | 007.3 | Break: *the checksum isn't compared; another version than CI's* | Each caught |
 | 007.3 | Measured: a real run on Linux in an empty home folder | 2.4 s with `curl` and 1.9 s with only `wget`, then 0.01 s. It wrote only in mise's own folders. This version reads the repo's lock file, which an earlier one wrote |
+| 007.4 | Failed first | The first 19 cases in `tests/test_cook.py`, each on its own check, against an empty `./cook` |
+| 007.4 | Break: *Enter alone means yes; no terminal goes on; an Intel Mac accepted; a wrong size; a total that leaves a part out; `zstd` ignored; `--yes` ignored* | Each caught. The second wasn't at first: the test now also checks that nothing follows the message |
+| 007.4 | Measured: the Python packages, from `uv.lock` | 124 MB on a Mac and 182 MB on Linux, within 2% of the list's 122 and 178 |
+| 007.4 | Not tested | On a Mac, or with bash 3.2: 007.10 |
 
 ## Deviations
 
@@ -82,6 +86,8 @@ problem was found goes in the commit body, not here.
 |---|---|---|
 | 1 | 007.2: the `lsof` reader is tested by running `lsof` on Linux, not on a sample of its output | It can run there, so real output is checked and no sample has to be kept up to date |
 | 2 | 007.3: a changed download, in place of a changed checksum in the script | It tests the same refusal, with nothing to download and the script left as it is |
+| 3 | 007.4: the tests are in `tests/test_cook.py`, not `scripts/cook_test.sh` | They type answers in a terminal and work out sizes from `uv.lock`, which Python does the same way on both systems |
+| 4 | 007.4: on Linux the list gives mise as 57 MB with `zstd` installed and 79 MB without | `bin/mise` picks its download that way, and one figure would be more than 10% off for some |
 
 ## Review findings
 

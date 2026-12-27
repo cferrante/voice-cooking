@@ -1,5 +1,8 @@
 # This repo's own checks, added to verify-fast (see the Makefile).
 
+# The one command that installs and starts the assistant (decision 032).
+REPO_SHELL_FILES += cook
+
 # The Python check (decision 004): ruff format and lint, mypy, then pytest, through the
 # py:check mise task, in the locked environment. It runs once the repo holds Python code.
 # No bytecode is written: a cached copy is trusted by source size and mtime to the second, so
