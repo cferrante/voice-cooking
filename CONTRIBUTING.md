@@ -110,6 +110,21 @@ A new check, lint or test of this repo's own goes in `repo.mk`: a target in `REP
 in `REPO_SHELL_FILES`. The `Makefile` holds only the common targets and isn't edited. To keep code that a linter
 warns about, turn the warning off in the script itself and give the reason there.
 
+### Measuring
+
+[docs/results.md](docs/results.md) holds the targets and a row for each run measured against them. A step that
+changes the assistant adds its rows before it closes; a step that changes only documents or tooling doesn't.
+
+| Kind of run | Needed when |
+|---|---|
+| Scripted | The step changes the assistant in any way, once that run is built |
+| Read aloud by a person | The step changes what the cook says or hears |
+
+- A step can close below a target, but not with a worse result than the last run of the same kind, unless its plan
+  says why.
+- A milestone closes only when its targets are met. A target that turns out to be wrong is changed in the open, with
+  the reason, not quietly missed.
+
 ### Review
 
 Each step ends with a review. A finding is reproduced, or shown not to hold, before anything is changed. Fixes are
@@ -130,11 +145,12 @@ person does. Both checks must pass. In a clone with no remote there is no pull r
 
 ### Closing and merging
 
-1. Set the step's roadmap row and its spec to Done. If it was the milestone's last step, set the milestone to
+1. Add the step's rows to the results, if it needs any ([Measuring](#measuring)).
+2. Set the step's roadmap row and its spec to Done. If it was the milestone's last step, set the milestone to
    Done too, which also releases a version ([Changelog](#changelog)). The step's plan isn't edited after.
-2. If `main` has moved on, merge it into the branch (`git merge --no-ff main`) and run the checks again. The branch
+3. If `main` has moved on, merge it into the branch (`git merge --no-ff main`) and run the checks again. The branch
    isn't rebased: that gives its commits new IDs, and plans cite them.
-3. Merge by fast-forward, then push, which also marks the pull request as merged:
+4. Merge by fast-forward, then push, which also marks the pull request as merged:
 
    ```bash
    git switch main && git merge --ff-only <branch>

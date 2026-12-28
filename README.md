@@ -60,7 +60,8 @@ isn't committed with a change. [The turn log](docs/turn-log.md) says what it hol
 | Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet, and no new person has tried this setup on any computer |
 | Recipes from Mealie, and more than one timer | Planned |
 
-The [roadmap](docs/roadmap.md) has every step, and the [changelog](CHANGELOG.md) what changed in each version.
+The [roadmap](docs/roadmap.md) has every step, the [results](docs/results.md) how well it does against its targets, and
+the [changelog](CHANGELOG.md) what changed in each version.
 
 ## Remove it
 

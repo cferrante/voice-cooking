@@ -33,6 +33,7 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Where things are
 
 - `docs/roadmap.md`: milestones, every step and its status, and at most two next steps.
+- `docs/results.md`: the targets, and what each run measured against them.
 - `docs/steps/`: a folder per step: its spec, approved before any code, and its
   plan with checks, deviations and review outcomes.
 - `docs/decisions/`: one record per decision, never renumbered.

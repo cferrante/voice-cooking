@@ -6,10 +6,56 @@ something, the spec approved before any code. This page and the step folders mus
 
 ## Milestones
 
-| # | Milestone | Outcome | Status |
+| # | Milestone | In one line | Status |
 |---|---|---|---|
-| M1 | Smaller MVP | A person can cook one simple recipe start to finish by voice: one recipe built in, four commands ("next", "back", "repeat", "how much X?") and one to start a timer, one timer, a plain page showing the current step, and every turn logged | Done |
-| M2 | Version 1 | One cook, one recipe, in the browser. Everything else waits. The cook picks a recipe from Mealie or imports one from a web address, starts by voice, moves through the steps by voice ("next", "go back", "repeat that", "what step am I on?"), gets quantities only from the recipe, runs several named timers, sees the current step, ingredients and timers on a screen kept in sync with the voice, can interrupt, and hears a clear "I'm not sure" when the recipe doesn't say. A new person sets it up with one command and is cooking within 15 minutes | In progress |
+| M1 | [Smaller MVP](#m1-smaller-mvp) | One built-in recipe, cooked by voice | Done |
+| M2 | [Recipes from Mealie](#m2-recipes-from-mealie) | Any recipe from Mealie, cooked by voice | In progress |
+| M3 | [Measured on real recipes](#m3-measured-on-real-recipes) | It meets its targets on 15 to 20 recipes | Not started |
+| M4 | [Cooked with by real people](#m4-cooked-with-by-real-people) | Five people each cook a meal | Not started |
+| M5 | [Offered to Mealie](#m5-offered-to-mealie) | Its maintainers have the results and a proposal | Not started |
+
+### M1. Smaller MVP
+
+A person can cook one simple recipe start to finish by voice:
+
+- one recipe, built in
+- four commands ("next", "back", "repeat", "how much X?") and one to start a timer
+- one timer
+- a plain page showing the current step
+- every turn logged
+
+### M2. Recipes from Mealie
+
+One cook, one recipe, in the browser. Everything else waits. The cook can:
+
+- pick a recipe from Mealie, including one Mealie imported from a web address
+- start by voice, and move through the steps by voice ("next", "go back", "repeat that", "what step am I on?")
+- get quantities only from the recipe, and hear a clear "I'm not sure" when the recipe doesn't say
+- run several named timers
+- see the current step, ingredients and timers on a screen kept in sync with the voice
+- interrupt
+
+A new person sets it up with one command and is cooking within 15 minutes.
+
+### M3. Measured on real recipes
+
+On 15 to 20 recipes from different sites:
+
+- the assistant meets its [targets](results.md#targets): the right step 98% of the time, the right quantity 95%, every
+  timer on time, no made-up answers, and replies in under 2 seconds
+- a question in the cook's own words is understood: a language model may propose the action, and code still decides
+- the speech model is a setting, chosen by these results
+- the results are published, failures included, and version 1.0.0 is released
+
+### M4. Cooked with by real people
+
+- Five people each cook a meal, and at least four of them finish using only their voice.
+- The three worst problems they meet are fixed.
+
+### M5. Offered to Mealie
+
+- Mealie's maintainers have the results and a proposal for the smallest useful integration.
+- Their answer is recorded.
 
 ## Steps
 
@@ -25,7 +71,9 @@ something, the spec approved before any code. This page and the step folders mus
 
 ## Next
 
-- **A recipe from Mealie:** the cook picks one of their own recipes from Mealie, or imports one from a web address,
-  and cooks it by voice.
+- **A recipe from Mealie:** the cook picks one of their own recipes from Mealie and cooks it by voice, and a question
+  about any of its ingredients is heard and answered, "butter" included.
+- **Several named timers:** timers for different steps run at once, each says its name when it ends, and the screen
+  shows the current step, the ingredients and every running timer.
 
 M1 ran end to end by voice in step 003. The rest of M2 is broken into steps as these finish.
