@@ -64,6 +64,7 @@ The voice gets these as the recipe writes them.
 | Words with a second meaning | Put 1 in the pan | "in", "c" and "T" aren't always units |
 | Sevenths, ninths, and more than nine on top | 11/16 inch | No rule yet: the voice says "eleven slash sixteen" |
 | Ranges of temperatures with two degree signs | 350°F-375°F | No rule yet |
+| No space before the next letter | 1/2in piece | A known limit: the unit isn't one the rules know, and "halfin" would be no word |
 | Prices | 1 pound chicken ($2.57) | A known limit: the voice says "dollar two point five seven". Some websites put a price on every ingredient |
 
 ## Adding one

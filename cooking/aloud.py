@@ -16,10 +16,13 @@ _RAISED, _LOWERED = "⁰¹²³⁴⁵⁶⁷⁸⁹", "₀₁₂₃₄₅₆₇₈�
 # A fraction that can stand right after a whole number, as in "1½" and "1³/₄": one character, or small digits.
 _SMALL = rf"[¼-¾⅐-⅞]|[{_RAISED}]+[/⁄][{_LOWERED}]+"
 _PLAIN = r"[0-9]+[/⁄][0-9]+"  # "1/2", which needs a space, a hyphen or "and" before it: "11/2" isn't 1 ½
-_FRACTION = rf"(?:(?P<whole>[0-9]+)(?:\s*-?(?={_SMALL})|\s+and\s+|\s+|-))?(?P<fraction>{_SMALL}|{_PLAIN})(?![0-9/⁄])"
+_ENDS = r"(?![0-9]|[^\W\d_])"  # no letter straight after it: "1/2in" would be "halfin"
+_FRACTION = (
+    rf"(?:(?P<whole>[0-9]+)(?:\s*-?(?={_SMALL})|\s+and\s+|\s+|-))?(?P<fraction>{_SMALL}|{_PLAIN}){_ENDS}(?![/⁄])"
+)
 # A decimal that is exactly a half, a quarter, three quarters or an eighth; not a temperature or a percentage.
-_DECIMAL = r"(?P<units>[0-9]*)\.(?P<tenths>5|25|75|125)0*(?![0-9]|\.[0-9]|\s*(?:[°%]|degrees))"
-_ALONE = r"(?<![\w.,/⁄$])"  # not the end of a longer number, a date or a price
+_DECIMAL = r"(?P<units>[0-9]*)\.(?P<tenths>5|25|75|125)0*(?![0-9]|\.[0-9]|[^\W\d_]|\s*(?:[°%]|degrees|[cf]\b))"
+_ALONE = r"(?<![\w.,/⁄$£€])"  # not the end of a longer number, a date or a price
 
 _THE = r"a|an|the|this|that|another|other|remaining|reserved|extra|additional|first|last"
 _UNIT = (
