@@ -73,7 +73,7 @@ Measured 2026-12-28: one person's 20 recorded questions, Whisper `base.en`, nois
 |---|---|
 | A table of misheard words ("better" means "butter") | It needs an entry for each ingredient, and changes words that were heard right |
 | The closest ingredient by sound or spelling | A guess, and it would answer "How much better?" said to someone else |
-| A larger speech model alone | `small.en` is a 486.1 MB download against 147.8 MB ([decision 010](010-local-speech-in-process.md)). It hasn't been compared yet; the step measures it with the hint |
+| A larger speech model alone | `small.en` is a 486.1 MB download against 147.8 MB ([decision 010](010-local-speech-in-process.md)). Without the hint, it heard fewer lines than `base.en` with it, at every noise level |
 
 ## Revisit when
 

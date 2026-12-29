@@ -10,6 +10,25 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ## [Unreleased]
 
+### Added
+
+- **Recipes:** `./cook "<link>"` starts the assistant on any recipe shared from Mealie. `--recipe "<link>"` does the same in
+  text mode. [The guide](docs/mealie.md) goes from no Mealie to cooking one of its recipes
+- **Quantities:** "how many" works like "how much", and both can end in "do I use", "do I add" or "do I put in"
+- **Quantities:** when several ingredients match, such as two kinds of onion, each line is read out
+- **Turn log:** each line names the recipe, in the new field `recipe`
+
+### Changed
+
+- **Quantities:** the reply starts with "The ingredient list says:", since a step may use only part of the amount
+- **Amounts:** fractions, decimals, ranges and short units are spoken as a person says them: "1/2 tsp" is "half a
+  teaspoon". The page still shows the recipe's own text
+
+### Fixed
+
+- **Hearing:** ingredients are heard right more often. "How much butter?" was often heard as "how much better?"
+- **Speaking:** the first sound of a sentence is no longer lost. "Spray" could sound like "pray"
+
 ## [0.2.0] - 2026-12-27
 
 One command installs and starts the assistant, on Linux or on a Mac with an Apple chip. Still one cook and one

@@ -4,7 +4,7 @@ A hands-free voice cooking assistant that guides a cook through a recipe, answer
 
 It is for a home cook whose hands are busy. It reads a recipe one step at a time, takes short spoken commands,
 and runs a timer. Everything runs on your own computer: no account, no cost, and your voice stays there. It has one
-recipe built in; the next ones are to come from [Mealie](https://mealie.io), a recipe manager you run yourself.
+recipe built in, and can take any other from [Mealie](https://mealie.io), a recipe manager you run yourself.
 
 <img src="docs/images/step-and-timer.png" width="480" alt="The page during a session: the microphone's level, step 5 of 6 in large type, a timer with two minutes left, and a list of what was said and answered">
 
@@ -28,26 +28,27 @@ No git? This replaces the first line:
 `mkdir voice-cooking && curl -fsSL https://github.com/cferrante/voice-cooking/archive/main.tar.gz | tar xz -C voice-cooking --strip-components 1`
 
 `./cook` is safe to run again: it installs only what is missing or has changed, and leaves a running assistant as it is.
+For a recipe of your own, follow [Cook a recipe from Mealie](docs/mealie.md), with or without Mealie installed.
 
 ## What to say
 
 | Say | You get |
 |---|---|
 | "Next", "back" or "repeat" | That step, read aloud |
-| "How much milk?" | The recipe's own line: "3 tablespoons whole milk" |
+| "How much milk?" | The recipe's own line: "The ingredient list says: 3 tablespoons whole milk." |
 | "Start the timer" | A timer for the step you are on, if the recipe gives that step a time |
 
 [Using the assistant](docs/using.md) has every form it accepts, how it behaves,
 [what to do if you aren't heard](docs/using.md#if-you-arent-heard), and a mode for typing instead of speaking.
 
-The text of what it hears is saved only on your computer, in `turns.jsonl` in this folder. Git ignores that file, so it
-isn't committed with a change. [The turn log](docs/turn-log.md) says what it holds and what it is for.
+The text of what it hears is saved only on your computer, in `turns.jsonl` in this folder, which Git ignores.
+[The turn log](docs/turn-log.md) says what it holds and what it is for.
 
 ## What it can't do
 
-- It knows one recipe, soft scrambled eggs. Recipes from Mealie come later.
-- "How much butter?" is often heard as "how much better?", which it doesn't understand. Ask again, or ask about
-  another ingredient.
+- It follows one recipe at a time, chosen when it starts, and runs one timer.
+- [Some parts of a website's recipe](docs/mealie.md#what-to-expect-from-a-websites-recipe) don't work yet, such as prices.
+- In a noisy kitchen it can still mishear an ingredient. Ask again, closer to the microphone.
 - Substitutions, scaling servings, languages other than English, accounts, mobile apps and changes to Mealie itself
   aren't planned.
 
@@ -58,7 +59,8 @@ isn't committed with a change. [The turn log](docs/turn-log.md) says what it hol
 | One recipe by voice in the browser, or by typing, with one timer | Built |
 | Honest replies when it doesn't know, and help when the microphone isn't heard | Built |
 | Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet, and no new person has tried this setup on any computer |
-| Recipes from Mealie, and more than one timer | Planned |
+| Recipes from Mealie, through a shared link | Built, and [checked on 12 recipes](docs/results.md#recipes-checked) from seven websites. Nobody new has followed the Mealie guide yet |
+| More than one timer, and the ingredients on the screen | Planned |
 
 The [roadmap](docs/roadmap.md) has every step, the [results](docs/results.md) how well it does against its targets, and
 the [changelog](CHANGELOG.md) what changed in each version.
