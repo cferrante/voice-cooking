@@ -1,7 +1,7 @@
 # Runs the assistant on an Apple-chip Mac as a new person does, then sets up and runs make verify as a
-# developer does (decision 034). Beside ci.yml: both must pass before a pull request merges, so this
-# one runs on every pull request and never skips. The commit that merges is the one checked here, so
-# nothing runs again on main.
+# developer does (decision 034), on each pull request that changes more than documents. A merge needs
+# only ci.yml, since GitHub doesn't always have a free Mac; a failure here still holds one (decision
+# 041). Nothing runs again on main.
 name: mac
 on:
   pull_request:
@@ -11,7 +11,26 @@ concurrency:
   group: mac-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.changed.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          docs_only=$(./scripts/docs-only "$BASE")
+          echo "docs_only=$docs_only" >>"$GITHUB_OUTPUT"
   mac:
+    needs: changes
+    # If the job above fails, the Mac runs all the same.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: macos-26
     timeout-minutes: 15
     env:

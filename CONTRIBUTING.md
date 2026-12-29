@@ -146,8 +146,10 @@ made test-first, one commit per change. Each finding gets an outcome in the step
 The steps to try a change go in the pull request's `## Testing` section, not in committed files. Run them exactly
 as written first, and copy the output from that run.
 
-CI runs `make setup verify` on every pull request, on Linux and on a Mac. The Mac also runs `./cook` first, as a new
-person does. Both checks must pass. In a clone with no remote there is no pull request, so
+CI runs `make setup verify` on every pull request on Linux, and on a Mac too when more than documents changed. The Mac also
+runs `./cook` first, as a new person does. The Linux check must pass before a merge. The Mac check doesn't have to finish, since
+GitHub doesn't always have a free Mac, but don't merge when it ran and failed
+([decision 041](docs/decisions/041-merges-dont-wait-for-a-mac.md)). In a clone with no remote there is no pull request, so
 `make verify` passes on the branch instead.
 
 ### Closing and merging

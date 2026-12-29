@@ -99,3 +99,4 @@ Every record in number order, including those superseded.
 | 038 | Quantity questions are accepted in ten fixed forms | Accepted | [038](decisions/038-quantity-questions-in-fixed-forms.md) |
 | 039 | The recipe's ingredients are a hint to the speech model | Accepted | [039](decisions/039-ingredient-names-as-speech-hint.md) |
 | 040 | Amounts are spoken in words, and never rounded | Accepted | [040](decisions/040-amounts-spoken-in-words.md) |
+| 041 | Merges don't wait for a Mac | Accepted | [041](decisions/041-merges-dont-wait-for-a-mac.md) |

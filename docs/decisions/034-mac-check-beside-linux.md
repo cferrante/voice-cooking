@@ -17,6 +17,9 @@ On every pull request, a GitHub-hosted Mac with an Apple chip and macOS 26 insta
 the assistant, then runs `make setup` and `make verify`, and a pull request merges only when this check and
 the Linux one both pass.
 
+Updated 2026-12-29: changed in part by [041](041-merges-dont-wait-for-a-mac.md). A merge needs only the Linux check, and the Mac
+check is left out when only documents change.
+
 ## Why
 
 | Driver | What it means for this decision |

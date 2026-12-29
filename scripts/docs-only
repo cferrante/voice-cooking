@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Prints true when every file changed since the base commit is a page (*.md) or a picture in docs/images,
+# else false, so that the Mac check can be left out (decision 041). A change of nothing is false.
+# Usage: docs-only <base commit>
+set -euo pipefail
+
+list=$(mktemp)
+trap 'rm -f "$list"' EXIT
+# A renamed file counts under both its names: code that becomes a page is still code taken away.
+git diff --name-only --no-renames -z "$1...HEAD" >"$list"
+
+only=false
+while IFS= read -r -d '' file; do
+  case $file in
+    *.md | docs/images/*) only=true ;;
+    *)
+      only=false
+      break
+      ;;
+  esac
+done <"$list"
+echo "$only"
