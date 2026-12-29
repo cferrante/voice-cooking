@@ -32,8 +32,8 @@ them.
 | Item | Cost |
 |---|---|
 | Money | None; no new package or model |
-| Time to measure the level | Median 37 µs, 95th percentile 57 µs, over 1,950 readings on 2026-12-26 (Ubuntu 26.04, x86-64, 8 cores), about 31 times a second |
-| Data to the page | About 50 bytes a message, at least 5 times a second, on the loopback address |
+| Time to measure the level | [Median 37 µs, 95th percentile 57 µs](../glossary.md#median-and-95th-percentile), over 1,950 readings on 2026-12-26 (Ubuntu 26.04, x86-64, 8 cores), about 31 times a second |
+| Data to the page | About 50 bytes a message, at least 5 times a second, on the [loopback address](../glossary.md#loopback-address) |
 | Before the speech models are loaded | The bar doesn't move for the first few seconds of the first connection, as the agent isn't listening yet |
 | Tie to the voice framework | Reading the detector's score and volume depends on how Pipecat's detector works inside, so an update may break it. Its version is locked, the code stays in the one module that imports it ([decision 017](017-voice-parts-behind-own-interfaces.md)), and a test covers it |
 
