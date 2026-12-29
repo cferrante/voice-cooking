@@ -22,13 +22,15 @@ match with a name that Mealie holds comes first, and otherwise every line that m
 | Which text | Mealie's `display` field, which held the full line in both recipes read. `originalText` was empty for the imported one |
 | Several lines match | All are read out, in the recipe's order. If a recipe lists both "2 tablespoons dried minced onion" and "2 green onions, sliced", "How much onion?" gets both |
 | The reply's wording | "The ingredient list says: 2 tablespoons cornstarch.", in place of "The recipe says", for every recipe |
-| Which words mark other questions as meant for the assistant ([decision 028](028-questions-answered-by-rule-and-wait.md)) | Only a name that Mealie holds, or the last word of each part of a line between commas. For example, a recipe that is served with rice may list "2 cups hot cooked rice": "rice" counts, but "hot" and "cooked" don't |
+| Which words mark other questions as meant for the assistant ([decision 028](028-questions-answered-by-rule-and-wait.md)) | Only a name that Mealie holds, or one word of the line: the last one before the first comma that can name an ingredient. In "2 cups hot cooked rice" and "2 cups rice, cooked", "rice" counts, but "hot" and "cooked" don't |
 
-Updated 2026-12-29: two details of the lookup, in use since it was built.
+Updated 2026-12-29: details of the lookup.
 
 | Detail | Why |
 |---|---|
 | Words that only give an amount or join others, such as "cup", "to taste" and "optional", never name an ingredient | "How much cup?" would read out a line, and "How does it taste?" would get a reply |
+| How an ingredient is prepared, after a comma, doesn't mark a question as meant for the assistant. At first it did | With "2 cups rice, cooked", "Is dinner cooked?" got a reply |
+| A short fixed list of describing words, such as "boneless" and "large", doesn't either | In "skinless, boneless chicken thighs", the ingredient comes after the comma. A describing word that isn't in the list, before a comma, can be taken for the ingredient; "How much" questions aren't affected |
 | Accents are ignored, in the question and in the line | Speech-to-text may write "jalapeno" where the recipe has "jalapeño" |
 
 ## Why

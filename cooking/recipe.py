@@ -10,6 +10,11 @@ _NO_INGREDIENT = frozenset(
     "cup tablespoon tbsp teaspoon tsp pound lb ounce oz gram g kilogram kg milliliter ml liter l "
     "pint quart gallon pinch dash handful bunch package can jar piece".split()
 )
+# Words that say what an ingredient is like, and never which one it is: "skinless, boneless chicken thighs".
+_DESCRIBES = frozenset(
+    "boneless skinless large medium small thick thin fresh frozen dried ripe raw cooked hot warm cold "
+    "peeled chopped diced sliced minced grated".split()
+)
 _IN_BRACKETS = re.compile(r"\([^)]*\)")
 # Where a question goes on after the ingredient: "chicken can I use", "chicken goes in".
 _GOES_ON = re.compile(r"\b(?:do|does|did|can|could|should|would|will|is|are|go|goes)\b")
@@ -63,12 +68,16 @@ class Ingredient:
 
     def marks(self) -> list[list[str]]:
         """The words that show that a question is about this ingredient: its name or, with none, the
-        last word of each part of its line. "2 cups hot cooked rice" gives "rice", so that "How hot
-        is it outside?" isn't answered (decision 037)."""
+        last word that can name it in the first part of its line that has one. "2 cups hot cooked
+        rice" and "2 cups rice, cooked" give "rice", so that "How hot is it outside?" isn't answered
+        (decision 037)."""
         if self.name:
             return [_words(self.name)]
-        parts = [[w for w in _words(part) if _can_name(w)] for part in _IN_BRACKETS.sub(" ", self.line).split(",")]
-        return [part[-1:] for part in parts if part]
+        parts = (
+            [w for w in _words(part) if _can_name(w) and w not in _DESCRIBES]
+            for part in _IN_BRACKETS.sub(" ", self.line).split(",")
+        )
+        return [part[-1:] for part in parts if part][:1]
 
 
 @dataclass(frozen=True)

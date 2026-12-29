@@ -3,7 +3,7 @@
 import pytest
 
 from cooking.commands import respond
-from cooking.recipe import Recipe
+from cooking.recipe import Ingredient, Recipe
 from cooking.session import NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY, Reply, Session
 from tests.recipes import LINES_ONLY, WITH_NAMES
 from tests.test_questions import BACKGROUND
@@ -127,6 +127,31 @@ def test_background_speech_gets_no_more_replies_than_with_the_built_in_recipe(re
 )
 def test_a_describing_word_does_not_make_a_question_the_cooks(said: str) -> None:  # AC 17
     assert ask(LINES_ONLY, said).action == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("line", "said"),
+    [
+        ("2 cups rice, cooked", "Is dinner cooked?"),
+        ("1 cup water, hot", "How hot is it outside?"),
+        ("3 tablespoons butter, at room temperature", "What is the temperature outside?"),
+        ("2 pounds skinless, boneless chicken thighs", "Is that skinless?"),
+    ],
+)
+def test_how_an_ingredient_is_prepared_does_not_make_a_question_the_cooks(line: str, said: str) -> None:  # AC 17
+    assert ask(Recipe("Dinner", (Ingredient(line),), ("Mix.",)), said).action == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("line", "said"),
+    [
+        ("2 cups rice, cooked", "Is the rice ready?"),
+        ("2 pounds skinless, boneless chicken thighs", "Should the thighs go in?"),
+        ("2 large, ripe bananas", "Should the bananas go in?"),
+    ],
+)
+def test_the_ingredient_itself_does(line: str, said: str) -> None:  # AC 17, decision 028
+    assert ask(Recipe("Dinner", (Ingredient(line),), ("Mix.",)), said).action == "not_understood"
 
 
 @pytest.mark.parametrize("said", ["Is the rice ready?", "Is the pepper ground?", "Should the walnuts go in?"])
