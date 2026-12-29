@@ -14,20 +14,28 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 - **Recipes:** `./cook "<link>"` starts the assistant on any recipe shared from Mealie. `--recipe "<link>"` does the same in
   text mode. [The guide](docs/mealie.md) goes from no Mealie to cooking one of its recipes
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 - **Quantities:** "how many" works like "how much", and both can end in "do I use", "do I add" or "do I put in"
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 - **Quantities:** when several ingredients match, such as two kinds of onion, each line is read out
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 - **Turn log:** each line names the recipe, in the new field `recipe`
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 
 ### Changed
 
 - **Quantities:** the reply starts with "The ingredient list says:", since a step may use only part of the amount
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 - **Amounts:** fractions, decimals, ranges and short units are spoken as a person says them: "1/2 tsp" is "half a
   teaspoon". The page still shows the recipe's own text
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 
 ### Fixed
 
 - **Hearing:** ingredients are heard right more often. "How much butter?" was often heard as "how much better?"
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 - **Speaking:** the first sound of a sentence is no longer lost. "Spray" could sound like "pray"
+  ([#14](https://github.com/cferrante/voice-cooking/pull/14))
 
 ## [0.2.0] - 2026-12-27
 

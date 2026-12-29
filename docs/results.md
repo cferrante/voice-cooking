@@ -36,6 +36,8 @@ Counts, not percentages, as most runs are small.
 | 2026-12-28 | 0.2.0 ¹ | Free | Built-in eggs | The same person, tablet | 10 of 10 | 6 of 11 | 2 of 2 | 0 | 1.4 s |
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Typed | 12 of 12 | 7 of 7 | 2 of 2 | 0 | Not measured |
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Piper's voice, no microphone | 12 of 12 | 7 of 7 | 2 of 2 | 0 | 1.6 s |
+| 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Typed | 12 of 12 | 7 of 7 | 2 of 2 | 0 | Not measured |
+| 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Piper's voice, no microphone | 12 of 12 | 7 of 7 | 2 of 2 | 0 | 1.5 s |
 
 ¹ With a trial change, not released, that opens the page from another device over HTTPS.
 

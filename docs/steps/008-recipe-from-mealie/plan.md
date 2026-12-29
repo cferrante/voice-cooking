@@ -66,7 +66,7 @@ How the step is built, part by part, before any row.
 | 008.12 | The recipe check, run on at least five real recipes | A new test, on recipes written for it with one fault each: every count is right, and a reply that isn't from the recipe is found (AC 26) | Tests pass; at least five recipes, from five websites or more, checked, with the counts in the results. A recipe that doesn't load, or a made-up reply, is fixed here, test-first | ✅ |
 | 008.13 | `docs/mealie.md`; the README, the other pages and the changelog | None: text only | Every command run as written; the README is still at most 90 lines; the link, README and wording checks pass | ✅ |
 | 008.14 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome | ✅ |
-| 008.15 | The pull request opened, both checks passing, and its number added to the changelog's new entries | None: the checks are the test | Linux and Mac pass on the same commit | Not started |
+| 008.15 | The pull request opened, both checks passing, and its number added to the changelog's new entries | None: the checks are the test | Linux and Mac pass on the same commit | ✅ |
 | 008.16 | A person follows an imported recipe by voice to its last step. Another, new to the assistant, starts from `docs/mealie.md` | None: manual checks (AC 24, 25) | The read-aloud run has its row in the results, no worse than the last of its kind; where the second person stopped is fixed, or the README says that no person has tried it | Not started |
 
 ## Evidence
@@ -149,6 +149,7 @@ problem was found goes in the commit body, not here.
 | 008.14 | Failed first | The new cases for the review's five code findings, before each fix |
 | 008.14 | Break: *each fix taken out in turn, such as the longer end of a range timed again, or a word after the comma marking a question again* | Each caught |
 | 008.14 | Passes | The recipe check, made stricter by the review, run again on the same 12 recipes, 2026-12-29: every step and ingredient loaded, and no reply was made up |
+| 008.15 | Passes | [Pull request 14](https://github.com/cferrante/voice-cooking/pull/14), 2026-12-29: the Linux and Mac checks both passed on `dbf23d6`. The scripted run gave 12 of 12 steps, 7 of 7 quantities and 2 of 2 timers, with a longest wait of 1.5 s |
 
 ### Faults found in the recipes
 
