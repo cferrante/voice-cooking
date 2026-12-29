@@ -68,7 +68,7 @@ On 15 to 20 recipes from different sites:
 | 005 | M2 | [Truthful replies](steps/005-truthful-replies/) | Done |
 | 006 | M2 | [A microphone that isn't heard](steps/006-microphone-not-heard/) | Done |
 | 007 | M2 | [Running on a Mac](steps/007-running-on-a-mac/) | Done |
-| 008 | M2 | [A recipe from Mealie](steps/008-recipe-from-mealie/) | In progress |
+| 008 | M2 | [A recipe from Mealie](steps/008-recipe-from-mealie/) | Done |
 
 ## Next
 

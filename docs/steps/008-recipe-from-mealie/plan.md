@@ -1,6 +1,6 @@
 # Step 008: a recipe from Mealie, plan
 
-Milestone: M2 · Step: 008 · Status: In progress
+Milestone: M2 · Step: 008 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of

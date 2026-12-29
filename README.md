@@ -59,7 +59,7 @@ The text of what it hears is saved only on your computer, in `turns.jsonl` in th
 | One recipe by voice in the browser, or by typing, with one timer | Built |
 | Honest replies when it doesn't know, and help when the microphone isn't heard | Built |
 | Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet, and no new person has tried this setup on any computer |
-| Recipes from Mealie, through a shared link | Built, and [checked on 12 recipes](docs/results.md#recipes-checked) from seven websites. Nobody new has followed the Mealie guide yet |
+| Recipes from Mealie, through a shared link | Built, and [checked on 12 recipes](docs/results.md#recipes-checked) from seven websites; one person followed one by voice to its last step. Nobody new has followed the Mealie guide yet |
 | More than one timer, and the ingredients on the screen | Planned |
 
 The [roadmap](docs/roadmap.md) has every step, the [results](docs/results.md) how well it does against its targets, and
