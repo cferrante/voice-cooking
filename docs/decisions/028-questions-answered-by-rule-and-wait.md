@@ -33,6 +33,10 @@ one ([decision 019](019-voice-answers-commands-only.md)). So "Next. How much flo
 gets the question's reply and stays on the same step. A line that is neither still gets "I can't do that
 yet." The rest of decision 019 holds.
 
+Updated 2026-12-28: changed in part by [037](037-ingredients-found-in-their-lines.md), which says which words of an
+ingredient line mark a question as meant for the assistant, and by [038](038-quantity-questions-in-fixed-forms.md),
+which answers "How much butter do I put in?" and "How many eggs?".
+
 ## Why
 
 Three rules were compared by script on 2026-12-24, on 43 sentences written for the purpose: 24 a cook

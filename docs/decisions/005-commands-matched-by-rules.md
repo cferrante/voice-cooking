@@ -15,6 +15,9 @@ Updated 2026-12-24: changed in part by [028](028-questions-answered-by-rule-and-
 the rules can't answer gets one of two replies of its own, "I didn't find that ingredient." or "I didn't
 understand that question.", in place of "The recipe doesn't say" and, for some, "I can't do that yet."
 
+Updated 2026-12-28: changed in part by [038](038-quantity-questions-in-fixed-forms.md). The one "how much" pattern
+becomes ten fixed forms, "how many" included.
+
 ## Why
 
 | Driver | What it means for this decision |

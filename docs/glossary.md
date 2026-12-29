@@ -33,11 +33,23 @@ from [LUFS](#lufs):
 | -70 | 0.4 | The quietest sound that can be measured |
 | Quieter than about -70 | 0 | Too faint to measure, though not always complete silence |
 
+## Loopback address
+
+An address that a computer uses to reach itself: `127.0.0.1`, also written `localhost`. What is sent to it never
+goes onto a network, and no other computer can use it to connect. So a page or a link that starts with
+`http://localhost` opens only on the computer that serves it.
+
 ## LUFS
 
 Loudness units relative to full scale: a standard measure (ITU-R BS.1770) of how loud sound seems to a
 listener. 0 is about the loudest a digital signal can be, so real sound is negative, and a lower number is
 quieter. One unit is the size of one [decibel](#decibel-db).
+
+## Median and 95th percentile
+
+Two ways to sum up many measurements, such as how long replies take. Half of them are at or below the median, so it
+shows the usual case. 95 of every 100 are at or below the 95th percentile, so it shows nearly the worst case. An
+average can hide a few very slow replies; these two together don't.
 
 ## Smoothing
 

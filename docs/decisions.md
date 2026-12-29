@@ -89,3 +89,8 @@ Every record in number order, including those superseded.
 | 032 | One command, `./cook`, installs and starts the assistant | Accepted | [032](decisions/032-one-command-to-install-and-start.md) |
 | 033 | The repo holds mise's own install script | Accepted | [033](decisions/033-mise-installed-by-its-own-script.md) |
 | 034 | A Mac check runs beside the Linux one | Accepted | [034](decisions/034-mac-check-beside-linux.md) |
+| 035 | A recipe comes from a link that the cook shares in Mealie | Accepted | [035](decisions/035-recipe-from-shared-link.md) |
+| 036 | The recipe is read once, before the session starts | Accepted | [036](decisions/036-recipe-read-once-at-start.md) |
+| 037 | An ingredient is found by whole words in its line, and every match is read out | Accepted | [037](decisions/037-ingredients-found-in-their-lines.md) |
+| 038 | Quantity questions are accepted in ten fixed forms | Accepted | [038](decisions/038-quantity-questions-in-fixed-forms.md) |
+| 039 | The recipe's ingredients are a hint to the speech model | Accepted | [039](decisions/039-ingredient-names-as-speech-hint.md) |

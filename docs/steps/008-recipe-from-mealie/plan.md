@@ -1,0 +1,92 @@
+# Step 008: a recipe from Mealie, plan
+
+Milestone: M2 · Step: 008 · Status: In progress
+
+Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
+deviations and review findings; every acceptance criterion has a row and a test. A status of
+✅ counts as Done. Rows run in the order the work is done; a row added mid-step goes where it is
+done, and numbers never change.
+
+## Approach
+
+How the step is built, part by part, before any row.
+
+| Part | How |
+|---|---|
+| Order | The rules for questions and amounts come first, and are tested in text mode with recipes written for the tests. Mealie is connected after that, then the voice |
+| Finding an ingredient | `cooking/recipe.py`: an ingredient keeps its line, and its name if it has one. The built-in recipe uses the same rules as one from Mealie |
+| Asking | `cooking/commands.py`: the one "how much" pattern becomes the ten forms of [decision 038](../../decisions/038-quantity-questions-in-fixed-forms.md) |
+| Speaking amounts | A new part of the session core turns a reply into the words to speak. The page and the turn log still get the reply as it is |
+| Reading Mealie | A new `mealie/` package, with the standard library only. It works in three stages: get Mealie's address and the ID of the share from the link, ask Mealie's API for the recipe with that ID, and turn the reply into a `Recipe`. Only the second uses the network, so the other two are tested without a server |
+| Starting with a recipe | `python -m voice start "<link>"` reads the recipe, then gives it to the agent on its standard input. So it isn't written to disk, and the link isn't in the agent's command line |
+| Knowing what runs | `.voice/`, the git-ignored folder in the repo that already holds the agent's process ID, port and log, also holds the running recipe's title and Mealie's own ID for it, never the link. `VOICE_STATE_DIR` can set another folder |
+| `./cook` | Takes a link, with or without `--yes`, and passes it on. The link is read after the install, since that needs Python |
+| The hint | The `Transcriber` interface gains a hint. Each ingredient gives its name, or its line without the amount and the unit |
+| Measuring | A new `measure/` folder with two commands: the scripted run, typed or in Piper's voice, and the recipe check. Both use the same session as a cook does |
+| Tests | A small web server inside the tests answers as Mealie does. Its recipes are written for the tests |
+
+## Known pitfalls, handled up front
+
+| Pitfall | Handled in |
+|---|---|
+| Piper reads "³/₄ cup" as "three slash cup" and drops the 4, and reads "1/4", in the built-in recipe today, as "one slash four" | 008.5: every form of fraction is turned into words first |
+| "2-3 minutes" is read as "two dash three minutes" | 008.5 |
+| Plurals that don't just add "s": "bay leaves" for "bay leaf", "cherries" for "cherry" | 008.3 |
+| In a Mealie recipe, an ingredient's amount of 0 means that no amount was given | 008.3, 008.6: only the line is used, never the number |
+| A cooking step in a Mealie recipe can hold Markdown, HTML or several lines, whose symbols would be read aloud | 008.6: only the words are kept |
+| The shared link opens a web page, not the recipe's data | 008.7: the ID at the end of the link is used to ask Mealie's API, at `/api/recipes/shared/<ID>` |
+| A server that answers slowly, or without end, can hold up the start | 008.7: 10 seconds for the whole reply, and a limit on its size |
+| A company's proxy setting would send even a `localhost` address away | 008.7: a [loopback address](../../glossary.md#loopback-address) is asked directly |
+| Mealie's reply could be a redirect, which sends the request on to another address | 008.7: a redirect to a different server isn't followed, and the start fails |
+| `stop` and `status` recognise the assistant by the command that started it, so adding a link to that command would hide it from them | 008.8: the command doesn't change, and the recipe is passed separately |
+| `./cook` with no link, while a recipe from Mealie runs | 008.8: it gives the address and names the recipe, and changes nothing |
+| faster-whisper cuts a long hint without saying so, at 223 tokens | 008.10: names, not whole lines, and whole names are left out when the list is too long |
+| A hint can make the model write an ingredient that nobody said | 008.10: measured on background speech before the row is done |
+| The five real recipes we measure with belong to their websites, so their text can't be copied into this repo | 008.12: only the counts and each website's domain, such as `allrecipes.com`, are recorded |
+
+## Work
+
+| ID | Work | Test that must fail first | Done when | Status |
+|---|---|---|---|---|
+| 008.1 | This step's spec, plan and decision records, and its roadmap row | None: text only | The roadmap, decisions, link and wording checks pass | Not started |
+| 008.2 | Small corrections, a commit each: plain words for the terms a newcomer meets; when to update mise (a security notice, or a fix or feature that is needed); a version can also be released between milestones | None: text only | The link and wording checks pass | Not started |
+| 008.3 | Ingredients found in their lines: a name first, then every line that matches, with the new reply wording ([decision 037](../../decisions/037-ingredients-found-in-their-lines.md)) | `tests/test_questions.py` and `tests/test_session.py`: a line with no name, an exact name, two matches, no amount, part of a word, irregular plurals, and the background sentences (AC 5, 6, 7, 8, 10, 17) | Tests pass; breaks caught: only the first match given, part of a word accepted, every word of a line marking a question | Not started |
+| 008.4 | The ten question forms | `tests/test_questions.py`: each form, for one ingredient that is weighed and one that is counted (AC 9) | Tests pass; breaks caught: one ending removed, any ending accepted | Not started |
+| 008.5 | Amounts spoken as a person says them | A new test of the words: each kind of fraction, decimals, ranges, and text that must stay as it is, such as "350°F" and "12-inch". In `tests/test_voice_conversation.py`: the page and the log keep the recipe's text (AC 11) | Tests pass; one break caught for each; the sounds that Piper makes for each form are checked, and a person listens to five lines | Not started |
+| 008.6 | Mealie's reply turned into a recipe | A new test: lines only, with names, no ingredients, no steps, an empty step, section headings, Markdown, HTML and a link. The built-in eggs in Mealie's form give the same steps and replies as the built-in recipe (AC 3, 12, 22) | Tests pass; one break caught for each | Not started |
+| 008.7 | A shared link read from Mealie, first in text mode with `--recipe` ([decision 035](../../decisions/035-recipe-from-shared-link.md)) | A new test with the stand-in server: each case of criteria 20 and 21, with its message, and a reply that never ends. `tests/test_text_mode.py`: a session from a link, and no request without one (AC 2, 20, 21) | Tests pass; breaks caught: no time limit, another host accepted, an unknown link read as an empty recipe | Not started |
+| 008.8 | `./cook "<link>"` and `python -m voice start "<link>"`, with the diagram updated ([decision 036](../../decisions/036-recipe-read-once-at-start.md)) | `tests/test_voice_control.py` and `scripts/cook_test.sh`: it starts with the recipe; every question works with the server stopped; nothing is started after a failure; another recipe is refused while one runs; the link is in no file, log or agent command line (AC 1, 2, 4, 18, 20, 21, 23) | Tests pass; one break caught for each; run for real with a private recipe in Mealie | Not started |
+| 008.9 | Each line of the turn log names the recipe | `tests/test_turnlog.py`: typed, spoken and timer lines hold the title, and none holds the link (AC 18) | Tests pass; one break caught | Not started |
+| 008.10 | The recipe's ingredients as a hint ([decision 039](../../decisions/039-ingredient-names-as-speech-hint.md)) | `tests/test_voice_speech.py`: the hint reaches the model, holds names and not amounts, and leaves out whole names when it is too long | Tests pass; one break caught for each; criteria 13 to 16 measured, and written in Evidence and in the decision. The size of each download is agreed first. If criterion 13, 14 or 15 fails, the hint isn't switched on and the spec is agreed again | Not started |
+| 008.11 | The scripted run | A new test: two runs give the same counts, and a session broken on purpose gives lower ones (AC 19) | Tests pass; run typed and in Piper's voice, with a row for each in the results | Not started |
+| 008.12 | The recipe check, run on five real recipes | A new test, on recipes written for it with one fault each: every count is right, and a reply that isn't from the recipe is found (AC 26) | Tests pass; five recipes from five websites checked, with the counts in Evidence. A recipe that doesn't load, or a made-up reply, is fixed here, test-first | Not started |
+| 008.13 | `docs/mealie.md`; the README, the other pages and the changelog | None: text only | Every command run as written; the README is still at most 90 lines; the link, README and wording checks pass | Not started |
+| 008.14 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome | Not started |
+| 008.15 | The pull request opened, and both checks passing | None: the checks are the test | Linux and Mac pass on the same commit | Not started |
+| 008.16 | A person follows an imported recipe by voice to its last step. Another, new to the assistant, starts from `docs/mealie.md` | None: manual checks (AC 24, 25) | The read-aloud run has its row in the results, no worse than the last of its kind; where the second person stopped is fixed, or the README says that no person has tried it | Not started |
+
+## Evidence
+
+What each row's checks showed, one check per line: results and pointers only. Checks are
+named Failed first, Passed first time, Passes, Break: *what was broken*, and Measured. How a
+problem was found goes in the commit body, not here.
+
+| ID | Check | Result |
+|---|---|---|
+| Before the plan | Measured: a shared link | Without a login, a link to a private recipe gave the same reply as a token did, in 0.13 s. The list of recipes was refused (Mealie v3.32.0, 2026-12-28) |
+| Before the plan | Measured: the length of a hint | 98 tokens for 14 whole ingredient lines, 80 for 11, and 29 for 11 names. faster-whisper keeps at most 223 |
+| Before the plan | Measured: the sounds that Piper makes | "³/₄ cup" is "three slash cup", "1/3 cup" is "one slash three cup", "0.5" is "zero point five" and "2-3 minutes" is "two dash three minutes" |
+| Before the plan | Measured: the timer rules on two real recipes | A length was found in 5 of the 11 cooking steps. One of those gives two lengths, and only the first is used |
+
+## Deviations
+
+| # | Deviation | Why |
+|---|---|---|
+
+## Review findings
+
+Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipped: why" or
+"No change needed: why".
+
+| # | Finding | Outcome |
+|---|---|---|

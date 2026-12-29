@@ -68,11 +68,10 @@ On 15 to 20 recipes from different sites:
 | 005 | M2 | [Truthful replies](steps/005-truthful-replies/) | Done |
 | 006 | M2 | [A microphone that isn't heard](steps/006-microphone-not-heard/) | Done |
 | 007 | M2 | [Running on a Mac](steps/007-running-on-a-mac/) | Done |
+| 008 | M2 | [A recipe from Mealie](steps/008-recipe-from-mealie/) | In progress |
 
 ## Next
 
-- **A recipe from Mealie:** the cook picks one of their own recipes from Mealie and cooks it by voice, and a question
-  about any of its ingredients is heard and answered, "butter" included.
 - **Several named timers:** timers for different steps run at once, each says its name when it ends, and the screen
   shows the current step, the ingredients and every running timer.
 
