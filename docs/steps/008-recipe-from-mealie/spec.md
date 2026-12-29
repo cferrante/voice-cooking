@@ -21,6 +21,7 @@ question about the quantity of any of its ingredients is heard, and answered wit
 | More ways to ask | "How many", and the endings "do I use", "do I add" and "do I put in". |
 | Saying where the amount comes from | The reply becomes "The ingredient list says: 2 tablespoons cornstarch.", because a step may use only part of it |
 | Speaking amounts | "1 ½", "0.5" and "1/3" are spoken as a person says them. The page shows the recipe's own text |
+| Speaking the first word | Each sentence is spoken with its first sound: "Spread the butter", not "bread the butter" |
 | Hearing ingredients | The recipe's ingredient names go to the speech model as a hint, so that "butter" isn't heard as "better" |
 | Turn log | Each line names the recipe |
 | Scripted run | One command holds a fixed conversation with known right answers, and prints the counts for [the results](../../results.md) |
@@ -71,6 +72,7 @@ question about the quantity of any of its ingredients is heard, and answered wit
 | 24 | An imported recipe and one person | They read a script aloud and follow the recipe to its last step | Manual check.<br/><br/>Pass: nothing is made up, and the run's row in the results is no worse than the last run of the same kind |
 | 25 | A computer with no Mealie, and someone who has seen only the README and the pages it links | They follow `docs/mealie.md` from the top | Manual check.<br/><br/>Pass: they hear step 1 of a recipe they imported, with no help and no step missing. Anything that stopped them is fixed in the page. If nobody is free before the merge, a language model that is given only the README and this goal follows the steps instead. It can find a missing step but can't judge the voice, so the README then says that no person has tried it |
 | 26 | Five recipes imported from five different websites, and a link to each | The recipe check is run on them | All five load with every step and ingredient that Mealie shows, and no reply gives an amount, a time or a step that the recipe doesn't. Every other fault is counted in the plan, for M3 to take up |
+| 27 | A sentence that starts with "Spray", "Spread", "Sprinkle", "Stir", "Slice", "Bake" or "Step" | It is said in the assistant's voice, and the speech model hears it | The first word is right, with its first sound |
 
 ## When it goes wrong
 

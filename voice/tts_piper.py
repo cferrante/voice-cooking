@@ -13,11 +13,24 @@ from piper_tts import PiperVoice, SynthesisConfig
 from voice import models
 
 
+class _Voice(PiperVoice):
+    """Piper, with a space before each sentence's sounds. It makes each sentence on its own, and without
+    the space it can drop the first sound: "Spread the butter" was heard as "bread the butter"."""
+
+    @classmethod
+    def read(cls, model: Path, config: Path) -> _Voice:
+        voice = PiperVoice.load(model, config_path=config)  # always a plain PiperVoice
+        return cls(voice.session, voice.config, espeak_data_dir=voice.espeak_data_dir, download_dir=voice.download_dir)
+
+    def phonemize(self, text: str) -> list[list[str]]:
+        return [[" ", *sentence] for sentence in super().phonemize(text) if sentence]
+
+
 class PiperSynthesizer:
     def __init__(self, model: Path, config: Path, *, steady: bool = False) -> None:
         """`steady` turns off Piper's random variation, so the same text is the same audio every
         time: for the speech tests say (decision 012), never the agent's own voice."""
-        self._voice = PiperVoice.load(model, config_path=config)
+        self._voice = _Voice.read(model, config)
         self.sample_rate: int = self._voice.config.sample_rate
         self._config = SynthesisConfig(noise_scale=0.0, noise_w_scale=0.0) if steady else None
 

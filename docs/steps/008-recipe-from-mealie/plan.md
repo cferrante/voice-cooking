@@ -59,6 +59,7 @@ How the step is built, part by part, before any row.
 | 008.6 | Mealie's reply turned into a recipe | A new test: lines only, with names, no ingredients, no steps, an empty step, section headings, Markdown, HTML and a link. The built-in eggs in Mealie's form give the same steps and replies as the built-in recipe (AC 3, 12, 22) | Tests pass; one break caught for each | ✅ |
 | 008.7 | A shared link read from Mealie, first in text mode with `--recipe`, and the architecture diagram updated ([decision 035](../../decisions/035-recipe-from-shared-link.md)) | A new test with the stand-in server: each case of criteria 20 and 21, with its message, and a reply that never ends. `tests/test_text_mode.py`: a session from a link, and no request without one (AC 2, 20, 21) | Tests pass; breaks caught: no time limit, another host accepted, an unknown link read as an empty recipe | ✅ |
 | 008.8 | `./cook "<link>"` and `python -m voice start "<link>"`, and the text under the diagram updated ([decision 036](../../decisions/036-recipe-read-once-at-start.md)) | `tests/test_voice_control.py` and `scripts/cook_test.sh`: it starts with the recipe; every question works with the server stopped; nothing is started after a failure; another recipe is refused while one runs; the link is in no file, log or agent command line (AC 1, 2, 4, 18, 20, 21, 23) | Tests pass; one break caught for each; run for real with a private recipe in Mealie | ✅ |
+| 008.18 | The first sound of each sentence is said | `tests/test_voice_first_sound.py`: each sentence's sounds start with a space, and the first word of a cooking step is heard right (AC 27) | Tests pass; breaks caught; more first words tried in the agent's own voice, with words that were already right among them; a person listens to a few | In progress |
 | 008.9 | Each line of the turn log names the recipe | `tests/test_turnlog.py`: typed, spoken and timer lines hold the title, and none holds the link (AC 18) | Tests pass; one break caught | ✅ |
 | 008.10 | The recipe's ingredients as a hint ([decision 039](../../decisions/039-ingredient-names-as-speech-hint.md)) | `tests/test_voice_speech.py`: the hint reaches the model, holds names and not amounts, and leaves out whole names when it is too long | Tests pass; one break caught for each; criteria 13 to 16 measured, and written in Evidence and in the decision. The size of each download is agreed first. If criterion 13, 14 or 15 fails, the hint isn't switched on and the spec is agreed again | Not started |
 | 008.11 | The scripted run | A new test: two runs give the same counts, and a session broken on purpose gives lower ones (AC 19) | Tests pass; run typed and in Piper's voice, with a row for each in the results | ✅ |
@@ -120,6 +121,11 @@ problem was found goes in the commit body, not here.
 | 008.8 | Passes | Mealie v3.32.0 itself, asked for a share that doesn't exist, gives the reply that the tests use, and the right message is shown |
 | 008.8 | Passes | A private recipe, shared from Mealie: `./cook "<link>"` starts with it, gives the address when run again, refuses another recipe, answers with Mealie stopped, and stops |
 | 008.8 | Break: *the link in the agent's settings or in a file; recipes told apart by title; another recipe accepted; the same one refused; a session stopped by a bad link; something started before the link is read; an empty link taken for none; the wrong recipe handed over; names lost; the recipe not named; `./cook` dropping, splitting or doubling the link, or hiding a failure* | Each caught |
+| 008.18 | Failed first | "Spray", "Spread" and "Sprinkle" were heard without their S, and the test of the sounds failed |
+| 008.18 | Measured: the first word, in the agent's voice | 24 first words, 3 to 10 tries each: right in 63 of 99 before, and 95 of 99 after. "Scrape" went from 0 of 4 to 4 of 4 |
+| 008.18 | Measured: what is still misheard | "Drain" was right in 1 of 3, before and after. "Add" was right in 3 of 3 before and 2 of 3 after, heard as "at" |
+| 008.18 | Measured: the wait | The first sound of a sentence comes up to 0.2 s later |
+| 008.18 | Break: *no space; an empty sentence kept; Piper used as it comes* | Each caught |
 | 008.9 | Failed first | 4 cases, one for each kind of line, typed and spoken, with a placeholder for the title |
 | 008.9 | Break: *a typed line, or its timer line, holding the link; a typed, spoken or timer line without the title* | Each caught |
 | 008.11 | Failed first | The new cases, with a run that counted nothing |
@@ -137,6 +143,7 @@ problem was found goes in the commit body, not here.
 | 4 | 008.5 gains [decision 040](../../decisions/040-amounts-spoken-in-words.md) | How amounts are spoken, and why a decimal is never rounded, has to be findable after the step is done |
 | 5 | Row 008.17 added after row 008.5: short units, such as "tsp", are spoken in full. Criterion 11 now gives the rule, and [spoken amounts](../../spoken-amounts.md) the list | The check of Piper's sounds in 008.5 found that it spells "tsp" and "lb" as letters, and says "oz" as "Oz". A list in the criterion would grow with each recipe |
 | 6 | 008.7: the spec gains a message, for a certificate that isn't trusted | "Nothing answered" would be wrong, and people who run Mealie at home may create a certificate for themselves |
+| 7 | Row 008.18 and criterion 27 added after row 008.8: the first sound of each sentence | A person who tried a recipe from Mealie heard "Spray" as "pray". Any recipe can now be read aloud, and the first word of a step is usually what to do |
 
 ## Review findings
 
