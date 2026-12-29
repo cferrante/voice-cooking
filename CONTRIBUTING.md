@@ -28,8 +28,8 @@ To run the assistant, `./cook` is enough. To change it:
 | mise itself | Run `mise generate install-script -V <version>`, put the result below the comment at the top of `bin/mise`, and set the same version in `ci.yml` and `mac.yml`, in `.github/workflows/`. A test fails when they differ |
 
 mise has new versions most days, so not each one is taken. Update it when a
-[security notice](https://github.com/jdx/mise/security/advisories) affects the version in use, when
-a fix or a feature is needed, and before each version of this repo is released.
+[security notice](https://github.com/jdx/mise/security/advisories) affects the version in use, or
+when this repo needs a fix or a feature that a newer one has.
 
 ## How a change is made
 
