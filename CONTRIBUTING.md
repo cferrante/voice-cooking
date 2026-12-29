@@ -170,6 +170,8 @@ notes stay out.
 - Closing a milestone releases a version: in the closing commit, the Unreleased entries move
   to a new section, `## [X.Y.Z] - YYYY-MM-DD`; once merged, that commit is tagged `vX.Y.Z`.
   Every version tag has a section.
+- A version can also be released between milestones, with its own section and tag, so that
+  collaborators can try a useful change early.
 
 ## Files that gate a merge
 
