@@ -86,8 +86,8 @@ copy the folder `docs/steps/000-template/` and list the copy in the roadmap. It 
 ### Tests
 
 - A failing test counts only when its own assertion fails. A crash, a build error or a timeout shows that something
-  broke, not that the test checks the right thing. If the code doesn't exist yet, start with a stub that returns
-  a well-formed wrong value.
+  broke, not that the test checks the right thing. If the code doesn't exist yet, start with a stub: a
+  placeholder that returns a well-formed wrong value.
 - Be suspicious of a test that passes on its first run. Break the code on purpose to prove that the test catches
   it. The broken code must still build.
 

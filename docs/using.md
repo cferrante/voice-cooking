@@ -45,8 +45,8 @@ step and the timer with the step it came from, and lists what was heard and the 
 | A command said over a reply stops it | Other speech doesn't |
 | A question said over a reply waits | It is answered when that reply ends. Only the newest question waits, and a command or the timer's end drops it |
 | The timer's end is spoken when it comes | Even over a reply, which stops; a command said over the announcement stops it in turn |
-| Nothing leaves the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the loopback address only and accepts only its own page. No outside connection was seen during a session ([decision 021](decisions/021-onnxruntime-telemetry-off.md) turns off a library's telemetry) |
-| A reply starts about 2 s after the cook stops | Median 2.01 s, 95th percentile 2.45 s, over 23 spoken commands on Ubuntu 26.04, x86-64, 8 cores; 0.8 s of it is the silence that ends an utterance |
+| Nothing leaves the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the [loopback address](glossary.md#loopback-address) only and accepts only its own page. No outside connection was seen during a session. One library would send usage data to its maker, so the agent turns that off ([decision 021](decisions/021-onnxruntime-telemetry-off.md)) |
+| A reply starts about 2 s after the cook stops | [Median 2.01 s, 95th percentile 2.45 s](glossary.md#median-and-95th-percentile), over 23 spoken commands on Ubuntu 26.04, x86-64, 8 cores. 0.8 s of it is the silence that shows the cook has finished |
 
 Its replies keep to these rules:
 
