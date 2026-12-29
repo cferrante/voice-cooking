@@ -67,7 +67,7 @@ How the step is built, part by part, before any row.
 | 008.13 | `docs/mealie.md`; the README, the other pages and the changelog | None: text only | Every command run as written; the README is still at most 90 lines; the link, README and wording checks pass | ✅ |
 | 008.14 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome | ✅ |
 | 008.15 | The pull request opened, both checks passing, and its number added to the changelog's new entries | None: the checks are the test | Linux and Mac pass on the same commit | ✅ |
-| 008.16 | A person follows an imported recipe by voice to its last step. Another, new to the assistant, starts from `docs/mealie.md` | None: manual checks (AC 24, 25) | The read-aloud run has its row in the results, no worse than the last of its kind; where the second person stopped is fixed, or the README says that no person has tried it | Not started |
+| 008.16 | A person follows an imported recipe by voice to its last step. Another, new to the assistant, starts from `docs/mealie.md` | None: manual checks (AC 24, 25) | The read-aloud run has its row in the results, no worse than the last of its kind; where the second person stopped is fixed, or the README says that no person has tried it | ✅ |
 
 ## Evidence
 
@@ -150,6 +150,8 @@ problem was found goes in the commit body, not here.
 | 008.14 | Break: *each fix taken out in turn, such as the longer end of a range timed again, or a word after the comma marking a question again* | Each caught |
 | 008.14 | Passes | The recipe check, made stricter by the review, run again on the same 12 recipes, 2026-12-29: every step and ingredient loaded, and no reply was made up |
 | 008.15 | Passes | [Pull request 14](https://github.com/cferrante/voice-cooking/pull/14), 2026-12-29: the Linux and Mac checks both passed on `dbf23d6`. The scripted run gave 12 of 12 steps, 7 of 7 quantities and 2 of 2 timers, with a longest wait of 1.5 s |
+| 008.16 | Passes | A person read a script aloud and followed an imported recipe by voice to its last step, 2026-12-29. Nothing was made up. It is the first run of its kind, and its two causes of misses are in [the results](../../results.md) |
+| 008.16 | Passes | A language model, given only the README and the goal, followed the pages in a clean copy, up to the address that serves the recipe. Installing Mealie, the browser and the voice weren't tried. It found three gaps in installing Mealie, fixed in `79ab6b5`. The README says that nobody new has followed the guide |
 
 ### Faults found in the recipes
 

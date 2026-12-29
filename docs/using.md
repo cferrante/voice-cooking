@@ -43,7 +43,7 @@ the current step and the timer with the step it came from, and lists what was he
 |---|---|
 | Commands and questions get a reply | Other speech in the room is ignored, and logged as `unknown`; a command within it is still answered. A few background questions, such as "How do I look?", get a short reply by mistake |
 | A command wins over a question | "Next. How much flour?" moves to the next step, and the question goes unanswered |
-| A command said over a reply stops it | Other speech doesn't |
+| A command said over a reply stops it | Other speech doesn't. It can take more than one try, because the assistant's own voice can cover part of yours |
 | A question said over a reply waits | It is answered when that reply ends. Only the newest question waits, and a command or the timer's end drops it |
 | The timer's end is spoken when it comes | Even over a reply, which stops; a command said over the announcement stops it in turn |
 | Your voice stays on the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the [loopback address](glossary.md#loopback-address) only and accepts only its own page. No outside connection was seen during a session. One library would send usage data to its maker, so the agent turns that off ([decision 021](decisions/021-onnxruntime-telemetry-off.md)) |

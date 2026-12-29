@@ -96,6 +96,7 @@ Websites write recipes in many ways, and some parts don't work yet:
 | A price in an ingredient line, such as "($2.57)" | It is read out badly: "dollar two point five seven" |
 | A time in words, such as "about ten minutes" | "Start the timer" starts none for that step |
 | A range that starts with a fraction, such as "1½ to 2 hours" | "Start the timer" starts none, since the longer end could overcook |
+| Thyme | "How much thyme?" gets no answer, since "thyme" is heard as "time". The page of the recipe in Mealie has the amount |
 | Two times in one step | The timer takes the first |
 
 [The recipes checked so far](results.md#recipes-checked) show how often this happens. Every kind of amount it can say is

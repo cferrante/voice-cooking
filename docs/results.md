@@ -38,13 +38,21 @@ Counts, not percentages, as most runs are small.
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Piper's voice, no microphone | 12 of 12 | 7 of 7 | 2 of 2 | 0 | 1.6 s |
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Typed | 12 of 12 | 7 of 7 | 2 of 2 | 0 | Not measured |
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Piper's voice, no microphone | 12 of 12 | 7 of 7 | 2 of 2 | 0 | 1.5 s |
+| 2026-12-29 | 0.2.0 ² | Read aloud | Parmesan white bean soup, from Mealie | One person, one computer | 9 of 12 | 6 of 9 | 2 of 2 | 0 | 1.5 s |
 
 ¹ With a trial change, not released, that opens the page from another device over HTTPS.
 
 ² With [step 008](steps/008-recipe-from-mealie/spec.md) under way: recipes from Mealie, more ways to ask, and amounts said in words.
 
-All nine quantity questions that failed were about butter: eight were heard as another word ("better", "button"), and one
-was heard right but worded in a way the rules don't cover ("How much butter do I put in?").
+In the first three runs, all nine quantity questions that failed were about butter: eight were heard as another word
+("better", "button"), and one was heard right but worded in a way the rules don't cover ("How much butter do I put in?").
+
+In the run read aloud, the misses had two causes:
+
+| Missed | Cause |
+|---|---|
+| "Next", three times, said while a long step was being read | The microphone picked up the voice in pieces, each too short to count as speech. The fourth try was heard. With nothing playing, every line was heard the first time |
+| "How much thyme?", three times | "Thyme" and "time" sound the same, and the speech model wrote "time" each time. A known limit for now |
 
 ## Recipes checked
 
@@ -72,7 +80,7 @@ Every step and ingredient has to load, with no made-up reply. The other columns 
 
 The 12 recipes were checked twice that day, and the rows are from the second run. Before it, the check was made stricter,
 and recipes 1 and 9 were corrected in Mealie: each had an ingredient line with an amount and no food, so there was nothing
-to ask for.
+to ask for. In the first run, those two rows had 13 of 14 and 9 of 10 under "Asked for"; the other counts were the same.
 
 Some counts above show a fault:
 
