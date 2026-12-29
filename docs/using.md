@@ -52,7 +52,7 @@ Its replies keep to these rules:
 
 | Rule | Example |
 |---|---|
-| Answers come only from the recipe, quoting the line used | "How much butter?" gets "The recipe says: 2 tablespoons butter." |
+| Answers come only from the recipe, quoting the line used | "How much butter?" gets "The ingredient list says: 2 tablespoons butter." |
 | It says only what it knows, and doesn't guess | "How much butter do I put in?" gets "I didn't understand that question.", since butter is in the recipe |
 | Code changes the session, never a model | One "next" moves exactly one step |
 

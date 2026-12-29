@@ -48,7 +48,7 @@ def test_one_json_line_per_turn_with_every_field(tmp_path: Path) -> None:  # AC 
         ("how much butter", "how_much", 2, 2),
         ("sing", "unknown", 2, 2),
     ]
-    assert turns[1]["reply"] == "The recipe says: 2 tablespoons butter."
+    assert turns[1]["reply"] == "The ingredient list says: 2 tablespoons butter."
 
 
 def test_the_log_is_appended_not_replaced(tmp_path: Path) -> None:  # AC 10

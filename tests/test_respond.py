@@ -66,7 +66,7 @@ def test_anything_else_is_unknown_and_stays(session: Session, said: str) -> None
 def test_a_known_ingredient_quotes_its_line(session: Session, said: str, line: str) -> None:  # AC 6
     reply = respond(session, said, now_ns=0)
     assert reply.action == "how_much"
-    assert reply.text == f"The recipe says: {line}."
+    assert reply.text == f"The ingredient list says: {line}."
     assert reply.source == line
     assert session.step == 3
 

@@ -43,7 +43,7 @@ def _asked_how_much(text: str, recipe: Recipe) -> str | None:
     if asked is None or _NOTHING_NAMED.match(asked["name"]):
         return None
     name = asked["name"]
-    meant = _THE_COOK.search(text) or recipe.names_ingredient(name) or len(name.split()) <= 2
+    meant = _THE_COOK.search(text) or recipe.lists_part_of(name) or len(name.split()) <= 2
     return name if meant else None
 
 
@@ -52,7 +52,7 @@ def is_command(said: str, recipe: Recipe) -> bool:
     ingredient. Changes no session."""
     text = normalize(said)
     asked = _asked_how_much(text, recipe)
-    return text in _ACTIONS or (asked is not None and recipe.ingredient(asked) is not None)
+    return text in _ACTIONS or (asked is not None and bool(recipe.find(asked)))
 
 
 def is_question(clause: str, recipe: Recipe) -> bool:

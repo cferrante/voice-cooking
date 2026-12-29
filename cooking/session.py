@@ -19,7 +19,7 @@ _NS = 1_000_000_000
 class Reply:
     action: str  # what the session did: start, next, back, repeat, ...
     text: str  # what the cook is told
-    source: str | None = None  # the recipe line an answer quotes, shown beside it later
+    source: str | None = None  # the recipe's lines an answer quotes, shown beside it later
 
 
 class Session:
@@ -55,11 +55,13 @@ class Session:
         return Reply("repeat", self.current())
 
     def how_much(self, asked: str) -> Reply:
-        """The quantity, only as the recipe's own ingredient line gives it. A question that holds a
-        listed name in another form isn't told "not found": the recipe has it (decision 028)."""
-        if (ingredient := self.recipe.ingredient(asked)) is not None:
-            return Reply("how_much", f"The recipe says: {ingredient.line}.", source=ingredient.line)
-        if self.recipe.names_ingredient(asked):
+        """The quantity, only as the recipe's own ingredient lines give it, every one that matches: a
+        guess at which was meant could be wrong (decision 037). A question that holds a listed name in
+        another form isn't told "not found": the recipe has it (decision 028)."""
+        if found := self.recipe.find(asked):
+            lines = "; and ".join(ingredient.line for ingredient in found)
+            return Reply("how_much", f"The ingredient list says: {lines}.", source=lines)
+        if self.recipe.lists_part_of(asked):
             return Reply("not_understood", NOT_UNDERSTOOD_REPLY)
         return Reply("not_found", NOT_FOUND_REPLY)
 

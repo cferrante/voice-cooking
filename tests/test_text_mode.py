@@ -28,7 +28,7 @@ def test_a_scripted_session_reaches_the_last_step(tmp_path: Path) -> None:  # AC
     assert done.returncode == 0, done.stderr
     replies = done.stdout.splitlines()
     assert replies[0].startswith(SCRAMBLED_EGGS.title)  # AC 1
-    assert "The recipe says: 2 tablespoons butter." in replies
+    assert "The ingredient list says: 2 tablespoons butter." in replies
     assert replies[-1].endswith(f"Step {N} of {N}: {SCRAMBLED_EGGS.steps[-1]}")
     turns = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
     assert len(turns) == SCRIPT.count("\n")
