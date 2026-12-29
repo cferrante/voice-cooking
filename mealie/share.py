@@ -10,6 +10,7 @@ import ssl
 import threading
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from http.client import HTTPMessage
 from typing import IO
 from urllib.parse import urlsplit
@@ -38,11 +39,18 @@ class CannotRead(Exception):
 
 
 def read(link: str, limit_s: float = LIMIT_S, limit_bytes: int = LIMIT_BYTES) -> Recipe:
+    return read_as(recipe_from, link, limit_s, limit_bytes)
+
+
+def read_as[T](
+    turn_into: Callable[[object], T], link: str, limit_s: float = LIMIT_S, limit_bytes: int = LIMIT_BYTES
+) -> T:
+    """What `turn_into` makes of Mealie's reply for the link."""
     address, host, share_id = _parts(link)
     not_mealie = CannotRead(f"{address} answered, but not as Mealie does. Check the address in the link.")
     try:
         reply = _within(limit_s, f"{address}/api/recipes/shared/{share_id}", _is_this_computer(host), limit_bytes)
-        return recipe_from(json.loads(reply))
+        return turn_into(json.loads(reply))
     except NoSteps:
         raise CannotRead("The recipe has no steps, so there is nothing to follow.") from None
     except _Unknown:

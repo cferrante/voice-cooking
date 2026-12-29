@@ -44,7 +44,7 @@ How the step is built, part by part, before any row.
 | `./cook` with no link, while a recipe from Mealie runs | 008.8: it gives the address and names the recipe, and changes nothing |
 | faster-whisper cuts a long hint without saying so, at 223 tokens | 008.10: names, not whole lines, and whole names are left out when the list is too long |
 | A hint can make the model write an ingredient that nobody said | 008.10: measured on background speech before the row is done |
-| The five real recipes we measure with belong to their websites, so their text can't be copied into this repo | 008.12: only the counts and each website's domain, such as `allrecipes.com`, are recorded |
+| The real recipes we measure with belong to their websites, so their text can't be copied into this repo | 008.12: only the counts and each website's domain, such as `allrecipes.com`, are recorded |
 
 ## Work
 
@@ -63,7 +63,7 @@ How the step is built, part by part, before any row.
 | 008.9 | Each line of the turn log names the recipe | `tests/test_turnlog.py`: typed, spoken and timer lines hold the title, and none holds the link (AC 18) | Tests pass; one break caught | ✅ |
 | 008.10 | The recipe's ingredients as a hint ([decision 039](../../decisions/039-ingredient-names-as-speech-hint.md)) | `tests/test_voice_speech.py`: the hint reaches the model, holds names and not amounts, and leaves out whole names when it is too long | Tests pass; one break caught for each; criteria 13 to 16 measured, and written in Evidence and in the decision. The size of each download is agreed first. If criterion 13, 14 or 15 fails, the hint isn't switched on and the spec is agreed again | ✅ |
 | 008.11 | The scripted run | A new test: two runs give the same counts, and a session broken on purpose gives lower ones (AC 19) | Tests pass; run typed and in Piper's voice, with a row for each in the results | ✅ |
-| 008.12 | The recipe check, run on five real recipes | A new test, on recipes written for it with one fault each: every count is right, and a reply that isn't from the recipe is found (AC 26) | Tests pass; five recipes from five websites checked, with the counts in Evidence. A recipe that doesn't load, or a made-up reply, is fixed here, test-first | Not started |
+| 008.12 | The recipe check, run on at least five real recipes | A new test, on recipes written for it with one fault each: every count is right, and a reply that isn't from the recipe is found (AC 26) | Tests pass; at least five recipes, from five websites or more, checked, with the counts in the results. A recipe that doesn't load, or a made-up reply, is fixed here, test-first | ✅ |
 | 008.13 | `docs/mealie.md`; the README, the other pages and the changelog | None: text only | Every command run as written; the README is still at most 90 lines; the link, README and wording checks pass | Not started |
 | 008.14 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome | Not started |
 | 008.15 | The pull request opened, and both checks passing | None: the checks are the test | Linux and Mac pass on the same commit | Not started |
@@ -141,6 +141,21 @@ problem was found goes in the commit body, not here.
 | 008.11 | Measured: the wait | 3.0 s at first, because the lines were being made while others were heard. With the lines made first, and a rest between them, 1.6 s |
 | 008.11 | Passes | Typed and spoken, every line is right. Two spoken runs give the same counts |
 | 008.11 | Break: *a wrong step, line or timer accepted; a line that isn't heard accepted; made-up answers not counted; an amount, a step number or a time left that isn't the recipe's accepted; the wait not measured; misses not shown* | Each caught |
+| 008.12 | Failed first | All the new cases but one, with a check that counted nothing. The one, for no link given, is proved by a break |
+| 008.12 | Failed first | The first real run showed three mistakes in the check itself: a decimal such as "1.8 kg" taken for an amount that can't be said, "the second layer" taken for a time, and words after "with" taken for the ingredient's name |
+| 008.12 | Passes | 12 recipes from seven websites, 2026-12-29: every step and ingredient loaded, and no reply was made up. The counts are in [the results](../../results.md#recipes-checked) |
+| 008.12 | Break: *a question that gets another ingredient's line accepted; amounts, times or made-up replies not looked for; a lost step not seen; an empty step counted; a price said to be right; a recipe that doesn't load, or a made-up reply, passed; the recipe's text shown without being asked for* | Each caught |
+
+### Faults found in the recipes
+
+By number, in [the results](../../results.md#recipes-checked).
+
+| Fault | Where | What happens with it |
+|---|---|---|
+| A price in an ingredient line is read as "dollar two point five seven" | All 24 lines of recipes 5 and 6 | A known limit for now, on the page of [spoken amounts](../../spoken-amounts.md#left-as-written). M3 decides whether to fix it |
+| Two lines gave an amount and no food in Mealie, so the cook couldn't ask for them | Recipes 1 and 9 | A known limit: the assistant can only read what Mealie gives. The food can be added in Mealie, as it was for both after this run |
+| A time written in words, such as "about ten minutes", starts no timer | Two steps of recipe 5 | A known limit for now. M3 decides whether to fix it |
+| An ingredient whose name in Mealie starts with "can" isn't found by its whole name. Part of the name, such as "diced tomatoes", finds it | Recipe 5 | A known limit for now. M3 decides whether to fix it |
 
 ## Deviations
 

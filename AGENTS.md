@@ -17,6 +17,8 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
   runs it.
 - `uv run --locked python -B -m measure scripted [--spoken]`: a fixed conversation with known right answers,
   typed or in a synthetic voice; prints a row for `docs/results.md`, and what was missed.
+- `uv run --locked python -B -m measure recipes [--faults] ["<link>"...]`: what the assistant makes of recipes shared
+  in Mealie, in counts. With no link, it reads them from standard input, which keeps them out of the shell's history.
 - `make setup`: once per clone; needs mise. Installs the tools `mise.toml` pins, from
   `mise.lock` (a tool change: edit `mise.toml`, run
   `mise lock --platform linux-x64,macos-arm64`, commit both). On a Mac, and to update mise

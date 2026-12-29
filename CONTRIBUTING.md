@@ -120,10 +120,13 @@ changes the assistant adds its rows before it closes; a step that changes only d
 |---|---|
 | Scripted | The step changes the assistant in any way |
 | Read aloud by a person | The step changes what the cook says or hears |
+| Recipe check | The step changes how a recipe is read or spoken. Also before a cook uses a recipe that hasn't been checked |
 
 - The scripted run prints its row, and a line for each miss. `uv run --locked python -B -m measure scripted` types the
   conversation. With `--spoken`, Piper says it and the speech model hears it: close other work first, since a busy
   computer makes the wait longer.
+- The recipe check, `uv run --locked python -B -m measure recipes`, takes links made with Share in Mealie and prints a row for
+  each recipe. `--faults` also shows the text of each fault, which isn't committed.
 - A step can close below a target, but not with a worse result than the last run of the same kind, unless its plan
   says why.
 - A milestone closes only when its targets are met. A target that turns out to be wrong is changed in the open, with

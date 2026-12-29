@@ -43,3 +43,38 @@ Counts, not percentages, as most runs are small.
 
 All nine quantity questions that failed were about butter: eight were heard as another word ("better", "button"), and one
 was heard right but worded in a way the rules don't cover ("How much butter do I put in?").
+
+## Recipes checked
+
+What the assistant makes of real recipes imported into Mealie, one row a recipe, newest last. The check plays a whole
+session: every step, a timer on each, and a question about each ingredient.
+[When and how to run it](../CONTRIBUTING.md#measuring) is in the contributing guide. The text of a recipe belongs to its
+website, so only the counts are here.
+
+Every step and ingredient has to load, with no made-up reply. The other columns show what a cook could trip over.
+
+| Recipe | Date | Version | Website | Steps loaded | Ingredients loaded | Asked for, own line given | Lines with an amount it can't say | Times the timer can't use | Made-up replies |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-29 | 0.2.0 ² | seriouseats.com | 5 of 5 | 14 of 14 | 13 of 14 | 0 | 0 | 0 |
+| 2 | 2026-12-29 | 0.2.0 ² | cooking.nytimes.com | 5 of 5 | 10 of 10 | 10 of 10 | 0 | 0 | 0 |
+| 3 | 2026-12-29 | 0.2.0 ² | americastestkitchen.com | 13 of 13 | 17 of 17 | 17 of 17 | 0 | 0 | 0 |
+| 4 | 2026-12-29 | 0.2.0 ² | cooking.nytimes.com | 4 of 4 | 9 of 9 | 9 of 9 | 0 | 0 | 0 |
+| 5 | 2026-12-29 | 0.2.0 ² | budgetbytes.com | 9 of 9 | 17 of 17 | 16 of 17 | 17 | 2 | 0 |
+| 6 | 2026-12-29 | 0.2.0 ² | budgetbytes.com | 4 of 4 | 7 of 7 | 7 of 7 | 7 | 0 | 0 |
+| 7 | 2026-12-29 | 0.2.0 ² | epicurious.com | 6 of 6 | 12 of 12 | 12 of 12 | 0 | 0 | 0 |
+| 8 | 2026-12-29 | 0.2.0 ² | epicurious.com | 4 of 4 | 14 of 14 | 14 of 14 | 0 | 0 | 0 |
+| 9 | 2026-12-29 | 0.2.0 ² | damndelicious.net | 8 of 8 | 10 of 10 | 9 of 10 | 0 | 0 | 0 |
+| 10 | 2026-12-29 | 0.2.0 ² | damndelicious.net | 5 of 5 | 8 of 8 | 8 of 8 | 0 | 0 | 0 |
+| 11 | 2026-12-29 | 0.2.0 ² | allrecipes.com | 8 of 8 | 14 of 14 | 14 of 14 | 0 | 0 | 0 |
+| 12 | 2026-12-29 | 0.2.0 ² | allrecipes.com | 3 of 3 | 11 of 11 | 11 of 11 | 0 | 0 | 0 |
+
+Some counts above aren't zero:
+
+| Column | Recipes | What happens |
+|---|---|---|
+| Asked for, own line given | 1 and 9 | The line had an amount and no food in Mealie, so there was nothing to ask for |
+| Asked for, own line given | 5 | The name in Mealie starts with "can", which sounds like the start of another question. "Diced tomatoes" finds it |
+| Lines with an amount it can't say | 5 and 6 | Every ingredient has a price, and "$2.57" is said "dollar two point five seven" |
+| Times the timer can't use | 5 | "A couple minutes" and "about ten minutes" start no timer, since the time is in words |
+
+These are known limits for now. M3 on [the roadmap](roadmap.md) decides which of them to fix.

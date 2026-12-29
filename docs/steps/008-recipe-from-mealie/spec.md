@@ -71,7 +71,7 @@ question about the quantity of any of its ingredients is heard, and answered wit
 | 23 | The assistant runs with one recipe | `./cook` is run with another, then with the same one | The message in the table below, and the first session goes on. With the same one, it gives the address, as today |
 | 24 | An imported recipe and one person | They read a script aloud and follow the recipe to its last step | Manual check.<br/><br/>Pass: nothing is made up, and the run's row in the results is no worse than the last run of the same kind |
 | 25 | A computer with no Mealie, and someone who has seen only the README and the pages it links | They follow `docs/mealie.md` from the top | Manual check.<br/><br/>Pass: they hear step 1 of a recipe they imported, with no help and no step missing. Anything that stopped them is fixed in the page. If nobody is free before the merge, a language model that is given only the README and this goal follows the steps instead. It can find a missing step but can't judge the voice, so the README then says that no person has tried it |
-| 26 | Five recipes imported from five different websites, and a link to each | The recipe check is run on them | All five load with every step and ingredient that Mealie shows, and no reply gives an amount, a time or a step that the recipe doesn't. Every other fault is counted in the plan, for M3 to take up |
+| 26 | At least five recipes, imported from five different websites or more, and a link to each | The recipe check is run on them | They all load with every step and ingredient that Mealie shows, and no reply gives an amount, a time or a step that the recipe doesn't. Every other fault is counted in the plan, for M3 to take up |
 | 27 | A sentence that starts with "Spray", "Spread", "Sprinkle", "Stir", "Slice", "Bake" or "Step" | It is said in the assistant's voice, and the speech model hears it | The first word is right, with its first sound |
 
 ## When it goes wrong
@@ -105,7 +105,7 @@ When a recipe can't be read, the terminal shows why, and the assistant doesn't s
 | Matching | Whole words, singular or plural, by fixed rules, and no closest match ([decision 005](../../decisions/005-commands-matched-by-rules.md)) |
 | The hint, measured 2026-12-28 | One voice, 20 lines, 14 names in the hint. "Butter" was heard 7 times of 7 at every noise level, against 1 to 6 without it. The median time went from 0.38 s to 0.43 s. At the loudest noise, "garlic" became "butter" once |
 | Test data | Recipes written for the tests, in the form that Mealie returns. No website's recipe, no file from Mealie and no person's recording is committed |
-| The five recipes | Only the counts and each website's domain, such as `allrecipes.com`, are recorded, since the text belongs to the websites |
+| The recipes checked | Only the counts and each website's domain, such as `allrecipes.com`, are recorded, since the text belongs to the websites |
 | Checks without Mealie | `make verify` needs no Mealie: the tests answer in its place. The check against a real one is run by hand |
 | Download | None for a cook. Criterion 16 needs 486 MB ([decision 010](../../decisions/010-local-speech-in-process.md)), for that trial only |
 | Cost | None |
