@@ -194,10 +194,12 @@ def test_a_command_also_drops_a_question_that_is_replacing_another(
 
         monkeypatch.setattr(kitchen.processor, "_on_thread", slow_to_close)
         kitchen.say("How much flour?")
-        await closing.wait()  # the first question is being dropped for the second
-        kitchen.say("Next.")
-        await asyncio.sleep(0.03)
-        may_close.set()
+        try:
+            await closing.wait()  # the first question is being dropped for the second
+            kitchen.say("Next.")
+            await asyncio.sleep(0.03)
+        finally:  # a failure too: the cleanup waits for this close, and would hang
+            may_close.set()
         await kitchen.logged(3)
         kitchen.ns = 3600 * S
         await asyncio.sleep(0.03)
