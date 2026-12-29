@@ -9,21 +9,28 @@ assistant then reads that recipe through a link that you make in Mealie.
 | Mealie, and no recipe in it | [Import a recipe](#2-import-a-recipe) |
 | A recipe in Mealie | [Share the recipe](#3-share-the-recipe) |
 
-Installing Mealie needs [Docker](https://docs.docker.com/get-docker/), a download of about 400 MB for Mealie itself, and
-some use of a terminal. The other steps need only a browser, and one command.
+Installing Mealie needs Docker, a program that runs other programs in containers; a download of about 400 MB for Mealie,
+besides Docker's own; and some use of a terminal. The other steps need only a browser, and one command.
 
-These steps were tried with Mealie v3.32.0. Its guide may show a newer version, which hasn't been tried here.
+Steps 2 to 4 were tried with Mealie v3.32.0. Its guide may show a newer version, which hasn't been tried here. Nobody has
+followed step 1 from start to finish yet.
 
 ## 1. Install Mealie
 
-1. Follow Mealie's own guide:
-   [Installing with SQLite](https://mealie.io/documentation/getting-started/installation/sqlite/) has the file it needs, and
-   steps 2 to 4 of the
-   [installation checklist](https://mealie.io/documentation/getting-started/installation/installation-checklist/) say
-   where to put it and how to start it. For this use, the email settings can wait.
-2. Open <http://localhost:9925> on the same computer. Mealie asks you to log in; the checklist gives the first email and
-   password.
-3. Change that password, since it is the same for every new Mealie.
+1. Install Docker, if you don't have it: [Docker Desktop](https://docs.docker.com/desktop/) on a Mac, or
+   [Docker Engine](https://docs.docker.com/engine/install/) on Linux. On Linux, also do
+   [the steps that let you use it without `sudo`](https://docs.docker.com/engine/install/linux-postinstall/).
+2. Check that Docker is running: `docker compose version` prints a version, and `docker ps` prints a line of headings that
+   starts with `CONTAINER ID`.
+3. Follow Mealie's own guide. [Installing with SQLite](https://mealie.io/documentation/getting-started/installation/sqlite/)
+   has the file it needs. Steps 2 and 4 of the
+   [installation checklist](https://mealie.io/documentation/getting-started/installation/installation-checklist/) say where
+   to put the file, and how to start Mealie. Copy the file as it is: the settings in step 3 of the checklist, such as
+   `BASE_URL` and email, aren't needed for this.
+4. Open <http://localhost:9925> on the same computer, and log in with the email and password that the checklist gives. They are
+   the same for every new Mealie.
+5. A first-time setup opens. Under **Account Details**, enter your own email and a new password. The other pages can stay as
+   they are: choose **Next** on each.
 
 ## 2. Import a recipe
 
