@@ -55,7 +55,7 @@ question about the quantity of any of its ingredients is heard, and answered wit
 | 8 | A line with no amount, "salt and pepper to taste" | "How much salt?" | The line as it is, never "0" or "zero" |
 | 9 | A listed ingredient | It is asked for with "how much" or "how many", alone or ending in "do I need", "do I use", "do I add" or "do I put in" | The recipe's line, each time |
 | 10 | An ingredient that isn't listed, or only part of a word ("butt") | "How much" of it is asked | "I didn't find that ingredient." |
-| 11 | Amounts such as "1 ½ pounds", "0.5 teaspoon", "1/3 cup" and "³/₄ cup", and a time such as "2-3 minutes" | They are spoken | "One and a half pounds", "half a teaspoon", "one third of a cup", "three quarters of a cup" and "two to three minutes". The page and the log keep the recipe's text |
+| 11 | A reply that holds a kind of amount or a short unit listed in [spoken amounts](../../spoken-amounts.md) | It is spoken | The cook hears the words a person would say: for "0.5 tsp", "half a teaspoon". No amount is rounded. The page and the log keep the recipe's text |
 | 12 | Steps with Markdown, a link, a section heading, or no text | They are spoken and shown | The words without the symbols. A heading is said before its first step. An empty step isn't counted |
 | 13 | A recording of 20 spoken questions, with no added noise and at three noise levels | It is turned into text with and without the hint | With the hint, at least as many lines are right at every level |
 | 14 | Ten minutes of background speech, and no cook | It is played with and without the hint | The hint adds no reply |

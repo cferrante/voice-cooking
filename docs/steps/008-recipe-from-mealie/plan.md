@@ -53,6 +53,7 @@ How the step is built, part by part, before any row.
 | 008.3 | Ingredients found in their lines: a name first, then every line that matches, with the new reply wording ([decision 037](../../decisions/037-ingredients-found-in-their-lines.md)) | `tests/test_questions.py` and `tests/test_session.py`: a line with no name, an exact name, two matches, no amount, part of a word, irregular plurals, and the background sentences (AC 5, 6, 7, 8, 10, 17) | Tests pass; breaks caught: only the first match given, part of a word accepted, every word of a line marking a question | ✅ |
 | 008.4 | The ten question forms | `tests/test_questions.py`: each form, for one ingredient that is weighed and one that is counted (AC 9) | Tests pass; breaks caught: one ending removed, any ending accepted | ✅ |
 | 008.5 | Amounts spoken as a person says them ([decision 040](../../decisions/040-amounts-spoken-in-words.md)) | A new test of the words: each kind of fraction, decimals, ranges, and text that must stay as it is, such as "350°F" and "12-inch". In `tests/test_voice_conversation.py`: the page and the log keep the recipe's text (AC 11) | Tests pass; one break caught for each; the sounds that Piper makes for each form are checked, and a person listens to five lines | ✅ |
+| 008.17 | Short units spoken in full, and a page that lists every kind of amount and unit ([decision 040](../../decisions/040-amounts-spoken-in-words.md)) | `tests/test_aloud.py`: each short unit, singular and plural, after each kind of amount, and text that must stay as it is. Each example on [spoken amounts](../../spoken-amounts.md) is what the program says (AC 11) | Tests pass; breaks caught; Piper makes the same sounds for each short unit as for the whole word | ✅ |
 | 008.6 | Mealie's reply turned into a recipe | A new test: lines only, with names, no ingredients, no steps, an empty step, section headings, Markdown, HTML and a link. The built-in eggs in Mealie's form give the same steps and replies as the built-in recipe (AC 3, 12, 22) | Tests pass; one break caught for each | Not started |
 | 008.7 | A shared link read from Mealie, first in text mode with `--recipe`, and the architecture diagram updated ([decision 035](../../decisions/035-recipe-from-shared-link.md)) | A new test with the stand-in server: each case of criteria 20 and 21, with its message, and a reply that never ends. `tests/test_text_mode.py`: a session from a link, and no request without one (AC 2, 20, 21) | Tests pass; breaks caught: no time limit, another host accepted, an unknown link read as an empty recipe | Not started |
 | 008.8 | `./cook "<link>"` and `python -m voice start "<link>"`, and the text under the diagram updated ([decision 036](../../decisions/036-recipe-read-once-at-start.md)) | `tests/test_voice_control.py` and `scripts/cook_test.sh`: it starts with the recipe; every question works with the server stopped; nothing is started after a failure; another recipe is refused while one runs; the link is in no file, log or agent command line (AC 1, 2, 4, 18, 20, 21, 23) | Tests pass; one break caught for each; run for real with a private recipe in Mealie | Not started |
@@ -94,6 +95,12 @@ problem was found goes in the commit body, not here.
 | 008.5 | Break: *each way to write a fraction, decimals and ranges not read; no "and" after a whole number; a decimal rounded to a fraction; a temperature, a date, a price or "3-2-1" taken for an amount; "a ounce"; "the half a cup"; the page or the log given the spoken words* | Each caught |
 | 008.5 | Measured: the sounds that Piper makes | 22 forms: none has "slash", "dash" or "point", and "350°F" and "12-inch" sound as before |
 | 008.5 | Passes | A person listened to five lines in Piper's voice, 2026-12-29: 1 ½ pounds, 0.5 teaspoon, 1/3 cup, ³/₄ cup, and a step with "2-3 minutes" and "the remaining 1/2 cup" |
+| 008.17 | Failed first | 37 of the 43 new cases. One passed first time ("a 2-lb roast"), and five are text that must stay as it is; the breaks below prove those |
+| 008.17 | Failed first | "1,000-1,200 g" stopped the reply with an error, found by trying random texts |
+| 008.17 | Passes | 915,304 random texts, with no error |
+| 008.17 | Break: *short units left alone; no number needed; the start of a longer word taken for a unit; always plural; never plural; "a 2-pounds roast"; "a 14 ounces can"; the point of "tsp." kept; the point that ends a sentence dropped; units read after amounts; "1,000" not read as a number* | Each caught |
+| 008.17 | Break: *a unit in the code but not on the page; a unit on the page but not in the code; an example that isn't what is said* | Each caught |
+| 008.17 | Measured: the sounds that Piper makes | On 2026-12-29, each of the 19 short units listed that day sounded the same as its whole word |
 
 ## Deviations
 
@@ -102,6 +109,7 @@ problem was found goes in the commit body, not here.
 | 1 | 008.3: its tests are in a new file, `tests/test_ingredients.py` | They need recipes in Mealie's two forms, which the older tests don't |
 | 3 | 008.4: a voice test that could hang when it failed was fixed, in its own commit | It stopped the whole check for 8 minutes. It now fails within its 10-second limit |
 | 4 | 008.5 gains [decision 040](../../decisions/040-amounts-spoken-in-words.md) | How amounts are spoken, and why a decimal is never rounded, has to be findable after the step is done |
+| 5 | Row 008.17 added after row 008.5: short units, such as "tsp", are spoken in full. Criterion 11 now gives the rule, and [spoken amounts](../../spoken-amounts.md) the list | The check of Piper's sounds in 008.5 found that it spells "tsp" and "lb" as letters, and says "oz" as "Oz". A list in the criterion would grow with each recipe |
 
 ## Review findings
 

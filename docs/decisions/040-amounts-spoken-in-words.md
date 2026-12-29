@@ -14,11 +14,12 @@ measure.
 
 ## Decision
 
-Before a reply is spoken, fixed rules put its fractions, decimals and ranges into the words a person says; an amount is
-never rounded, and the page and the turn log keep the recipe's own text.
+Before a reply is spoken, fixed rules put its fractions, decimals, ranges and short units into the words a person says; an
+amount is never rounded, and the page and the turn log keep the recipe's own text.
 
 The rules match kinds of amount, not a list of values, so a new recipe needs no new entry: "5/8 teaspoon" and "45-50
-minutes" are covered by the same rules as the examples here.
+minutes" are covered by the same rules. Every kind, and every short unit, is listed in
+[spoken amounts](../spoken-amounts.md), which a test compares with the program. These are examples:
 
 | Example | Spoken by Piper alone | Spoken with the rules |
 |---|---|---|
@@ -27,6 +28,8 @@ minutes" are covered by the same rules as the examples here.
 | 0.5 teaspoon | "zero point five teaspoon" | "half a teaspoon" |
 | 2-3 minutes | "two dash three minutes" | "two to three minutes" |
 | 0.33 cup | "zero point three three cup" | The same: 0.33 is close to one third, but not equal to it |
+| 2 tsp, 1 lb | "two T S P", "one L B" | "two teaspoons", "one pound" |
+| 8 oz | "eight Oz", as in the name | "eight ounces" |
 | 350°F, 12-inch | "three hundred fifty degrees F", "twelve inch" | The same: already right |
 
 ## Why
@@ -38,7 +41,8 @@ minutes" are covered by the same rules as the examples here.
 | Whole numbers are already right | They stay as digits: Piper makes the same sounds for "2" and "two" |
 | The same words every time | The rules are fixed and have no input or output, so each form is tested without a speech model |
 
-Measured 2026-12-29: of the sounds that Piper makes for 22 forms with the rules, none has "slash", "dash" or "point".
+Measured 2026-12-29: of the sounds that Piper makes for 22 forms with the rules, none has "slash", "dash" or "point",
+and each short unit sounds the same as its whole word.
 
 ## Cost
 
@@ -48,6 +52,7 @@ Measured 2026-12-29: of the sounds that Piper makes for 22 forms with the rules,
 | Time | About 0.01 ms for the slowest of the built-in recipe's lines and one longer ingredient line, measured 2026-12-29 on Ubuntu 26.04, x86-64, 8 cores |
 | Decimals that aren't equal to a common fraction | "0.33 cup" is right but awkward to hear |
 | Forms the rules don't know | They are spoken as Piper reads them, such as "11/16" or "350°F-375°F" |
+| Short units with a second meaning | "in", "c" and "T" are left alone: "1 in the pan" is no inch |
 | One language | The words are English, as are the recipe questions the assistant accepts |
 
 ## Options rejected
@@ -61,5 +66,4 @@ Measured 2026-12-29: of the sounds that Piper makes for 22 forms with the rules,
 ## Revisit when
 
 - Another speech engine is chosen: how it reads whole numbers, temperatures and sizes has to be checked again.
-- The recipe check finds a kind of amount in real recipes that the rules don't know. A new kind needs a rule and a test;
-  this record changes only if the decision does.
+- An amount that is never rounded turns out to be hard for cooks to follow.

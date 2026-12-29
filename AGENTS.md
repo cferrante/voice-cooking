@@ -37,7 +37,8 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `docs/steps/`: a folder per step: its spec, approved before any code, and its
   plan with checks, deviations and review outcomes.
 - `docs/decisions/`: one record per decision, never renumbered.
-- `docs/using.md`: every command form, how voice behaves, settings; `docs/turn-log.md`: the log's fields.
+- `docs/using.md`: every command form, how voice behaves, settings; `docs/turn-log.md`: the log's fields;
+  `docs/spoken-amounts.md`: how each kind of amount is spoken, which a test compares with the program.
 - `docs/glossary.md`: the terms the specs and records use, each with a heading to link to.
 - `CHANGELOG.md`: what changed for someone running the assistant, by version.
 - `.claude/rules/`: rules for some files only, each with a `paths:` header (`python.md`).

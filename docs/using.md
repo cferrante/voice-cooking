@@ -54,6 +54,7 @@ Its replies keep to these rules:
 |---|---|
 | Answers come only from the recipe, quoting the line used | "How much butter?" gets "The ingredient list says: 2 tablespoons butter." |
 | It says only what it knows, and doesn't guess | "How much butter goes in?" gets "I didn't understand that question.", since butter is in the recipe |
+| Amounts are spoken as a person says them, and never rounded | "1/2 tsp" is "half a teaspoon", while the page shows the recipe's own text ([every kind](spoken-amounts.md)) |
 | Code changes the session, never a model | One "next" moves exactly one step |
 
 ## If you aren't heard
