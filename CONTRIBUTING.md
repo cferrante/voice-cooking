@@ -80,7 +80,8 @@ copy the folder `docs/steps/000-template/` and list the copy in the roadmap. It 
   Measured.
 - A gap found on the way that is part of the step's outcome becomes a new row, fixed in its own commit. If it
   needs a new acceptance criterion, that is agreed first.
-- Anything not done as planned is recorded as a deviation.
+- A change to what was agreed (the scope, a criterion, a decision, a row, or how something is proved) is recorded
+  as a deviation. A detail of how it was built isn't: it goes in the code, its commit or a decision record.
 - A step that builds nothing has a plan, with its outcome, and no spec.
 
 ### Tests
