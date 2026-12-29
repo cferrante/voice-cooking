@@ -100,7 +100,6 @@ problem was found goes in the commit body, not here.
 | # | Deviation | Why |
 |---|---|---|
 | 1 | 008.3: its tests are in a new file, `tests/test_ingredients.py` | They need recipes in Mealie's two forms, which the older tests don't |
-| 2 | 008.3: words that only give an amount or join others ("cup", "to taste", "optional") never name an ingredient, and accents are ignored | "How much cup?" would have read out a line, "How does it taste?" would have got a reply, and speech-to-text may write "jalapeno" |
 | 3 | 008.4: a voice test that could hang when it failed was fixed, in its own commit | It stopped the whole check for 8 minutes. It now fails within its 10-second limit |
 | 4 | 008.5 gains [decision 040](../../decisions/040-amounts-spoken-in-words.md) | How amounts are spoken, and why a decimal is never rounded, has to be findable after the step is done |
 

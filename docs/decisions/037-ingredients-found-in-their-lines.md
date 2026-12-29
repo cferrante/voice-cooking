@@ -24,6 +24,13 @@ match with a name that Mealie holds comes first, and otherwise every line that m
 | The reply's wording | "The ingredient list says: 2 tablespoons cornstarch.", in place of "The recipe says", for every recipe |
 | Which words mark other questions as meant for the assistant ([decision 028](028-questions-answered-by-rule-and-wait.md)) | Only a name that Mealie holds, or the last word of each part of a line between commas. For example, a recipe that is served with rice may list "2 cups hot cooked rice": "rice" counts, but "hot" and "cooked" don't |
 
+Updated 2026-12-29: two details of the lookup, in use since it was built.
+
+| Detail | Why |
+|---|---|
+| Words that only give an amount or join others, such as "cup", "to taste" and "optional", never name an ingredient | "How much cup?" would read out a line, and "How does it taste?" would get a reply |
+| Accents are ignored, in the question and in the line | Speech-to-text may write "jalapeno" where the recipe has "jalapeño" |
+
 ## Why
 
 | Driver | What it means for this decision |
