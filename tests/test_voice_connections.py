@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from websockets.sync.client import connect
 
+from measure.speech import spoken
 from tests.connections import READERS, listening_on, outside_connections
-from tests.speech import spoken
 from voice.wire import SAMPLE_RATE
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -21,7 +21,7 @@ Milestones M3 and M4 of the [roadmap](roadmap.md) close only when theirs are met
 
 | Kind | How | What it can't show |
 |---|---|---|
-| Scripted | A fixed conversation, typed or in a synthetic voice, with the right answer known for each line. Not built yet | Words misheard from a real voice |
+| Scripted | A fixed conversation, typed or in a synthetic voice, with the right answer known for each line. [How to run it](../CONTRIBUTING.md#measuring) | Words misheard from a real voice |
 | Read aloud | A person reads a printed script, so a command that was misheard is counted | How cooks speak when nobody gives them the words |
 | Free | A person uses the assistant as they like, counted from the [turn log](turn-log.md) | A misheard "next", "back" or "repeat", since nothing says what was meant: "Right step" may read too high |
 
@@ -34,8 +34,12 @@ Counts, not percentages, as most runs are small.
 | 2026-12-28 | 0.2.0 ¹ | Free | Built-in eggs | One person, laptop A | 4 of 4 | 3 of 6 | 1 of 1 | 0 | 1.5 s |
 | 2026-12-28 | 0.2.0 ¹ | Free | Built-in eggs | The same person, laptop B | 5 of 5 | 2 of 3 | 1 of 1 | 0 | 1.3 s |
 | 2026-12-28 | 0.2.0 ¹ | Free | Built-in eggs | The same person, tablet | 10 of 10 | 6 of 11 | 2 of 2 | 0 | 1.4 s |
+| 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Typed | 12 of 12 | 7 of 7 | 2 of 2 | 0 | Not measured |
+| 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Piper's voice, no microphone | 12 of 12 | 7 of 7 | 2 of 2 | 0 | 1.6 s |
 
 ¹ With a trial change, not released, that opens the page from another device over HTTPS.
+
+² With [step 008](steps/008-recipe-from-mealie/spec.md) under way: recipes from Mealie, more ways to ask, and amounts said in words.
 
 All nine quantity questions that failed were about butter: eight were heard as another word ("better", "button"), and one
 was heard right but worded in a way the rules don't cover ("How much butter do I put in?").

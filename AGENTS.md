@@ -15,6 +15,8 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `uv run --locked python -B -m voice start ["<link>"]|status|stop`: the voice agent in the background,
   on `VOICE_PORT` (default 7890); its log is `.voice/agent.log`. `serve` is internal: `start`
   runs it.
+- `uv run --locked python -B -m measure scripted [--spoken]`: a fixed conversation with known right answers,
+  typed or in a synthetic voice; prints a row for `docs/results.md`, and what was missed.
 - `make setup`: once per clone; needs mise. Installs the tools `mise.toml` pins, from
   `mise.lock` (a tool change: edit `mise.toml`, run
   `mise lock --platform linux-x64,macos-arm64`, commit both). On a Mac, and to update mise

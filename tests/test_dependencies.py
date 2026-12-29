@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 CORE = ROOT / "cooking"
 # Where the repo's own Python lives; tests are held to the boundaries too.
-OWN_CODE = ("cooking", "mealie", "voice", "tests")
+OWN_CODE = ("cooking", "mealie", "measure", "voice", "tests")
 
 # Each outside library the agent uses, by the module it is imported as, and the one module
 # allowed to import it (decisions 017 and 018).

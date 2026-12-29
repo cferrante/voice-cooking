@@ -61,7 +61,7 @@ How the step is built, part by part, before any row.
 | 008.8 | `./cook "<link>"` and `python -m voice start "<link>"`, and the text under the diagram updated ([decision 036](../../decisions/036-recipe-read-once-at-start.md)) | `tests/test_voice_control.py` and `scripts/cook_test.sh`: it starts with the recipe; every question works with the server stopped; nothing is started after a failure; another recipe is refused while one runs; the link is in no file, log or agent command line (AC 1, 2, 4, 18, 20, 21, 23) | Tests pass; one break caught for each; run for real with a private recipe in Mealie | ✅ |
 | 008.9 | Each line of the turn log names the recipe | `tests/test_turnlog.py`: typed, spoken and timer lines hold the title, and none holds the link (AC 18) | Tests pass; one break caught | ✅ |
 | 008.10 | The recipe's ingredients as a hint ([decision 039](../../decisions/039-ingredient-names-as-speech-hint.md)) | `tests/test_voice_speech.py`: the hint reaches the model, holds names and not amounts, and leaves out whole names when it is too long | Tests pass; one break caught for each; criteria 13 to 16 measured, and written in Evidence and in the decision. The size of each download is agreed first. If criterion 13, 14 or 15 fails, the hint isn't switched on and the spec is agreed again | Not started |
-| 008.11 | The scripted run | A new test: two runs give the same counts, and a session broken on purpose gives lower ones (AC 19) | Tests pass; run typed and in Piper's voice, with a row for each in the results | Not started |
+| 008.11 | The scripted run | A new test: two runs give the same counts, and a session broken on purpose gives lower ones (AC 19) | Tests pass; run typed and in Piper's voice, with a row for each in the results | ✅ |
 | 008.12 | The recipe check, run on five real recipes | A new test, on recipes written for it with one fault each: every count is right, and a reply that isn't from the recipe is found (AC 26) | Tests pass; five recipes from five websites checked, with the counts in Evidence. A recipe that doesn't load, or a made-up reply, is fixed here, test-first | Not started |
 | 008.13 | `docs/mealie.md`; the README, the other pages and the changelog | None: text only | Every command run as written; the README is still at most 90 lines; the link, README and wording checks pass | Not started |
 | 008.14 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome | Not started |
@@ -122,6 +122,11 @@ problem was found goes in the commit body, not here.
 | 008.8 | Break: *the link in the agent's settings or in a file; recipes told apart by title; another recipe accepted; the same one refused; a session stopped by a bad link; something started before the link is read; an empty link taken for none; the wrong recipe handed over; names lost; the recipe not named; `./cook` dropping, splitting or doubling the link, or hiding a failure* | Each caught |
 | 008.9 | Failed first | 4 cases, one for each kind of line, typed and spoken, with a placeholder for the title |
 | 008.9 | Break: *a typed line, or its timer line, holding the link; a typed, spoken or timer line without the title* | Each caught |
+| 008.11 | Failed first | The new cases, with a run that counted nothing |
+| 008.11 | Failed first | Spoken, a timer's end came late, because it was counted from the start of the answer and not of the timer |
+| 008.11 | Measured: the wait | 3.0 s at first, because the lines were being made while others were heard. With the lines made first, and a rest between them, 1.6 s |
+| 008.11 | Passes | Typed and spoken, every line is right. Two spoken runs give the same counts |
+| 008.11 | Break: *a wrong step, line or timer accepted; a line that isn't heard accepted; made-up answers not counted; an amount, a step number or a time left that isn't the recipe's accepted; the wait not measured; misses not shown* | Each caught |
 
 ## Deviations
 

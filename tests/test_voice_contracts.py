@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from tests.speech import spoken
+from measure.speech import spoken
 from tests.standins import StandInSynthesizer, StandInTranscriber
 from voice.interfaces import Synthesizer, Transcriber
 from voice.wire import SAMPLE_RATE

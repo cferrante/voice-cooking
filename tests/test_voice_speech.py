@@ -7,7 +7,7 @@ import pytest
 from cooking.commands import respond
 from cooking.recipe import SCRAMBLED_EGGS
 from cooking.session import Session
-from tests.speech import spoken
+from measure.speech import spoken
 from voice.interfaces import Synthesizer, Transcriber
 
 pytestmark = pytest.mark.model

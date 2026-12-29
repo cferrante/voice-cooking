@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from tests.speech import spoken
+from measure.speech import spoken
 from voice.interfaces import Synthesizer
 from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Microphone, Notice, Reading, Stretch
 from voice.pipeline import Detector  # Pipecat itself is imported only by voice.pipeline

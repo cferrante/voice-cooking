@@ -17,7 +17,7 @@ from websockets.sync.client import ClientConnection, connect
 
 from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import Session
-from tests.speech import spoken
+from measure.speech import spoken
 from tests.standins import StandInSynthesizer, StandInTranscriber
 from voice import web
 from voice.interfaces import Synthesizer, Transcriber

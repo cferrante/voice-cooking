@@ -1,0 +1,183 @@
+"""The scripted run: AC 19 of step 008. It gives the same counts every time, and lower ones when the
+session is broken on purpose."""
+
+import io
+import re
+from array import array
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import replace
+from typing import Any
+
+import pytest
+
+from cooking.recipe import SCRAMBLED_EGGS, Ingredient, Recipe
+from cooking.session import Reply, Session
+from measure.__main__ import main
+from measure.from_recipe import from_recipe
+from measure.scripted import SCRIPT, Ask, Counts, Wait, spoken_run, typed_run
+
+STEPS = sum(isinstance(e, Ask) and e.about == "step" for e in SCRIPT)
+QUANTITIES = sum(isinstance(e, Ask) and e.about == "quantity" for e in SCRIPT)
+TIMERS = sum(isinstance(e, Wait) and e.rings is not None for e in SCRIPT)
+ALL_RIGHT = Counts(step=STEPS, steps=STEPS, quantity=QUANTITIES, quantities=QUANTITIES, timer=TIMERS, timers=TIMERS)
+
+
+class Letters:
+    """Speech that can't be misheard: a voice that says each letter as one sample, and an ear that
+    reads them back."""
+
+    sample_rate = 16_000
+
+    def synthesize(self, text: str) -> Iterator[bytes]:
+        yield array("h", map(ord, text)).tobytes()
+
+    def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
+        return "".join(map(chr, filter(None, array("h", pcm))))
+
+
+def typed() -> Counts:
+    return typed_run().counts
+
+
+def spoken() -> Counts:
+    return spoken_run(Letters(), Letters(), Letters()).counts
+
+
+RUNS = pytest.mark.parametrize("run", [typed, spoken])
+
+
+@RUNS
+def test_every_answer_is_right_and_two_runs_agree(run: Callable[[], Counts]) -> None:  # AC 19
+    first = run()
+    assert replace(first, longest_wait_us=None) == ALL_RIGHT
+    assert replace(run(), longest_wait_us=None) == ALL_RIGHT
+    assert (first.longest_wait_us is None) == (run is typed)
+
+
+def test_the_script_asks_enough() -> None:  # AC 19
+    assert STEPS >= 8 and QUANTITIES >= 6 and TIMERS >= 2
+
+
+def _skips_a_step(session: Session) -> Reply:
+    session.step = min(session.step + 2, session.total)
+    return Reply("next", session.current())
+
+
+def _another_line(session: Session, _asked: str) -> Reply:
+    return Reply("how_much", f"The ingredient list says: {session.recipe.ingredients[0].line}.")
+
+
+def _made_up(_session: Session, _asked: str) -> Reply:
+    return Reply("how_much", "The ingredient list says: 5 cups butter.")
+
+
+def _never(_session: Session, _now_ns: int) -> None:
+    return None
+
+
+def _early(session: Session, _now_ns: int) -> Reply | None:
+    ended, session.timer = session.timer, None
+    return None if ended is None else Reply("timer_done", f"The step {ended.step} timer is done.")
+
+
+@RUNS
+@pytest.mark.parametrize(
+    ("method", "broken", "count"),
+    [
+        ("next", _skips_a_step, "step"),
+        ("repeat", lambda session: Reply("repeat", "Step 9 of 9: Rest."), "step"),
+        ("how_much", _another_line, "quantity"),
+        ("how_much", _made_up, "quantity"),
+        ("timer_done", _never, "timer"),
+        ("timer_done", _early, "timer"),
+    ],
+)
+def test_a_broken_session_counts_lower(
+    run: Callable[[], Counts], method: str, broken: Any, count: str, monkeypatch: pytest.MonkeyPatch
+) -> None:  # AC 19
+    monkeypatch.setattr(Session, method, broken)
+    assert getattr(run(), count) < getattr(ALL_RIGHT, count)
+
+
+@RUNS
+def test_a_made_up_amount_is_counted(run: Callable[[], Counts], monkeypatch: pytest.MonkeyPatch) -> None:  # AC 19
+    monkeypatch.setattr(Session, "how_much", _made_up)
+    assert run().made_up >= QUANTITIES
+
+
+def test_what_isnt_heard_is_counted_and_shown() -> None:  # AC 19
+    class Deaf(Letters):
+        def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
+            heard = super().transcribe(pcm)
+            return "" if "butter" in heard else heard
+
+    result = spoken_run(Letters(), Letters(), Deaf())
+    assert 0 < result.counts.quantity < QUANTITIES and result.counts.step == STEPS
+    assert any("butter" in miss for miss in result.misses)
+
+
+EGGS = Session(SCRAMBLED_EGGS)
+CUT = Recipe("Dip", (Ingredient("1 cup beans"), Ingredient("2 cups cream; and more")), ("Rest for 90 seconds.",))
+
+
+@pytest.mark.parametrize(
+    ("reply", "recipe", "expected"),
+    [
+        (EGGS.start().text, SCRAMBLED_EGGS, True),
+        (EGGS.back().text, SCRAMBLED_EGGS, True),
+        ("The ingredient list says: 2 tablespoons butter.", SCRAMBLED_EGGS, True),
+        ("The ingredient list says: 1 cup beans; and 2 cups cream; and more.", CUT, True),
+        ("I didn't find that ingredient.", SCRAMBLED_EGGS, True),
+        ("The recipe gives no time for this step.", SCRAMBLED_EGGS, True),
+        ("Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes.", SCRAMBLED_EGGS, True),
+        ("Timer started for step 1: 1 minute 30 seconds. The recipe says 90 seconds.", CUT, True),
+        ("The step 3 timer is already running: 7 seconds left.", SCRAMBLED_EGGS, True),
+        ("The step 3 timer is done.", SCRAMBLED_EGGS, True),
+        ("", SCRAMBLED_EGGS, True),
+        # Made up.
+        ("The ingredient list says: 3 tablespoons butter.", SCRAMBLED_EGGS, False),
+        ("The ingredient list says: butter.", SCRAMBLED_EGGS, False),
+        ("You need about two cups of butter.", SCRAMBLED_EGGS, False),
+        ("Step 2 of 6: Melt the butter.", SCRAMBLED_EGGS, False),
+        ("Step 7 of 7: Serve.", SCRAMBLED_EGGS, False),
+        ("Step 3 of 6: " + SCRAMBLED_EGGS.steps[1], SCRAMBLED_EGGS, False),
+        ("Timer started for step 5: 3 minutes. The recipe says 2 to 3 minutes.", SCRAMBLED_EGGS, False),
+        ("Timer started for step 2: 5 minutes.", SCRAMBLED_EGGS, False),
+        ("The step 3 timer is already running: 25 seconds left.", SCRAMBLED_EGGS, False),
+        ("The step 2 timer is done.", SCRAMBLED_EGGS, False),
+    ],
+)
+def test_a_reply_is_from_the_recipe_or_made_up(reply: str, recipe: Recipe, expected: bool) -> None:  # AC 19, AC 26
+    assert from_recipe(reply, recipe) == expected
+
+
+def test_every_reply_the_session_gives_is_from_the_recipe() -> None:  # AC 26
+    session, now = Session(SCRAMBLED_EGGS), 0
+    replies = [session.start(), session.back(), session.repeat(), session.how_much("eggs"), session.how_much("ham")]
+    for _ in SCRAMBLED_EGGS.steps:
+        replies += [session.start_timer(now), session.start_timer(now + 1)]
+        if session.timer is not None:
+            now = session.timer.ends_ns
+            replies += [reply for reply in [session.timer_done(now)] if reply]
+        replies.append(session.next())
+    assert [r.text for r in replies if not from_recipe(r.text, SCRAMBLED_EGGS)] == []
+
+
+def test_the_command_prints_a_row_for_the_results() -> None:  # AC 19
+    out = io.StringIO()
+    assert main(["scripted"], out) == 0
+    row = next(line for line in out.getvalue().splitlines() if line.startswith("| 2"))
+    right = f"{STEPS} of {STEPS} | {QUANTITIES} of {QUANTITIES} | {TIMERS} of {TIMERS} | 0 | Not measured |"
+    assert re.fullmatch(r"\| \d{4}-\d\d-\d\d \| \d+\.\d+\.\d+ \| Scripted \| Built-in eggs \| Typed \| .*", row)
+    assert row.endswith(right)
+
+
+@pytest.mark.model
+def test_in_a_synthetic_voice_two_runs_agree() -> None:  # AC 19
+    from voice.stt_whisper import WhisperTranscriber
+    from voice.tts_piper import PiperSynthesizer
+
+    cook, whisper = PiperSynthesizer.installed(steady=True), WhisperTranscriber.installed()
+    first, second = (spoken_run(cook, cook, whisper) for _ in range(2))
+    assert replace(first.counts, longest_wait_us=None) == replace(second.counts, longest_wait_us=None)
+    assert first.counts.made_up == 0 and first.counts.step == STEPS, first.misses
