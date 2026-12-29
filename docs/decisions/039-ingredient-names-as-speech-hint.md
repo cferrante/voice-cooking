@@ -15,6 +15,31 @@ The speech model often writes "butter" as "better" or "button", so the cook's qu
 
 The recipe's ingredients go to Whisper with each piece of speech, as the `hotwords` that faster-whisper accepts.
 
+Updated 2026-12-29: built, and in use. The hint holds names, not amounts, and leaves out whole names once it is full. The
+step's checks measured what was not known here.
+
+The same recording of 20 questions was played four times, each time with more noise added by computer. Each cell is how many
+of the 20 got the right ingredient's line. The noise was made again and a right answer is counted in another way, so the
+counts differ from the ones under "Why".
+
+| Speech model and hint | No noise | Low (10 dB) | Medium (5 dB) | Loud (0 dB) |
+|---|---|---|---|---|
+| `base.en`, no hint | 19 | 14 | 11 | 6 |
+| `base.en`, hint of 14 names | 20 | 19 | 15 | 11 |
+| `base.en`, hint of 30 names | 19 | 19 | 15 | 10 |
+| `small.en`, no hint | 18 | 13 | 7 | 4 |
+| `small.en`, hint of 14 names | 20 | 19 | 16 | 13 |
+
+Background speech should get no reply. Of 204 lines of it in a synthetic voice, many chosen to be hard, this many got one:
+
+| Hint | No noise | Medium (5 dB) |
+|---|---|---|
+| None | 16 | 15 |
+| 14 names | 15 | 13 |
+
+`base.en` stays: with the hint, `small.en` was better only at the two loudest levels, by one line and two, and took 1.35 s
+against 0.45 s. How the hint does in a real kitchen isn't known yet.
+
 ## Why
 
 | Driver | What it means for this decision |
