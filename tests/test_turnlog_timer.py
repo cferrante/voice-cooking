@@ -10,7 +10,7 @@ from cooking.__main__ import main
 from cooking.turnlog import Turn
 
 WHEN = "2026-12-14T15:00:00+00:00"
-TIMER_FIELDS = {"time", "input", "action", "reply", "step_before", "step_after", "source", "timer_step"}
+TIMER_FIELDS = {"time", "recipe", "input", "action", "reply", "step_before", "step_after", "source", "timer_step"}
 
 
 def test_the_start_is_a_cooks_turn(tmp_path: Path) -> None:  # AC 9
@@ -25,7 +25,7 @@ def test_the_start_is_a_cooks_turn(tmp_path: Path) -> None:  # AC 9
 
 
 def test_the_end_is_one_timer_line_holding_its_step() -> None:  # AC 9
-    line = Turn.timer_done(time=WHEN, reply="The step 3 timer is done.", step=5, timer_step=3).line()
+    line = Turn.timer_done(time=WHEN, recipe="Soup", reply="The step 3 timer is done.", step=5, timer_step=3).line()
     assert line.endswith("\n") and line.count("\n") == 1
     fields = json.loads(line)
     assert set(fields) == TIMER_FIELDS
@@ -61,4 +61,4 @@ def test_the_end_is_one_timer_line_holding_its_step() -> None:  # AC 9
 )
 def test_a_line_of_the_wrong_shape_is_refused(fields: dict[str, object], reason: str) -> None:  # AC 9
     with pytest.raises(ValueError, match=reason):
-        Turn(time=WHEN, action="timer_done", reply="", step_before=1, step_after=1, **fields)  # type: ignore[arg-type]
+        Turn(time=WHEN, recipe="Soup", action="timer_done", reply="", step_before=1, step_after=1, **fields)  # type: ignore[arg-type]

@@ -1,6 +1,7 @@
 """The turn log, one JSON line per turn: AC 10-11 of step 001 and AC 5 of step 002 (decision 008)."""
 
 import io
+import itertools
 import json
 import re
 from collections.abc import Iterator
@@ -11,9 +12,10 @@ import pytest
 
 from cooking.__main__ import log_path, main
 from cooking.turnlog import Turn
+from tests.mealie_server import SHARE_ID, mealie_server
 
 RFC3339 = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
-FIELDS = {"time", "input", "action", "reply", "step_before", "step_after", "match_us", "turn_us", "source"}
+FIELDS = {"time", "recipe", "input", "action", "reply", "step_before", "step_after", "match_us", "turn_us", "source"}
 VOICE_FIELDS = FIELDS | {"stt_us", "reply_start_us"}
 
 
@@ -49,6 +51,20 @@ def test_one_json_line_per_turn_with_every_field(tmp_path: Path) -> None:  # AC 
         ("sing", "unknown", 2, 2),
     ]
     assert turns[1]["reply"] == "The ingredient list says: 2 tablespoons butter."
+
+
+def test_every_line_names_the_recipe_and_none_holds_its_link(tmp_path: Path) -> None:  # step 008, AC 18
+    log = tmp_path / "turns.jsonl"
+    ticks = itertools.count(0, 4_000_000_000_000)  # each command comes over an hour after the last
+    with mealie_server() as mealie:
+        argv = ["--log", str(log), "--recipe", mealie.link()]
+        said = io.StringIO("next\nstart the timer\nhow much oats?\n")
+        assert main(argv, said, io.StringIO(), io.StringIO(), {}, clock_ns=lambda: next(ticks)) == 0
+    text = log.read_text(encoding="utf-8")
+    turns = [json.loads(line) for line in text.splitlines()]
+    assert [turn["source"] for turn in turns] == ["text", "text", "timer", "text"]
+    assert {turn["recipe"] for turn in turns} == {"Porridge"}
+    assert SHARE_ID not in text
 
 
 def test_the_log_is_appended_not_replaced(tmp_path: Path) -> None:  # AC 10
@@ -92,6 +108,7 @@ def test_the_path_setting_order() -> None:  # AC 10: the path is a setting (deci
 def a_turn(**overrides: object) -> Turn:
     fields: dict[str, object] = {
         "time": "2026-12-13T10:00:00+00:00",
+        "recipe": "Scrambled eggs",
         "input": "next",
         "action": "next",
         "reply": "Step 2 of 6: ...",

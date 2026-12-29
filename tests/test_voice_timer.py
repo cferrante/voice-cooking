@@ -6,6 +6,7 @@ import asyncio
 
 import pytest
 
+from cooking.recipe import SCRAMBLED_EGGS
 from cooking.turnlog import Turn
 from tests.standins import StandInSynthesizer, StandInTranscriber
 from voice.conversation import Conversation, Said, Speak
@@ -69,6 +70,7 @@ def test_at_the_end_it_is_said_naming_its_step_and_logged_once() -> None:  # AC 
     assert events[0] == Said(DONE)
     assert len(events) > 1 and all(isinstance(e, Speak) and e.pcm for e in events[1:])
     (line,) = turns
+    assert line.recipe == SCRAMBLED_EGGS.title  # step 008, AC 18
     assert (line.source, line.action, line.reply, line.timer_step, line.step_before) == (
         "timer",
         "timer_done",
@@ -191,6 +193,7 @@ def test_an_end_not_yet_announced_is_told_before_the_cooks_reply() -> None:  # A
     said = [e.text for e in events if isinstance(e, Said)]
     assert said == [DONE, "Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes."]
     assert [(t.action, t.timer_step) for t in turns] == [("timer_done", 3), ("timer_start", None)]
+    assert {t.recipe for t in turns} == {SCRAMBLED_EGGS.title}  # step 008, AC 18
     assert talk.view()["timer"] == {"step": 5, "left_ms": 120_000}
 
 

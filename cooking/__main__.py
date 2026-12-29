@@ -78,7 +78,11 @@ def main(
                 stdout.write(done.text + "\n")
                 stdout.flush()
                 end = Turn.timer_done(
-                    time=datetime.now(UTC).isoformat(), reply=done.text, step=session.step, timer_step=timer.step
+                    time=datetime.now(UTC).isoformat(),
+                    recipe=recipe.title,
+                    reply=done.text,
+                    step=session.step,
+                    timer_step=timer.step,
                 )
                 if not write(end):
                     return 2
@@ -90,6 +94,7 @@ def main(
             ended = time.perf_counter_ns()
             turn = Turn(
                 time=datetime.now(UTC).isoformat(),
+                recipe=recipe.title,
                 input=said,
                 action=reply.action,
                 reply=reply.text,

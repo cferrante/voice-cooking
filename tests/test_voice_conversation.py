@@ -115,6 +115,7 @@ def test_amounts_are_spoken_in_words_while_the_page_and_the_log_keep_the_recipes
         "The ingredient list says: one third of a cup milk.",
     ]
     assert talk.view()["step_text"] == "Step 1 of 1: Rest it for 2-3 minutes."
+    assert [turn.recipe for turn in turns] == [recipe.title]  # step 008, AC 18
     assert [turn.reply for turn in turns] == ["The ingredient list says: 1/3 cup milk."]
 
 

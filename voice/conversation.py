@@ -126,11 +126,12 @@ class Conversation:
                 yield chunk
         finally:
             if timer is not None and done is not None:  # once, before the cook's own line
-                self._write_turn(Turn.timer_done(time=self._now(), reply=done.text, step=before, timer_step=timer.step))
+                self._write_turn(self._timer_line(done.text, before, timer.step))
             ended = self._clock()
             self._write_turn(
                 Turn(
                     time=self._now(),
+                    recipe=self.session.recipe.title,
                     input=transcript,
                     action="unknown" if reply is None else reply.action,
                     reply=reply.text if reply is not None and told else "",
@@ -165,9 +166,11 @@ class Conversation:
             yield Said(done.text)
             yield from self._spoken(done.text)
         finally:
-            self._write_turn(
-                Turn.timer_done(time=self._now(), reply=done.text, step=self.session.step, timer_step=timer.step)
-            )
+            self._write_turn(self._timer_line(done.text, self.session.step, timer.step))
+
+    def _timer_line(self, reply: str, step: int, timer_step: int) -> Turn:
+        title = self.session.recipe.title
+        return Turn.timer_done(time=self._now(), recipe=title, reply=reply, step=step, timer_step=timer_step)
 
     def view(self) -> dict[str, Any]:
         """What the step page shows: the current step, and the timer with the step it came from.

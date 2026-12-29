@@ -11,6 +11,7 @@ as unset. Times ending `_us` are in microseconds.
 | Field | On | Holds |
 |---|---|---|
 | `time` | Every line | When the turn ended: the date, the time and its difference from UTC (RFC 3339) |
+| `recipe` | Every line | The recipe's title. The link to a recipe shared in Mealie is never here, because anyone who has it can read the recipe |
 | `input` | Every line | What the cook typed, or what speech-to-text heard; empty on a timer line |
 | `action` | Every line | What the session did, such as `next`. `not_found` is a "how much" of something not listed, `not_understood` any other question it can't answer, and `unknown` anything else |
 | `reply` | Every line | What the cook was told; empty when nothing was said, as for a waiting reply that was dropped |

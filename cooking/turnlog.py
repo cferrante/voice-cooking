@@ -9,6 +9,7 @@ SOURCES = ("text", "voice", "timer")
 @dataclass(frozen=True)
 class Turn:
     time: str  # when the turn ended, RFC 3339 with offset
+    recipe: str  # the recipe's title, never the link it came from: that gives access to it
     input: str  # what the cook said, as received
     action: str  # what the session did
     reply: str  # what the cook was told
@@ -22,10 +23,10 @@ class Turn:
     timer_step: int | None = None  # timer only: the step the timer came from
 
     @classmethod
-    def timer_done(cls, *, time: str, reply: str, step: int, timer_step: int) -> Turn:
+    def timer_done(cls, *, time: str, recipe: str, reply: str, step: int, timer_step: int) -> Turn:
         """The line for a timer's end: the cook said nothing, so nothing was matched or timed.
         `step` is where the cook is; `timer_step` is where the timer came from."""
-        return cls(time, "", "timer_done", reply, step, step, None, None, source="timer", timer_step=timer_step)
+        return cls(time, recipe, "", "timer_done", reply, step, step, None, None, source="timer", timer_step=timer_step)
 
     def __post_init__(self) -> None:
         if self.source not in SOURCES:
