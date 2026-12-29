@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from cooking.aloud import aloud
 from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import UNANSWERED, Session
 from cooking.turnlog import Turn
@@ -180,6 +181,7 @@ class Conversation:
         return {"step": step, "total": self.session.total, "step_text": self.session.current(), "timer": timer}
 
     def _spoken(self, text: str) -> Iterator[Speak]:
+        """`text` said aloud, its amounts in words; the page and the log are given `text` itself."""
         rate = self._synthesizer.sample_rate
-        for pcm in self._synthesizer.synthesize(text):
+        for pcm in self._synthesizer.synthesize(aloud(text)):
             yield Speak(pcm, rate)

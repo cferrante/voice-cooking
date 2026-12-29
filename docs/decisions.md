@@ -96,3 +96,4 @@ Every record in number order, including those superseded.
 | 037 | An ingredient is found by whole words in its line, and every match is read out | Accepted | [037](decisions/037-ingredients-found-in-their-lines.md) |
 | 038 | Quantity questions are accepted in ten fixed forms | Accepted | [038](decisions/038-quantity-questions-in-fixed-forms.md) |
 | 039 | The recipe's ingredients are a hint to the speech model | Accepted | [039](decisions/039-ingredient-names-as-speech-hint.md) |
+| 040 | Amounts are spoken in words, and never rounded | Accepted | [040](decisions/040-amounts-spoken-in-words.md) |

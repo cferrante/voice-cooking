@@ -114,3 +114,4 @@ question about the quantity of any of its ingredients is heard, and answered wit
 | An ingredient is found by whole words in its line, and every match is read out | [037](../../decisions/037-ingredients-found-in-their-lines.md) |
 | Quantity questions are accepted in ten fixed forms. | [038](../../decisions/038-quantity-questions-in-fixed-forms.md) |
 | The recipe's ingredients are a hint to the speech model | [039](../../decisions/039-ingredient-names-as-speech-hint.md) |
+| Amounts are spoken in words, and never rounded | [040](../../decisions/040-amounts-spoken-in-words.md) |

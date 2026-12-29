@@ -2,12 +2,12 @@
 answered through `respond` once, spoken, and logged as a voice turn. Pure: stand-in speech, a
 fake clock, no Pipecat, no model (AC 2, AC 3, AC 5, AC 6)."""
 
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
 
 import pytest
 
 from cooking.commands import respond
-from cooking.recipe import SCRAMBLED_EGGS
+from cooking.recipe import SCRAMBLED_EGGS, Ingredient, Recipe
 from cooking.session import Session
 from cooking.turnlog import Turn
 from tests.standins import StandInSynthesizer, StandInTranscriber
@@ -91,6 +91,31 @@ def test_a_voice_turn_is_logged_with_its_timings() -> None:  # AC 5
     assert turn.match_us == 10_000
     assert turn.reply_start_us == 40_000
     assert turn.turn_us is not None and turn.turn_us >= turn.reply_start_us
+
+
+class Voice(StandInSynthesizer):
+    """A stand-in that keeps the words it is given to speak."""
+
+    def __init__(self) -> None:
+        self.given: list[str] = []
+
+    def synthesize(self, text: str) -> Iterator[bytes]:
+        self.given.append(text)
+        return super().synthesize(text)
+
+
+def test_amounts_are_spoken_in_words_while_the_page_and_the_log_keep_the_recipes_text() -> None:  # step 008, AC 11
+    recipe = Recipe("1/2 loaf", (Ingredient("1/3 cup milk"),), ("Rest it for 2-3 minutes.",))
+    voice, turns = Voice(), list[Turn]()
+    talk = Conversation(StandInTranscriber("how much milk?"), voice, turns.append, clock_ns=Clock(), recipe=recipe)
+    shown = [e.text for e in [*talk.greeting(), *say(talk)] if isinstance(e, Said)]
+    assert shown == ["1/2 loaf. Step 1 of 1: Rest it for 2-3 minutes.", "The ingredient list says: 1/3 cup milk."]
+    assert voice.given == [
+        "half loaf. Step 1 of 1: Rest it for 2 to 3 minutes.",
+        "The ingredient list says: one third of a cup milk.",
+    ]
+    assert talk.view()["step_text"] == "Step 1 of 1: Rest it for 2-3 minutes."
+    assert [turn.reply for turn in turns] == ["The ingredient list says: 1/3 cup milk."]
 
 
 def test_silence_is_no_turn() -> None:  # AC 2
