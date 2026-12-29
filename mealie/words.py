@@ -76,4 +76,5 @@ def joined(parts: Iterable[str]) -> str:
 def _plain(block: str) -> str:
     block = _LINK.sub(lambda link: "" if link["image"] else link["text"], block)
     block = _ADDRESS.sub("", block)
-    return " ".join(_MARK.sub("", _ESCAPED.sub(r"\1", block)).split())
+    plain = " ".join(_MARK.sub("", _ESCAPED.sub(r"\1", block)).split())
+    return "".join(filter(str.isprintable, plain))  # no control characters, which could drive a terminal

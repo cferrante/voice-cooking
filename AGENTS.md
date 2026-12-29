@@ -8,7 +8,8 @@ How work is done here: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - `./cook`: installs what a session needs, after asking, and starts the voice agent; run again, it
   installs only what is missing or has changed. `./cook stop` stops it. `./cook --yes` doesn't ask.
-- `python3 -B -m cooking [--log PATH]`: a session in text mode on the built-in recipe; the
+- `python3 -B -m cooking [--log PATH] [--recipe LINK]`: a session in text mode, on a recipe shared
+  in Mealie or, with no link, the built-in one; the
   turn log goes to `--log`, else `TURN_LOG`, else `./turns.jsonl`.
 - `uv run --locked python -B -m voice start|status|stop`: the voice agent in the background,
   on `VOICE_PORT` (default 7890); its log is `.voice/agent.log`. `serve` is internal: `start`

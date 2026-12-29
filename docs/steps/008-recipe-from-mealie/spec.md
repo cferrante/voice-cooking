@@ -74,18 +74,21 @@ question about the quantity of any of its ingredients is heard, and answered wit
 
 ## When it goes wrong
 
-| Case | What the person sees | Criterion |
+When a recipe can't be read, the terminal shows why, and the assistant doesn't start.
+
+| Case | What the person sees or hears | Criterion |
 |---|---|---|
-| Mealie is off, or the address is wrong | That nothing answered at that address. If it starts with `localhost`, that such a link works only on the computer that runs Mealie | 20 |
-| The address is another server's | That it didn't answer as Mealie does | 20 |
-| The text isn't a link to a shared recipe: a name, or the recipe's own page | That it isn't, and how to make one in Mealie | 20 |
-| The link was cut short when it was copied | That it is incomplete, and to copy it again | 21 |
-| The link has expired, or never existed | That Mealie doesn't know it: it may have expired, so share the recipe again. Mealie gives one answer for both | 21 |
-| The recipe has no steps | That it has none, so there is nothing to follow | 21 |
-| The assistant already runs with another recipe | Which one, and to run `./cook stop` first | 23 |
-| Mealie stops during a session | Nothing: the recipe was read at the start | 4 |
-| The recipe is changed in Mealie during a session | Nothing: the change is read at the next start | None: a known limit |
-| An ingredient is still misheard | What was heard, on the page, and one of the two replies for a question it can't answer | 10 |
+| Mealie is off, or the address is wrong | "Nothing answered" at that address. For a `localhost` address, the message adds that the link works only on the computer that runs Mealie | 20 |
+| The address belongs to another server | The server answered, but not as Mealie does | 20 |
+| The computer doesn't trust the server's certificate, for example one made at home | The certificate isn't trusted, so the recipe wasn't read | 20 |
+| The text isn't a link to a shared recipe: a name, or the recipe's own page | The text isn't such a link, and how to make one in Mealie | 20 |
+| The link was cut short when it was copied | The link is incomplete, and the person should copy the whole link again | 21 |
+| The link has expired, or never existed | Mealie doesn't know the link. The link may have expired, so the person should share the recipe again. Mealie gives one answer for both cases | 21 |
+| The recipe has no steps | The recipe has no steps, so there is nothing to follow | 21 |
+| The assistant already runs with another recipe | The name of the recipe in use, and to run `./cook stop` first | 23 |
+| Mealie stops during a session | Nothing: the assistant read the recipe at the start | 4 |
+| The recipe is changed in Mealie during a session | Nothing: the assistant reads the change at the next start | None: a known limit |
+| An ingredient is still misheard | The page shows what was heard, and the assistant gives one of its two replies for a question it can't answer | 10 |
 
 ## Constraints
 

@@ -18,7 +18,7 @@ flowchart TB
   models[(Speech models)] -->|loaded| agent
   session -->|typed turns| log[(Turn log)]
   agent -->|voice turns| log
-  mealie[/Mealie, from the second milestone/]:::outside -.->|recipes| session
+  mealie[/Mealie/]:::outside -->|one recipe from shared link| session
   classDef outside stroke-dasharray: 5 5
 ```
 
@@ -31,8 +31,9 @@ command, moves through the recipe and replies; the agent speaks the reply back t
 Every turn is appended to the turn log: typed turns by text mode, spoken ones by the agent. The
 session also holds one timer, started by the cook and given the time by text mode or the agent; the
 agent announces its end and keeps the page's current step and time left in step with what the cook
-hears. The first milestone uses one recipe built into the program; Mealie supplies recipes, through
-its API, from the second.
+hears. With no link, a session uses the recipe built into the program. In text mode, it can
+use one from Mealie: the cook shares it there and gives the link, and the recipe is read once, through
+Mealie's API, before the session starts.
 
 ## Top ten
 

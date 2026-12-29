@@ -68,7 +68,9 @@ def test_core_imports_only_the_standard_library() -> None:  # AC 13, decision 00
         f"{path.name}: {name}"
         for path in sorted(CORE.glob("*.py"))
         for name in imported_modules(path.read_text())
-        if name not in sys.stdlib_module_names and name != "cooking"
+        if name not in sys.stdlib_module_names
+        and name != "cooking"
+        and not (name == "mealie" and path.name == "__main__.py")  # the edge reads the recipe, not the core
     }
     assert not outside, f"the session core imports outside the standard library: {sorted(outside)}"
 

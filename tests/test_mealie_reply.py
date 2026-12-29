@@ -98,6 +98,7 @@ def test_a_recipe_with_no_ingredients_is_a_recipe() -> None:  # AC 22
         ("Mix it.<script>alert(1)</script><!-- note -->", "Mix it."),
         ("Mix  it\t well.\r\n", "Mix it well."),
         ("Season with salt\\*.", "Season with salt."),
+        ("Mix\x1b[31m it\u200b.\x07", "Mix[31m it."),  # nothing that could drive a terminal
     ],
 )
 def test_only_the_words_of_a_step_are_kept(written: str, words: str) -> None:  # AC 12

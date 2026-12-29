@@ -1,7 +1,8 @@
 """Text mode: commands one per line on standard input, replies on standard output.
 
-Run: python3 -m cooking [--log PATH]. The turn log path is --log, else TURN_LOG, else
-./turns.jsonl (decision 008).
+Run: python3 -m cooking [--log PATH] [--recipe LINK]. The turn log path is --log, else TURN_LOG,
+else ./turns.jsonl (decision 008). LINK is a recipe shared in Mealie (decision 035); with none, the
+built-in recipe is used and Mealie isn't asked.
 """
 
 import argparse
@@ -17,6 +18,7 @@ from cooking.commands import respond
 from cooking.recipe import SCRAMBLED_EGGS
 from cooking.session import Session
 from cooking.turnlog import Turn
+from mealie import share
 
 DEFAULT_LOG = "turns.jsonl"
 
@@ -37,7 +39,15 @@ def main(
     is the monotonic clock the timer runs on (decision 025)."""
     parser = argparse.ArgumentParser(prog="python3 -m cooking", description="A cooking session in text mode.")
     parser.add_argument("--log", help=f"turn log file (default: TURN_LOG, else ./{DEFAULT_LOG})")
+    parser.add_argument(
+        "--recipe", metavar="LINK", help="a link made with Share in Mealie (default: the built-in recipe)"
+    )
     args = parser.parse_args(argv)
+    try:
+        recipe = SCRAMBLED_EGGS if args.recipe is None else share.read(args.recipe)
+    except share.CannotRead as e:
+        stderr.write(f"cooking: {e}\n")
+        return 2
     path = log_path(args.log, environ)
     try:
         # Held open for the whole session. A byte that isn't UTF-8 reaches here as a lone
@@ -46,7 +56,7 @@ def main(
     except OSError as e:
         stderr.write(f"cooking: can't write the turn log {path}: {e.strerror}\n")
         return 2
-    session = Session(SCRAMBLED_EGGS)
+    session = Session(recipe)
     stdout.write(session.start().text + "\n")
 
     def write(turn: Turn) -> bool:
