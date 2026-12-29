@@ -51,7 +51,7 @@ How the step is built, part by part, before any row.
 | 008.1 | This step's spec, plan and decision records, and its roadmap row | None: text only | The roadmap, decisions, link and wording checks pass | ✅ |
 | 008.2 | Small corrections, a commit each: plain words for the terms a newcomer meets; when to update mise (a security notice, or a fix or feature that is needed); a version can also be released between milestones | None: text only | The link and wording checks pass | ✅ |
 | 008.3 | Ingredients found in their lines: a name first, then every line that matches, with the new reply wording ([decision 037](../../decisions/037-ingredients-found-in-their-lines.md)) | `tests/test_questions.py` and `tests/test_session.py`: a line with no name, an exact name, two matches, no amount, part of a word, irregular plurals, and the background sentences (AC 5, 6, 7, 8, 10, 17) | Tests pass; breaks caught: only the first match given, part of a word accepted, every word of a line marking a question | ✅ |
-| 008.4 | The ten question forms | `tests/test_questions.py`: each form, for one ingredient that is weighed and one that is counted (AC 9) | Tests pass; breaks caught: one ending removed, any ending accepted | Not started |
+| 008.4 | The ten question forms | `tests/test_questions.py`: each form, for one ingredient that is weighed and one that is counted (AC 9) | Tests pass; breaks caught: one ending removed, any ending accepted | ✅ |
 | 008.5 | Amounts spoken as a person says them | A new test of the words: each kind of fraction, decimals, ranges, and text that must stay as it is, such as "350°F" and "12-inch". In `tests/test_voice_conversation.py`: the page and the log keep the recipe's text (AC 11) | Tests pass; one break caught for each; the sounds that Piper makes for each form are checked, and a person listens to five lines | Not started |
 | 008.6 | Mealie's reply turned into a recipe | A new test: lines only, with names, no ingredients, no steps, an empty step, section headings, Markdown, HTML and a link. The built-in eggs in Mealie's form give the same steps and replies as the built-in recipe (AC 3, 12, 22) | Tests pass; one break caught for each | Not started |
 | 008.7 | A shared link read from Mealie, first in text mode with `--recipe`, and the architecture diagram updated ([decision 035](../../decisions/035-recipe-from-shared-link.md)) | A new test with the stand-in server: each case of criteria 20 and 21, with its message, and a reply that never ends. `tests/test_text_mode.py`: a session from a link, and no request without one (AC 2, 20, 21) | Tests pass; breaks caught: no time limit, another host accepted, an unknown link read as an empty recipe | Not started |
@@ -84,6 +84,10 @@ problem was found goes in the commit body, not here.
 | 008.3 | Break: *only the first match given; part of a word accepted; every word of a line marking a question* | Each caught |
 | 008.3 | Break: *no exact name first; plurals that only add "s"; an amount word finding a line; words that needn't stand together; a listed ingredient said to be missing; words in brackets marking a question; accents kept* | Each caught |
 | 008.3 | Measured: two real recipes | 15 questions on each. Every reply was a line of the recipe, or that the ingredient wasn't found, and no listed ingredient was missed |
+| 008.4 | Failed first | 16 of the 20 cases for the ten forms, each with two ingredients: only "how much", alone or with "do I need", gave a line |
+| 008.4 | Failed first | 5 voice tests, before a sixth hung and ended the run: their example of a question with no answer, "How many eggs do I use?", now has one. The voice tests use "How long do I cook it for?" instead |
+| 008.4 | Passes | The other forms said by Piper and heard by Whisper reach the same answer |
+| 008.4 | Break: *one ending removed; any ending accepted; "how many" not accepted; "minutes" taken for an ingredient* | Each caught |
 
 ## Deviations
 
@@ -91,6 +95,7 @@ problem was found goes in the commit body, not here.
 |---|---|---|
 | 1 | 008.3: its tests are in a new file, `tests/test_ingredients.py` | They need recipes in Mealie's two forms, which the older tests don't |
 | 2 | 008.3: words that only give an amount or join others ("cup", "to taste", "optional") never name an ingredient, and accents are ignored | "How much cup?" would have read out a line, "How does it taste?" would have got a reply, and speech-to-text may write "jalapeno" |
+| 3 | 008.4: a voice test that could hang when it failed was fixed, in its own commit | It stopped the whole check for 8 minutes. It now fails within its 10-second limit |
 
 ## Review findings
 

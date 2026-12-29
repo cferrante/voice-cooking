@@ -13,7 +13,7 @@ from voice.conversation import Conversation
 from voice.pipeline import CookingProcessor  # Pipecat itself is imported only by voice.pipeline
 
 S = 1_000_000_000
-QUESTION = "How many eggs do I use?"
+QUESTION = "How long do I cook it for?"
 NOT_UNDERSTOOD = "I didn't understand that question."
 NOT_FOUND = "I didn't find that ingredient."
 

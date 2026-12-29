@@ -12,10 +12,10 @@ The assistant hears with Whisper, which turns speech into text, and speaks with 
 | Next | `next`, `next step` | The next step; on the last step, says so |
 | Back | `back`, `go back`, `previous` | The step before; on the first step, says so |
 | Repeat | `repeat`, `repeat that`, `again` | The current step again |
-| Quantity | `how much <ingredient>?`, `how much <ingredient> do I need` | The recipe's own line for a listed ingredient |
+| Quantity | `how much <ingredient>?` or `how many <ingredient>?`, alone or ending in `do I need`, `do I use`, `do I add` or `do I put in` | The recipe's own line for a listed ingredient, or each line that matches |
 | Timer | `start the timer`, `set a timer` | Starts the one timer for the current step, as long as the step says; a range times its shorter end. On a step with no time, or while a timer runs, says so |
 | A question it can't answer | `how much flour?`, when the recipe lists no flour | "I didn't find that ingredient." |
-| | `how many eggs do I use?`, `how much butter do I put in?` | "I didn't understand that question." |
+| | `how long do I cook it for?`, `how much butter goes in?` | "I didn't understand that question." |
 | Anything else | | "I can't do that yet." By voice, silence |
 
 A question is a sentence, or part of one, that starts with a word such as "how", "what", "can" or "is", and
@@ -53,7 +53,7 @@ Its replies keep to these rules:
 | Rule | Example |
 |---|---|
 | Answers come only from the recipe, quoting the line used | "How much butter?" gets "The ingredient list says: 2 tablespoons butter." |
-| It says only what it knows, and doesn't guess | "How much butter do I put in?" gets "I didn't understand that question.", since butter is in the recipe |
+| It says only what it knows, and doesn't guess | "How much butter goes in?" gets "I didn't understand that question.", since butter is in the recipe |
 | Code changes the session, never a model | One "next" moves exactly one step |
 
 ## If you aren't heard

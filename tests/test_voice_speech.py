@@ -25,6 +25,15 @@ FORMS = [
     ("how much butter?", "how_much"),
     ("how much milk do I need?", "how_much"),
     ("how much pepper?", "how_much"),
+    # Step 008, AC 9: the other forms of decision 038.
+    ("how much salt do I use?", "how_much"),
+    ("how much milk do I add?", "how_much"),
+    ("how much salt do I put in?", "how_much"),
+    ("how many eggs?", "how_much"),
+    ("how many eggs do I need?", "how_much"),
+    ("how many eggs do I use?", "how_much"),
+    ("how many eggs do I add?", "how_much"),
+    ("how many eggs do I put in?", "how_much"),
     ("how much flour?", "not_found"),
     # Step 003, decision 024: step 2 gives no time, so a timer form understood says so.
     ("start the timer", "timer_none"),

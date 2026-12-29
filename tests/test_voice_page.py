@@ -84,7 +84,7 @@ def test_an_ended_timer_shows_done_until_another_starts() -> None:  # AC 8
     ("heard", "kind", "replies"),
     [
         ("Next.", "command", [STEP_2]),
-        ("How many eggs do I use?", "question", ["I didn't understand that question."]),
+        ("How long do I cook it for?", "question", ["I didn't understand that question."]),
         ("How much flour?", "question", ["I didn't find that ingredient."]),
         ("How much does it cost?", "other", []),
     ],

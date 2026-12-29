@@ -15,9 +15,12 @@ _PHRASES = {
     "timer": ("start the timer", "set a timer"),
 }
 _ACTIONS = {phrase: action for action, phrases in _PHRASES.items() for phrase in phrases}
-_HOW_MUCH = re.compile(r"how much (?P<name>.+?)(?: do i need)?")
-# "How much do I put in?", "How much longer?": the word after "how much" shows no ingredient is named.
-_NOTHING_NAMED = re.compile(r"(?:longer|time|do|does|did|should|can|could|would|will|is|are|was)\b")
+# The ten forms of decision 038. Any other ending may ask what the recipe can't say: "how much butter is left".
+_HOW_MUCH = re.compile(r"how (?:much|many) (?P<name>.+?)(?: do i (?:need|use|add|put in))?")
+# "How much do I put in?", "How many minutes?": the word after "how much" shows no ingredient is named.
+_NOTHING_NAMED = re.compile(
+    r"(?:longer|times?|seconds?|minutes?|hours?|steps?|do|does|did|should|can|could|would|will|is|are|was)\b"
+)
 _QUESTION_WORD = re.compile(r"(?:how|what|when|which|who|where|why|can|do|should|is)\b")
 _THE_COOK = re.compile(r"\bi\b")
 # Speech-to-text joins background speech and the cook's words with a full stop or a comma alike.

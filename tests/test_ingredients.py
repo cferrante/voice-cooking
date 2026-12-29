@@ -1,4 +1,4 @@
-"""How an ingredient is found, and what the reply says: AC 5-8, 10 and 17 of step 008 (decision 037)."""
+"""How an ingredient is found, and what the reply says: AC 5-10 and 17 of step 008 (decisions 037 and 038)."""
 
 import pytest
 
@@ -54,6 +54,36 @@ def test_an_exact_name_comes_before_a_line_that_mentions_it() -> None:  # AC 6
 def test_with_names_the_rest_of_a_line_is_still_searched() -> None:  # AC 6
     assert ask(WITH_NAMES, "How much pepper?").source == "salt and pepper to taste"
     assert ask(WITH_NAMES, "How much mushrooms?").source == "2 cups mushroom sliced"
+
+
+@pytest.mark.parametrize("ending", ["", " do I need", " do I use", " do I add", " do I put in"])
+@pytest.mark.parametrize("opening", ["How much", "How many"])
+@pytest.mark.parametrize(("asked", "line"), [("olive oil", "2 tablespoons olive oil"), ("bay leaves", "3 bay leaves")])
+def test_each_of_the_ten_forms_gets_the_line(opening: str, asked: str, ending: str, line: str) -> None:  # AC 9
+    assert ask(LINES_ONLY, f"{opening} {asked}{ending}?").source == line
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        *("How much rice is left in the fridge?", "How much rice do I like?", "How much rice do I need to buy?"),
+        *("How much rice do you use?", "What amount of rice do I need?"),
+    ],
+)
+def test_no_other_form_gets_a_line(said: str) -> None:  # AC 9, decision 038
+    # The recipe can't answer these, so a line read out would be a wrong answer.
+    assert ask(LINES_ONLY, said).action == "not_understood"
+
+
+@pytest.mark.parametrize(
+    ("said", "action"),
+    [
+        *(("How many people?", "not_found"), ("How many people are coming tonight?", "unknown")),
+        *(("How many minutes do I cook it?", "not_understood"), ("How many steps?", "unknown")),
+    ],
+)
+def test_a_how_many_that_names_no_ingredient_gets_no_line(said: str, action: str) -> None:  # AC 9, decision 038
+    assert ask(LINES_ONLY, said).action == action
 
 
 @pytest.mark.parametrize("asked", ["onion", "onions"])

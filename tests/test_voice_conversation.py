@@ -142,7 +142,7 @@ def test_speech_with_no_command_is_heard_logged_unknown_and_not_answered() -> No
 @pytest.mark.parametrize(
     ("heard", "action", "reply"),
     [
-        ("How many eggs do I use?", "not_understood", "I didn't understand that question."),
+        ("How long do I cook it for?", "not_understood", "I didn't understand that question."),
         ("How much flour?", "not_found", "I didn't find that ingredient."),
     ],
 )

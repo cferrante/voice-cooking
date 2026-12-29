@@ -62,7 +62,7 @@ BACKGROUND = {
 
 
 def answered(said: str) -> bool:
-    return respond(Session(SCRAMBLED_EGGS), said, now_ns=0).action in ("not_understood", "not_found")
+    return respond(Session(SCRAMBLED_EGGS), said, now_ns=0).action != "unknown"
 
 
 @pytest.mark.parametrize(("said", "expected"), [*COOK.items(), *BACKGROUND.items()])
@@ -78,7 +78,7 @@ def test_the_totals_are_the_ones_in_decision_028() -> None:  # AC 5
 @pytest.mark.parametrize(
     "said",
     [
-        *("How many eggs do I use?", "How long do I cook it for?", "How much butter do I put in?"),
+        *("How many eggs go in?", "How long do I cook it for?", "How much butter goes in?"),
         *("how much do I need?", "WHERE DO I PUT THE CHIVES", "Okay, how long do I cook it for?"),
         *("What if I'm out of milk?", "Is the black pepper ground?"),
     ],

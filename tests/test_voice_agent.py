@@ -280,7 +280,7 @@ def test_a_question_said_over_a_reply_is_answered_after_it(
         heard = Listening(ws)
         heard.wait_for("reply")  # the recipe's start, several seconds long, now playing
         time.sleep(1.0)
-        heard.say(spoken("How many eggs do I use?", piper) + b"\x00\x00" * SAMPLE_RATE)
+        heard.say(spoken("How long do I cook it for?", piper) + b"\x00\x00" * SAMPLE_RATE)
         assert heard.wait_for("heard", timeout=30)["kind"] == "question"
         assert heard.wait_for("reply", count=2, timeout=30)["text"] == "I didn't understand that question."
         time.sleep(1.0)  # for its audio to arrive

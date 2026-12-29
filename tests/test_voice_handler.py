@@ -80,8 +80,8 @@ def test_a_how_much_that_is_not_about_an_ingredient_gets_no_reply() -> None:  # 
 @pytest.mark.parametrize(
     ("heard", "action"),
     [
-        ("How many eggs do I use?", "not_understood"),
-        ("How much butter do I put in?", "not_understood"),
+        ("How many eggs go in?", "not_understood"),
+        ("How much butter goes in?", "not_understood"),
         ("How much flour?", "not_found"),
         ("Good night. How long do I cook it for?", "not_understood"),
         ("How do I stir it? How much flour?", "not_found"),  # the last question
@@ -96,7 +96,7 @@ def test_a_question_the_rules_cannot_answer_is_told_so(heard: str, action: str) 
 
 @pytest.mark.parametrize(
     "heard",
-    ["Next. How much flour?", "How much flour? Next.", "How do I stir it, next.", "Next. How many eggs do I use?"],
+    ["Next. How much flour?", "How much flour? Next.", "How do I stir it, next.", "Next. How many eggs go in?"],
 )
 def test_a_command_wins_over_a_question(heard: str) -> None:  # AC 4
     session, counting = started(), CountingRespond()

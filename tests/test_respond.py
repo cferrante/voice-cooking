@@ -94,7 +94,7 @@ def test_a_name_that_is_not_listed_is_not_found(session: Session, asked: str) ->
 
 @pytest.mark.parametrize(
     "asked",
-    ["butter do I put in", "eggs do I use", "egg whites", "black pepper goes in", "milks and honey", "peanut butter"],
+    ["butter can I put in", "eggs are left", "egg whites", "black pepper goes in", "milks and honey", "peanut butter"],
 )
 def test_a_listed_name_in_another_form_is_not_understood(session: Session, asked: str) -> None:  # AC 3
     # The recipe does hold the ingredient, so the cook is never told that it wasn't found.
