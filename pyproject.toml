@@ -1,6 +1,6 @@
 [project]
 name = "voice-cooking"
-version = "0.2.0"
+version = "0.3.0"
 description = "A hands-free voice cooking assistant that guides a cook through a Mealie recipe, answering only from the recipe."
 requires-python = ">=3.14,<3.15"
 # The session core (cooking/) uses the standard library only (decisions 003 and 006). The voice

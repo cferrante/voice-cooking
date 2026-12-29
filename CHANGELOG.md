@@ -10,6 +10,10 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+The assistant follows any recipe that a cook shares from Mealie. Still one cook, one recipe and one timer at a time.
+
 ### Added
 
 - **Recipes:** `./cook "<link>"` starts the assistant on any recipe shared from Mealie. `--recipe "<link>"` does the same in
