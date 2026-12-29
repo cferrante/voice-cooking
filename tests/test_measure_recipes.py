@@ -52,6 +52,10 @@ def test_a_recipe_with_no_fault() -> None:  # AC 26
         (["1 cup oil"], ["Bake 1 hour 20 minutes.", "Rest 10 mins."], {"untimed": 2}),
         (["1 cup oil"], ["Fry for 5 minutes.", "Add the second layer.", "Serve."], {}),
         (["1 cup oil"], ["Blend for a few seconds."], {"untimed": 1}),
+        (["1 cup oil"], ["Simmer for 2 1/2 to 3 hours."], {"untimed": 1}),
+        # The number is said, and the unit after it isn't.
+        (["1/2 T sugar", "1 1/2 T honey", "1/2 c milk", "1/3 c oil"], ["Mix."], {"unsaid": 4}),
+        (["1/2in ginger", "1/3rd cup milk", "oil £2.50"], ["Mix."], {"unsaid": 3}),
         # An ingredient that can't be asked for.
         (["1 cup"], ["Mix."], {"own_line": 0}),
         (["1 cup oil", "2 cans"], ["Mix."], {"own_line": 1}),

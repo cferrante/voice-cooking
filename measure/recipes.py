@@ -19,7 +19,8 @@ from measure.from_recipe import from_recipe
 # ("dollar two point five seven"), or a number with a short unit, such as "2 c" or "2 T". A decimal is
 # said as a person would: "1 point 8 kilograms".
 _UNSAID = re.compile(
-    r"[¼-¾⅐-⅞⁰-₉⁄$]|\d\s*/\s*\d|\d\s*[-–—]\s*\d|\d\s*(?!(?:st|nd|rd|th|[fx])\b)[b-df-hj-np-tv-z]{1,4}\b",
+    r"[¼-¾⅐-⅞⁰-₉⁄$£€]|\d\s*/\s*\d|\d\s*[-–—]\s*\d|(?:\d|\b(?:half|thirds?|quarters?|fifths?|sixths?|eighths?|tenths?|sixteenths?)\b)"
+    r"\s*(?!(?:st|nd|rd|th|[fx])\b)[b-df-hj-np-tv-z]{1,4}\b",
     re.IGNORECASE,
 )
 # "The second layer" gives no time, so "second" counts only after a number.

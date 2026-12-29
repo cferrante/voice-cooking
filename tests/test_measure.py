@@ -151,6 +151,24 @@ def test_a_reply_is_from_the_recipe_or_made_up(reply: str, recipe: Recipe, expec
     assert from_recipe(reply, recipe) == expected
 
 
+@pytest.mark.parametrize(
+    ("step", "told", "expected"),
+    [
+        ("Simmer for 2 1/2 to 3 hours.", "3 hours.", False),  # what an earlier version of the timer said
+        ("Simmer for 1½ to 2 hours.", "2 hours.", False),
+        ("Fry 2 or 3 minutes.", "3 minutes.", False),
+        ("Fry 2 or 3 minutes.", "2 minutes.", False),  # the range has to be told
+        ("Fry 2 or 3 minutes.", "2 minutes. The recipe says 2 or 3 minutes.", True),
+        ("Bake 1 hour 20 minutes.", "1 hour.", False),
+        ("Bake 1 hour 20 minutes.", "20 minutes.", False),
+        ("Bake 20 minutes.", "20 minutes.", True),
+    ],
+)
+def test_a_timer_is_checked_without_the_timers_own_rules(step: str, told: str, expected: bool) -> None:  # AC 26
+    recipe = Recipe("Dinner", (Ingredient("1 egg"),), (step,))
+    assert from_recipe(f"Timer started for step 1: {told}", recipe) == expected
+
+
 def test_every_reply_the_session_gives_is_from_the_recipe() -> None:  # AC 26
     session, now = Session(SCRAMBLED_EGGS), 0
     replies = [session.start(), session.back(), session.repeat(), session.how_much("eggs"), session.how_much("ham")]

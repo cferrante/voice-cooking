@@ -1,13 +1,25 @@
 """Whether a reply says only what the recipe does: the "Made-up answers" of docs/results.md."""
 
 import re
+from collections.abc import Iterator
+from fractions import Fraction
+from itertools import pairwise
+from unicodedata import normalize
 
 from cooking.commands import UNKNOWN_REPLY
 from cooking.recipe import Recipe
 from cooking.session import NO_TIME_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY
-from cooking.timer import length_in, spoken
+from cooking.timer import spoken
 
 _CLAIMS_NOTHING = ("", UNKNOWN_REPLY, NO_TIME_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY)
+# Each time a step gives, with the shorter end of a range. `cooking.timer` reads fewer forms, and has its
+# own rules: a time that only this one reads gets no timer, which the recipe check counts by itself.
+_NUMBER = r"\d+\s*[¼-¾⅐-⅞]|\d+\s+\d+/\d+|\d+/\d+|\d*\.\d+|\d+|[¼-¾⅐-⅞]"
+_TIME = re.compile(
+    rf"(?<![\d./])(?P<low>{_NUMBER})(?:\s*(?:to|or|and|[-–—])\s*(?P<high>{_NUMBER}))?\s+(?P<unit>second|minute|hour)s?\b",
+    re.IGNORECASE,
+)
+_SECONDS = {"second": 1, "minute": 60, "hour": 3600}
 _LINES = re.compile(r"The ingredient list says: (.+)\.", re.DOTALL)
 
 
@@ -37,12 +49,35 @@ def _are_lines(said: str, lines: list[str]) -> bool:
 
 
 def _is_timer(reply: str, number: int, step: str) -> bool:
-    length = length_in(step)
-    if length is None:
-        return False
-    told = spoken(length.seconds)
-    recipes = "" if told == length.said else f" The recipe says {length.said}."
+    return any(_tells(reply, number, seconds, said) for seconds, said in _times(step))
+
+
+def _tells(reply: str, number: int, seconds: int, said: str) -> bool:
+    told = spoken(seconds)
+    recipes = "" if told == said else f" The recipe says {said}."
     if reply in (f"Timer started for step {number}: {told}.{recipes}", f"The step {number} timer is done.{recipes}"):
         return True
     running = re.fullmatch(rf"The step {number} timer is already running: (.+) left\.", reply)
-    return running is not None and any(running[1] == spoken(left) for left in range(length.seconds + 1))
+    return running is not None and any(running[1] == spoken(left) for left in range(seconds + 1))
+
+
+def _times(step: str) -> Iterator[tuple[int, str]]:
+    """The seconds and the words of each time in `step`. "1 hour 20 minutes" is one time in two parts, and
+    neither part alone is the recipe's."""
+    parts_joined = re.compile(r"\s*,?\s*(?:and\s+)?")
+    found = list(_TIME.finditer(step))
+    in_parts = {
+        end
+        for a, b in pairwise(found)
+        if parts_joined.fullmatch(step, a.end(), b.start())
+        for end in (a.end(), b.end())
+    }
+    for time in found:
+        if time.end() not in in_parts:
+            shorter = min(_worth(n) for n in (time["low"], time["high"]) if n)
+            yield int(shorter * _SECONDS[time["unit"].lower()]), time[0]
+
+
+def _worth(number: str) -> Fraction:
+    plain = normalize("NFKC", re.sub(r"(?<=\d)(?=[¼-¾⅐-⅞])", " ", number)).replace("⁄", "/")
+    return sum(map(Fraction, plain.split()), Fraction(0))
