@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 CORE = ROOT / "cooking"
 # Where the repo's own Python lives; tests are held to the boundaries too.
-OWN_CODE = ("cooking", "voice", "tests")
+OWN_CODE = ("cooking", "mealie", "voice", "tests")
 
 # Each outside library the agent uses, by the module it is imported as, and the one module
 # allowed to import it (decisions 017 and 018).
@@ -71,6 +71,18 @@ def test_core_imports_only_the_standard_library() -> None:  # AC 13, decision 00
         if name not in sys.stdlib_module_names and name != "cooking"
     }
     assert not outside, f"the session core imports outside the standard library: {sorted(outside)}"
+
+
+def test_reading_mealie_needs_no_package() -> None:  # step 008, decision 035
+    files = sorted((ROOT / "mealie").glob("*.py"))
+    assert files
+    outside = {
+        f"{path.name}: {name}"
+        for path in files
+        for name in imported_modules(path.read_text())
+        if name not in sys.stdlib_module_names and name not in ("cooking", "mealie")
+    }
+    assert not outside, f"mealie/ imports outside the standard library: {sorted(outside)}"
 
 
 def test_each_voice_library_is_imported_by_its_adapter_only() -> None:  # AC 13

@@ -34,6 +34,8 @@ How the step is built, part by part, before any row.
 | Plurals that don't just add "s": "bay leaves" for "bay leaf", "cherries" for "cherry" | 008.3 |
 | In a Mealie recipe, an ingredient's amount of 0 means that no amount was given | 008.3, 008.6: only the line is used, never the number |
 | A cooking step in a Mealie recipe can hold Markdown, HTML or several lines, whose symbols would be read aloud | 008.6: only the words are kept |
+| Mealie copies any Markdown or HTML in an ingredient into its `display` text | 008.6: ingredient lines and names are cleaned like steps |
+| A step in Mealie also has a `summary`, and its code doesn't say what it is for | 008.8: checked in a real recipe. Until then it isn't spoken |
 | The shared link opens a web page, not the recipe's data | 008.7: the ID at the end of the link is used to ask Mealie's API, at `/api/recipes/shared/<ID>` |
 | A server that answers slowly, or without end, can hold up the start | 008.7: 10 seconds for the whole reply, and a limit on its size |
 | A company's proxy setting would send even a `localhost` address away | 008.7: a [loopback address](../../glossary.md#loopback-address) is asked directly |
@@ -54,7 +56,7 @@ How the step is built, part by part, before any row.
 | 008.4 | The ten question forms | `tests/test_questions.py`: each form, for one ingredient that is weighed and one that is counted (AC 9) | Tests pass; breaks caught: one ending removed, any ending accepted | ✅ |
 | 008.5 | Amounts spoken as a person says them ([decision 040](../../decisions/040-amounts-spoken-in-words.md)) | A new test of the words: each kind of fraction, decimals, ranges, and text that must stay as it is, such as "350°F" and "12-inch". In `tests/test_voice_conversation.py`: the page and the log keep the recipe's text (AC 11) | Tests pass; one break caught for each; the sounds that Piper makes for each form are checked, and a person listens to five lines | ✅ |
 | 008.17 | Short units spoken in full, and a page that lists every kind of amount and unit ([decision 040](../../decisions/040-amounts-spoken-in-words.md)) | `tests/test_aloud.py`: each short unit, singular and plural, after each kind of amount, and text that must stay as it is. Each example on [spoken amounts](../../spoken-amounts.md) is what the program says (AC 11) | Tests pass; breaks caught; Piper makes the same sounds for each short unit as for the whole word | ✅ |
-| 008.6 | Mealie's reply turned into a recipe | A new test: lines only, with names, no ingredients, no steps, an empty step, section headings, Markdown, HTML and a link. The built-in eggs in Mealie's form give the same steps and replies as the built-in recipe (AC 3, 12, 22) | Tests pass; one break caught for each | Not started |
+| 008.6 | Mealie's reply turned into a recipe | A new test: lines only, with names, no ingredients, no steps, an empty step, section headings, Markdown, HTML and a link. The built-in eggs in Mealie's form give the same steps and replies as the built-in recipe (AC 3, 12, 22) | Tests pass; one break caught for each | ✅ |
 | 008.7 | A shared link read from Mealie, first in text mode with `--recipe`, and the architecture diagram updated ([decision 035](../../decisions/035-recipe-from-shared-link.md)) | A new test with the stand-in server: each case of criteria 20 and 21, with its message, and a reply that never ends. `tests/test_text_mode.py`: a session from a link, and no request without one (AC 2, 20, 21) | Tests pass; breaks caught: no time limit, another host accepted, an unknown link read as an empty recipe | Not started |
 | 008.8 | `./cook "<link>"` and `python -m voice start "<link>"`, and the text under the diagram updated ([decision 036](../../decisions/036-recipe-read-once-at-start.md)) | `tests/test_voice_control.py` and `scripts/cook_test.sh`: it starts with the recipe; every question works with the server stopped; nothing is started after a failure; another recipe is refused while one runs; the link is in no file, log or agent command line (AC 1, 2, 4, 18, 20, 21, 23) | Tests pass; one break caught for each; run for real with a private recipe in Mealie | Not started |
 | 008.9 | Each line of the turn log names the recipe | `tests/test_turnlog.py`: typed, spoken and timer lines hold the title, and none holds the link (AC 18) | Tests pass; one break caught | Not started |
@@ -101,6 +103,12 @@ problem was found goes in the commit body, not here.
 | 008.17 | Break: *short units left alone; no number needed; the start of a longer word taken for a unit; always plural; never plural; "a 2-pounds roast"; "a 14 ounces can"; the point of "tsp." kept; the point that ends a sentence dropped; units read after amounts; "1,000" not read as a number* | Each caught |
 | 008.17 | Break: *a unit in the code but not on the page; a unit on the page but not in the code; an example that isn't what is said* | Each caught |
 | 008.17 | Measured: the sounds that Piper makes | On 2026-12-29, each of the 19 short units listed that day sounded the same as its whole word |
+| 008.6 | Failed first | All 50 cases, with a function that gave an empty recipe |
+| 008.6 | Failed first | A heading that isn't text stopped it with the wrong error, found by reading the code again |
+| 008.6 | Failed first | 4 of 10 long, messy steps took more than 0.5 s. One of 90,000 characters took 30 s, found by trying long texts, and now takes 0.01 s |
+| 008.6 | Passes | 896,477 random texts, with no error |
+| 008.6 | Passes | The field names match Mealie's code for v3.32.0, read 2026-12-29. A real recipe is read in 008.8 |
+| 008.6 | Break: *each kind of mark, link, web address, list, heading and page rule kept; marks inside a word lost; no stop between list items; HTML run together; a script's text said; symbols or empty lines kept in ingredients; names lost; an empty step counted; a heading lost, or said before every step; no steps, or another reply, accepted* | Each caught |
 
 ## Deviations
 
