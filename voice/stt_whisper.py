@@ -6,6 +6,7 @@ four pinned files are linked into a temporary folder for the load, with local fi
 """
 
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -32,7 +33,18 @@ class WhisperTranscriber:
         """The model that make setup installed from its pins."""
         return cls({name: models.installed(tool, name) for tool, name in models.WHISPER_FILES})
 
-    def transcribe(self, pcm: bytes) -> str:
+    def _hint(self, names: Sequence[str]) -> str:
+        """The names as one hint, with whole names left out once it is full: faster-whisper would cut
+        it in the middle of one, and say nothing."""
+        most = self._model.max_length // 2 - 1  # tokens, as faster-whisper counts them
+        hint = ""
+        for name in names:
+            longer = f"{hint}, {name}" if hint else name
+            if len(self._model.hf_tokenizer.encode(f" {longer}", add_special_tokens=False).ids) <= most:
+                hint = longer
+        return hint
+
+    def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
         audio = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
         segments, _ = self._model.transcribe(
             audio,
@@ -40,5 +52,6 @@ class WhisperTranscriber:
             beam_size=5,
             condition_on_previous_text=False,
             without_timestamps=True,
+            hotwords=self._hint(names) or None,
         )
         return " ".join(s.text.strip() for s in segments if s.no_speech_prob < NO_SPEECH).strip()

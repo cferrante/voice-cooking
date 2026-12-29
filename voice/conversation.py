@@ -67,6 +67,7 @@ class Conversation:
         self.session = Session(recipe)
         self._transcriber, self._synthesizer = transcriber, synthesizer
         self._write_turn, self._clock, self._now = write_turn, clock_ns, now
+        self._names = recipe.names()  # what the cook may ask about
         self._utterance = Utterance()
         self._done_step: int | None = None  # the step of the timer that ended last, for the page
 
@@ -94,7 +95,7 @@ class Conversation:
         if not pcm:
             return
         hearing = self._clock()
-        transcript = self._transcriber.transcribe(pcm)
+        transcript = self._transcriber.transcribe(pcm, self._names)
         heard = self._clock()
         if not transcript.strip():
             return

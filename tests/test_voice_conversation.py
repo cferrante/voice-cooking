@@ -2,7 +2,7 @@
 answered through `respond` once, spoken, and logged as a voice turn. Pure: stand-in speech, a
 fake clock, no Pipecat, no model (AC 2, AC 3, AC 5, AC 6)."""
 
-from collections.abc import Generator, Iterator
+from collections.abc import Generator, Iterator, Sequence
 
 import pytest
 
@@ -196,7 +196,7 @@ class Recording(StandInTranscriber):
         super().__init__("next")
         self.utterances: list[bytes] = []
 
-    def transcribe(self, pcm: bytes) -> str:
+    def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
         self.utterances.append(pcm)
         return super().transcribe(pcm)
 

@@ -4,7 +4,7 @@ speech and a detector told to take any sound for speech."""
 
 import asyncio
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -168,7 +168,7 @@ class SlowTranscriber(StandInTranscriber):
         super().__init__("Lovely weather.")
         self.began = self.ended = 0.0
 
-    def transcribe(self, pcm: bytes) -> str:
+    def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
         self.began = time.monotonic()
         time.sleep(1.5)
         self.ended = time.monotonic()

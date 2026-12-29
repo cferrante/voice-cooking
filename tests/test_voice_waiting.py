@@ -2,7 +2,7 @@
 and a clock the test sets, so nothing here waits for real audio to play."""
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 import pytest
@@ -24,7 +24,7 @@ class Hears:
     def __init__(self) -> None:
         self.texts: list[str] = []
 
-    def transcribe(self, pcm: bytes) -> str:
+    def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
         return self.texts.pop(0) if pcm else ""
 
 

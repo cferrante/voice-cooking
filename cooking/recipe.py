@@ -78,6 +78,13 @@ class Recipe:
     steps: tuple[str, ...]
     id: str | None = field(default=None, compare=False)  # Mealie's own for it; None for the built-in one
 
+    def names(self) -> tuple[str, ...]:
+        """What the cook may call each ingredient, with no amounts, for the speech model to expect
+        (decision 039): the words of its name or, with none, of its line, that can name one."""
+        called = (i.name or _IN_BRACKETS.sub(" ", i.line) for i in self.ingredients)
+        names = (" ".join(filter(_can_name, _words(text))) for text in called)
+        return tuple(dict.fromkeys(name for name in names if name))
+
     def find(self, asked: str) -> tuple[Ingredient, ...]:
         """The ingredients the cook's words name: those with exactly that name, or else every one
         whose line holds the words, whole and together (decision 037)."""

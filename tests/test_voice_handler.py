@@ -1,7 +1,7 @@
 """The turn handler: a transcript in, `respond` called once, the reply text out; and a
 voice turn through stand-in speech-to-text and text-to-speech, with no audio or model (AC 2)."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
 import pytest
 
@@ -29,7 +29,7 @@ class StandInTranscriber:
     def __init__(self, text: str) -> None:
         self.text, self.heard = text, b""
 
-    def transcribe(self, pcm: bytes) -> str:
+    def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
         self.heard = pcm
         return self.text
 

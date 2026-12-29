@@ -1,7 +1,7 @@
 """Stand-ins for the speech interfaces, for tests with no model. Each meets the same contract
 as the adapter it stands in for (tests/test_voice_contracts.py)."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
 STAND_IN_RATE = 16_000
 SECONDS_PER_CHARACTER = 0.06  # about the pace of a recorded voice
@@ -23,6 +23,8 @@ class StandInTranscriber:
 
     def __init__(self, text: str = "next") -> None:
         self.text = text
+        self.names: Sequence[str] = ()  # the last ones it was told to expect
 
-    def transcribe(self, pcm: bytes) -> str:
+    def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
+        self.names = names
         return self.text if pcm.strip(b"\x00") else ""
