@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 SHARE_ID = "0b0e4c1e-6a51-4c1b-9d3e-2f1a7c5d8e90"
 OTHER_ID = "7d9f2a34-1b8c-4e5f-a6d7-c8b9e0f1a2b3"
 PORRIDGE = {
+    "id": "5c1d7a2e-93b4-4f0a-8e6d-1a2b3c4d5e6f",
     "name": "Porridge",
     "recipeIngredient": [
         {"display": "¹/₂ cup oats", "food": {"name": "oats"}},

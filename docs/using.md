@@ -103,8 +103,8 @@ that has ended is told before the reply to the next line typed.
 
 | Command | Prints |
 |---|---|
-| `.venv/bin/python -B -m voice start` | `voice: serving http://localhost:7890 (pid N)`. It needs mise on the `PATH`, as after `make setup`, and refuses, naming what's missing, until the speech models are installed |
-| `.venv/bin/python -B -m voice status` | `voice: running at http://localhost:7890 (pid N)`, or `voice: not running` |
+| `.venv/bin/python -B -m voice start` | `voice: serving http://localhost:7890 (pid N), with the recipe "…"`. It needs mise on the `PATH`, as after `make setup`, and refuses, naming what's missing, until the speech models are installed |
+| `.venv/bin/python -B -m voice status` | `voice: running at http://localhost:7890 (pid N), with the recipe "…"`, or `voice: not running` |
 | `.venv/bin/python -B -m voice stop` | `voice: stopped (pid N)`, or `voice: not running` |
 
 ## Changing a speech model

@@ -21,6 +21,7 @@ def recipe_from(reply: object) -> Recipe:
         title=words(_get(reply, "name", str)),
         ingredients=tuple(line for line in lines if line.line),
         steps=_steps(_get(reply, "recipeInstructions", list)),
+        id=_get(reply, "id", str),
     )
     if not recipe.steps:
         raise NoSteps

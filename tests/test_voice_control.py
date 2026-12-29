@@ -27,13 +27,13 @@ def spare_port() -> int:
         return int(s.getsockname()[1])
 
 
-def voice(command: str, port: int, state: Path, **more: str) -> subprocess.CompletedProcess[str]:
+def voice(command: str, port: int, state: Path, *rest: str, **more: str) -> subprocess.CompletedProcess[str]:
     # The real PATH: start finds the models through mise. HOME and mise's own settings (CI trusts
     # the repo through one) too, so mise reads the same installs as a cook's shell.
     keep = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME") or k.startswith("MISE_")}
     env = {**keep, "VOICE_PORT": str(port), "VOICE_STATE_DIR": str(state), **more}
     return subprocess.run(
-        [sys.executable, "-B", "-m", "voice", command],
+        [sys.executable, "-B", "-m", "voice", command, *rest],
         cwd=ROOT,
         env=env,
         capture_output=True,

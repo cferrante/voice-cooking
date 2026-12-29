@@ -136,5 +136,5 @@ class Agent:
         self._server.should_exit = True
 
 
-def serve(port: int) -> None:
-    Agent(port).run()
+def serve(port: int, recipe: Recipe) -> None:
+    Agent(port, recipe=recipe).run()

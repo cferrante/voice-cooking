@@ -109,6 +109,11 @@ pinned packages >"$packages"
 ASSISTANT = """
 case $* in
   *"voice status") [ -e "$TEST/running" ] && echo "voice: running at http://localhost:7890 (pid 1)" ;;
+  *"voice start http://refused/") echo "voice: that link can't be used" >&2; exit 1 ;;
+  *"voice start http"*)
+    echo "$*" >>"$TEST/links"
+    echo "voice: running at http://localhost:7890 (pid 1)"
+    ;;
   *"voice start")
     if [ -e "$TEST/running" ]; then echo "voice: already running"; exit 1; fi
     if ! mise where http:piper-lessac-medium; then echo "voice: speech models aren't installed"; exit 1; fi
@@ -376,6 +381,45 @@ def test_a_running_assistant_is_left_as_it_is(computer: NewComputer) -> None:
     assert "./cook stop" in shown
     assert code == 0
     assert computer.starts() == 1
+
+
+@pytest.mark.parametrize("options", [["http://a b/"], ["--yes", "http://a b/"], ["http://a b/", "--yes"]])
+def test_a_link_is_passed_on_as_it_is(computer: NewComputer, options: list[str]) -> None:  # step 008, AC 1
+    computer.cook("--yes")  # one that runs already: the start command decides if the recipe is the same
+    code, shown = computer.cook(*options)
+    assert code == 0 and "http://localhost:7890" in shown and "press Start" in shown
+    assert (computer.folder / "links").read_text() == "-B -m voice start http://a b/\n"
+
+
+def test_a_link_that_cant_be_used_ends_with_its_message(computer: NewComputer) -> None:  # step 008, AC 20, AC 21
+    computer.cook("--yes")
+    code, shown = computer.cook("http://refused/")
+    assert code != 0
+    assert "that link can't be used" in shown and "press Start" not in shown
+
+
+def test_the_link_is_used_only_after_the_install(computer: NewComputer) -> None:  # step 008, AC 1
+    code, shown = computer.cook("http://a/")
+    assert code == 1 and computer.untouched() and not (computer.folder / "links").exists()
+    code, _ = computer.cook("--yes", "http://a/")
+    assert code == 0 and (computer.folder / "links").exists()
+
+
+@pytest.mark.parametrize(
+    "options", [["http://a/", "http://b/"], ["stop", "http://a/"], ["http://a/", "stop"], ["--yes", "stop"], ["-x"]]
+)
+def test_options_that_dont_go_together_are_refused(computer: NewComputer, options: list[str]) -> None:
+    code, shown = computer.cook(*options)
+    assert code == 2 and "Usage: ./cook" in shown
+    assert computer.untouched()
+
+
+def test_an_empty_link_isnt_taken_for_no_link(computer: NewComputer) -> None:  # step 008, AC 20
+    computer.cook("--yes")
+    computer.cook("stop")
+    before = computer.starts()
+    computer.cook("")
+    assert computer.starts() == before
 
 
 def test_stop_twice_changes_nothing_the_second_time(computer: NewComputer) -> None:

@@ -155,6 +155,7 @@ def test_a_recipe_with_no_steps_is_refused(steps: tuple[dict[str, Any], ...]) ->
         "soup",
         {},
         {"detail": "Not found"},
+        reply(step("Mix.")) | {"id": None},
         reply(step("Mix.")) | {"name": None},
         reply(step("Mix.")) | {"recipeInstructions": "Mix."},
         reply(step("Mix.")) | {"recipeIngredient": {}},

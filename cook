@@ -5,18 +5,25 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: ./cook [--yes]   install what is missing, then start the assistant"
-  echo "       ./cook stop      stop the assistant"
-  echo "  --yes   download and install without asking"
+  echo "Usage: ./cook [--yes] [\"<link>\"]   install what is missing, then start the assistant"
+  echo "       ./cook stop                  stop the assistant"
+  echo "  --yes    download and install without asking"
+  echo "  <link>   a recipe to cook, from Share in Mealie; without one, the built-in recipe"
 }
 
-yes=false stop=false
+yes=false stop=false linked=false link=""
 case "$#:${1:-}" in
-  0:) ;;
-  1:--yes) yes=true ;;
   1:stop) stop=true ;;
   1:-h | 1:--help) usage && exit 0 ;;
-  *) usage >&2 && exit 2 ;;
+  *)
+    for option in "$@"; do
+      case "$linked:$option" in
+        *:--yes) yes=true ;;
+        *:-* | *:stop | true:*) usage >&2 && exit 2 ;;
+        *) linked=true link=$option ;;
+      esac
+    done
+    ;;
 esac
 
 cd "$(dirname "$0")"
@@ -209,5 +216,12 @@ if [ "$install" = true ]; then
   voice stop >/dev/null # one that still runs from before doesn't use what was just installed
 fi
 
-if running=$(voice status); then echo "$running"; else voice start; fi
+# The start command reads the link, since that needs Python, and says if another recipe is in use.
+if [ "$linked" = true ]; then
+  voice start "$link"
+elif running=$(voice status); then
+  echo "$running"
+else
+  voice start
+fi
 echo "Open that address in Chrome or Edge, and press Start. To stop the assistant: ./cook stop"

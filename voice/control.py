@@ -1,21 +1,29 @@
 """Start, stop and report on the voice agent (decision 014), and read its settings.
 
-Standard library only. `start` checks that the speech models are installed, launches
-`python -m voice serve` in the background, waits until it answers, and records its process ID
-in the state folder; `stop` and `status` read it back.
+Standard library only. `start` checks that the speech models are installed, reads the recipe if it is
+given a link (decision 036), launches `python -m voice serve` in the background, waits until it
+answers, and records its process ID and the recipe's title in the state folder; `stop` and `status`
+read them back. The link is in none of these, nor in the agent's command or settings: whoever has it
+can read the recipe.
 """
 
+import contextlib
+import dataclasses
+import json
 import os
 import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
-from typing import TextIO
+from typing import IO, BinaryIO, TextIO
 
+from cooking.recipe import SCRAMBLED_EGGS, Ingredient, Recipe
+from mealie import share
 from voice import models
 
 DEFAULT_PORT = 7890
@@ -29,8 +37,25 @@ NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 SERVE = ["-m", "voice", "serve"]  # how the agent's command line ends
 
 
+RECIPE_SETTING = "VOICE_RECIPE"  # "stdin" from `start` to the agent: its recipe comes on standard input
+
+
 class SettingError(ValueError):
     """A setting that can't be used; the message names it."""
+
+
+def handed_over(recipe: Recipe) -> bytes:
+    """The recipe as `start` gives it to the agent, which never asks Mealie itself."""
+    return json.dumps(dataclasses.asdict(recipe)).encode()
+
+
+def taken_over(given: BinaryIO) -> Recipe:
+    try:
+        fields = json.load(given)
+    except ValueError:
+        raise SettingError(f"{RECIPE_SETTING} is set, but no recipe was given") from None
+    ingredients = tuple(Ingredient(**ingredient) for ingredient in fields["ingredients"])
+    return Recipe(fields["title"], ingredients, tuple(fields["steps"]), id=fields["id"])
 
 
 def port_from(environ: Mapping[str, str]) -> int:
@@ -94,12 +119,48 @@ def agent_port(state: Path, environ: Mapping[str, str]) -> int:
         return port_from(environ)
 
 
-def start(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
+def agent_recipe(state: Path) -> dict[str, str | None]:
+    """The running recipe's title, and Mealie's own ID for it: none for the built-in one."""
+    try:
+        return dict(json.loads((state / "agent.recipe").read_text(encoding="utf-8")))
+    except OSError, ValueError:  # an agent from before recipes were recorded
+        return {}
+
+
+def _named(recipe: Mapping[str, str | None]) -> str:
+    return f', with the recipe "{recipe["title"]}"' if recipe.get("title") else ""
+
+
+def _already_running(link: str | None, pid: int, environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
+    """With a link to the recipe in use, its address, as `status` gives it. Any other changes nothing."""
+    if link is None:
+        err.write(f"voice: already running (pid {pid}); stop it first: python -m voice stop\n")
+        return 1
+    running = agent_recipe(state_dir_from(environ))
+    if share.read(link).id == running.get("id"):
+        return status(environ, out, err)
+    err.write(f"voice: already running{_named(running)}. To change the recipe, stop it first: ./cook stop\n")
+    return 1
+
+
+def _give(agents_input: IO[bytes], recipe: bytes) -> None:
+    with contextlib.suppress(BrokenPipeError), agents_input:  # an agent that has ended is found by `start`
+        agents_input.write(recipe)
+
+
+def start(environ: Mapping[str, str], out: TextIO, err: TextIO, link: str | None = None) -> int:
+    try:
+        return _start(environ, out, err, link)
+    except share.CannotRead as problem:
+        err.write(f"voice: {problem}\n")
+        return 1
+
+
+def _start(environ: Mapping[str, str], out: TextIO, err: TextIO, link: str | None) -> int:
     port, state = port_from(environ), state_dir_from(environ)
     running = agent_pid(state)
     if running is not None:
-        err.write(f"voice: already running (pid {running}); stop it first: python -m voice stop\n")
-        return 1
+        return _already_running(link, running, environ, out, err)
     if not port_is_free(port):
         err.write(f"voice: port {port} is in use; set VOICE_PORT to a free port\n")
         return 1
@@ -107,28 +168,34 @@ def start(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
     if absent:
         err.write(f"voice: speech models aren't installed ({', '.join(absent)}): run make setup\n")
         return 1
+    recipe = SCRAMBLED_EGGS if link is None else share.read(link)
     state.mkdir(parents=True, exist_ok=True)
     log = state / "agent.log"
     with log.open("ab") as log_file:
         agent = subprocess.Popen(
             [sys.executable, "-B", *SERVE],
             cwd=ROOT,
-            env=dict(environ),
-            stdin=subprocess.DEVNULL,
+            env={**environ, RECIPE_SETTING: "stdin"},
+            stdin=subprocess.PIPE,
             stdout=log_file,
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
+    # On a thread: a long recipe fills the pipe, and an agent that never reads it is given up below.
+    threading.Thread(target=_give, args=(agent.stdin, handed_over(recipe)), daemon=True).start()
     deadline = time.monotonic() + START_TIMEOUT_S
     while not answers(port):
         if agent.poll() is not None or time.monotonic() > deadline:
             agent.kill()
+            agent.wait()
             err.write(f"voice: the agent didn't start; see {log}\n")
             return 1
         time.sleep(0.1)
     (state / "agent.port").write_text(f"{port}\n")
     (state / "agent.pid").write_text(f"{agent.pid}\n")
-    out.write(f"voice: serving http://localhost:{port} (pid {agent.pid})\n")
+    named = {"title": recipe.title, "id": recipe.id}
+    (state / "agent.recipe").write_text(json.dumps(named) + "\n", encoding="utf-8")
+    out.write(f"voice: serving http://localhost:{port} (pid {agent.pid}){_named(named)}\n")
     return 0
 
 
@@ -137,6 +204,7 @@ def stop(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
     pid = agent_pid(state)
     (state / "agent.pid").unlink(missing_ok=True)
     (state / "agent.port").unlink(missing_ok=True)
+    (state / "agent.recipe").unlink(missing_ok=True)
     if pid is None:
         out.write("voice: not running\n")
         return 0
@@ -154,7 +222,7 @@ def status(environ: Mapping[str, str], out: TextIO, err: TextIO) -> int:
     state = state_dir_from(environ)
     pid, port = agent_pid(state), agent_port(state, environ)
     if pid is not None and answers(port):
-        out.write(f"voice: running at http://localhost:{port} (pid {pid})\n")
+        out.write(f"voice: running at http://localhost:{port} (pid {pid}){_named(agent_recipe(state))}\n")
         return 0
     out.write("voice: not running\n")
     return 1

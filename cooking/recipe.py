@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 # Words that give an amount or join others. Alone they name no ingredient, though lines hold them.
 _NO_INGREDIENT = frozenset(
@@ -76,6 +76,7 @@ class Recipe:
     title: str
     ingredients: tuple[Ingredient, ...]
     steps: tuple[str, ...]
+    id: str | None = field(default=None, compare=False)  # Mealie's own for it; None for the built-in one
 
     def find(self, asked: str) -> tuple[Ingredient, ...]:
         """The ingredients the cook's words name: those with exactly that name, or else every one

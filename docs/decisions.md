@@ -31,9 +31,10 @@ command, moves through the recipe and replies; the agent speaks the reply back t
 Every turn is appended to the turn log: typed turns by text mode, spoken ones by the agent. The
 session also holds one timer, started by the cook and given the time by text mode or the agent; the
 agent announces its end and keeps the page's current step and time left in step with what the cook
-hears. With no link, a session uses the recipe built into the program. In text mode, it can
-use one from Mealie: the cook shares it there and gives the link, and the recipe is read once, through
-Mealie's API, before the session starts.
+hears. With no link, a session uses the recipe built into the program. To use one from
+Mealie, the cook shares it there and gives the link to the start command, or to text mode. The recipe is
+read once, through Mealie's API, before the session starts. The start command hands it to the agent,
+which never asks Mealie and never holds the link.
 
 ## Top ten
 
