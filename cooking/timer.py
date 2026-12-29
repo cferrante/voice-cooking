@@ -5,15 +5,21 @@ from dataclasses import dataclass
 
 _SECONDS = {"second": 1, "minute": 60, "hour": 3600}
 _UNIT = r"(?P<unit>second|minute|hour)s?\b"
-# A whole number, or a range of two joined by "to" or a dash, then a unit right after it.
+# A whole number, or a range of two joined by "to", "or" or a dash, then a unit right after it.
 _LENGTH = re.compile(
     # A number straight after a point, comma or slash ends a decimal or a fraction, so it isn't
     # a length alone: "1.5 hours" and "2 1/2 minutes" give none, never their last part.
-    rf"\b(?<![\d.,/])(?P<low>\d+)(?:\s*(?:to|-|–)\s*(?P<high>\d+))?\s+{_UNIT}",
+    rf"\b(?<![\d.,/])(?P<low>\d+)(?:\s*(?:to|or|[-–—])\s*(?P<high>\d+))?\s+{_UNIT}",
     re.IGNORECASE,
 )
 # A second length straight after the first ("1 hour 20 minutes"), which the rules don't add up.
 _MORE = re.compile(rf"\s*,?\s*(?:and\s+)?\d+\s+{_UNIT}", re.IGNORECASE)
+# Before a length, the shorter end of a range that the rules can't read, as in "1 ½ to 2 hours",
+# "between 5 and 10 minutes" and "one to 2 minutes". The longer end alone could overcook.
+_SHORTER_END = re.compile(
+    r"(?:[\d¼-¾⅐-⅞₀-₉]|\b(?:one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:to|or|and|[-–—])\s*$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -25,7 +31,7 @@ class Length:
 def length_in(step: str) -> Length | None:
     """The first length the step gives, or None when it gives none the rules can read."""
     found = _LENGTH.search(step)
-    if found is None or _MORE.match(step, found.end()):
+    if found is None or _MORE.match(step, found.end()) or _SHORTER_END.search(step[: found.start()]):
         return None
     numbers = [int(found["low"])] + ([int(found["high"])] if found["high"] else [])
     return Length(seconds=min(numbers) * _SECONDS[found["unit"].lower()], said=found[0])

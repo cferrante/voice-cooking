@@ -26,6 +26,8 @@ def test_built_in_steps_give_their_lengths() -> None:  # AC 1
         ("Bake for 1 hour, then cool.", 3600, "1 hour"),
         ("Boil 2-3 minutes", 120, "2-3 minutes"),
         ("Boil 8–10 minutes", 480, "8–10 minutes"),
+        ("Boil 2—3 minutes", 120, "2—3 minutes"),
+        ("Fry 2 or 3 minutes", 120, "2 or 3 minutes"),
         ("Leave it 10 Minutes", 600, "10 Minutes"),
         ("Cook 5 minutes, then 2 minutes more", 300, "5 minutes"),  # the first counts
     ],
@@ -46,6 +48,15 @@ def test_forms_of_a_length(text: str, seconds: int, said: str) -> None:  # AC 1
         "Simmer 1.5 hours.",  # a decimal: its last digits alone would be wrong
         "Cook 2 1/2 minutes.",  # a fraction: its whole number alone would be wrong
         "Rest for 1/2 hour.",
+        # A range whose shorter end can't be read: the longer end alone could overcook.
+        "Simmer for 2 1/2 to 3 hours.",
+        "Simmer 1½ to 2 hours.",
+        "Simmer 1 ³/₄ to 2 hours.",
+        "Bake 1.5 to 2 hours.",
+        "Boil 2 1/2-3 minutes.",
+        "Bake ½ to 1 hour.",
+        "Cook between 5 and 10 minutes.",
+        "Cook one to 2 minutes.",
         "",
     ],
 )
