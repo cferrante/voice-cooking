@@ -29,7 +29,7 @@ def test_start_on_a_step_with_a_length(session: Session) -> None:  # AC 2
     reply = on_step(session, 3).start_timer(T0)
     assert reply.action == "timer_start"
     assert reply.text == "Timer started for step 3: 20 seconds."
-    assert session.timers == [Timer("step 3 timer", step=3, seconds=20, said="20 seconds", ends_ns=T0 + 20 * S)]
+    assert session.timers == [Timer("step 3 timer", 3, 20, "20 seconds", T0 + 20 * S, sentence=SCRAMBLED_EGGS.steps[2])]
 
 
 def test_start_on_a_range_times_its_shorter_end_and_says_the_range(session: Session) -> None:  # AC 1, 2

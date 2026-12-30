@@ -44,6 +44,16 @@ def length_in(step: str) -> Length | None:
     return Length(int(seconds), said=found[0]) if seconds > 0 and seconds.denominator == 1 else None
 
 
+def timed_sentence(step: str) -> str:
+    """The sentence that holds the time `length_in` reads; the whole step when there is none."""
+    found = _LENGTH.search(step)
+    if found is None:
+        return step
+    ends = [end.end() for end in re.finditer(r"[.!?]\s+", step)]
+    start = max((end for end in ends if end <= found.start()), default=0)
+    return step[start : min((end for end in ends if end >= found.end()), default=len(step))].strip()
+
+
 def gives_several(step: str) -> bool:
     """Whether the step gives a time after the one that `length_in` reads, in any form with a number."""
     return len(_LENGTH.findall(step)) > 1
@@ -62,6 +72,7 @@ class Timer:
     seconds: int
     said: str  # the recipe's words for its length
     ends_ns: int  # on the caller's monotonic clock, in nanoseconds
+    sentence: str  # the recipe's, that gives the time: shown beside the name, and not spoken
 
     def ranged(self) -> str:
         """What a reply adds when the recipe's words differ from how the length is spoken: a range,

@@ -194,7 +194,7 @@ def test_an_end_not_yet_announced_is_told_before_the_cooks_reply() -> None:  # A
     assert said == [DONE, "Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes."]
     assert [(t.action, t.timer_step) for t in turns] == [("timer_done", 3), ("timer_start", None)]
     assert {t.recipe for t in turns} == {SCRAMBLED_EGGS.title}  # step 008, AC 18
-    assert talk.view()["timer"] == {"step": 5, "left_ms": 120_000}
+    assert [(t["step"], t.get("left_ms")) for t in talk.view()["timers"]] == [(5, 120_000), (3, None)]
 
 
 def test_a_watch_woken_for_an_end_already_told_stops_nothing(

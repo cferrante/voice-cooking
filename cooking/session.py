@@ -4,7 +4,7 @@ and get a reply back."""
 from dataclasses import dataclass
 
 from cooking.recipe import Recipe
-from cooking.timer import Timer, gives_several, length_in, spoken
+from cooking.timer import Timer, gives_several, length_in, spoken, timed_sentence
 
 # Replies to a question with no answer. Neither echoes the cook's words, so a number or unit they
 # said is never repeated back as if the recipe gave it (step 001, AC 7).
@@ -100,7 +100,7 @@ class Session:
         """Start the current step's timer, its length as the step's text gives it. `now_ns` is the
         caller's monotonic clock: the core reads none (decision 025)."""
         # One past its end runs no more, even with its end still to be told.
-        running = next((timer for timer in self._running(now_ns) if timer.step == self.step), None)
+        running = next((timer for timer in self.running(now_ns) if timer.step == self.step), None)
         if running is not None:
             return Reply("timer_running", f"The {running.name} is already running: {_left(running, now_ns)} left.")
         text = self.recipe.steps[self.step - 1]
@@ -108,26 +108,27 @@ class Session:
         if length is None:
             return Reply("timer_none", NO_TIME_REPLY)
         ends_ns = now_ns + length.seconds * _NS
-        timer = Timer(f"step {self.step} timer", self.step, length.seconds, length.said, ends_ns)
+        name = f"step {self.step} timer"
+        timer = Timer(name, self.step, length.seconds, length.said, ends_ns, timed_sentence(text))
         self.timers.append(timer)
         self._told_last = None  # from here on, "stop the timer" means one that runs
         told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{timer.ranged()}"
         return Reply("timer_start", f"{told} {ONLY_FIRST_REPLY}" if gives_several(text) else told)
 
-    def _running(self, now_ns: int) -> list[Timer]:
+    def running(self, now_ns: int) -> list[Timer]:
         """The timers with time left, the next to end first; of two at the same moment, the lower step's."""
         running = [timer for timer in self.timers if now_ns < timer.ends_ns]
         return sorted(running, key=lambda timer: (timer.ends_ns, timer.step))
 
     def time_left(self, now_ns: int) -> Reply:
         """How long each timer has left (decision 044)."""
-        told = [f"The {timer.name} has {_left(timer, now_ns)} left." for timer in self._running(now_ns)]
+        told = [f"The {timer.name} has {_left(timer, now_ns)} left." for timer in self.running(now_ns)]
         return Reply("timer_left", " ".join(told) or NO_TIMER_REPLY)
 
     def stop_timer(self, step: int | None, now_ns: int) -> Reply:
         """Stop the timer of `step` or, with none named, the only one running. When it isn't clear which
         is meant, none is stopped, since the time it has counted would be lost (decision 044)."""
-        running, ended = self._running(now_ns), self._just_ended(now_ns)
+        running, ended = self.running(now_ns), self._just_ended(now_ns)
         if step is not None:
             if named := [timer for timer in running if timer.step == step]:
                 return self._stop(named[0])

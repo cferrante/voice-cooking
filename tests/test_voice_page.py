@@ -1,14 +1,16 @@
-"""What the step page is sent: the current step and the timer with its own step, on the start,
-every reply, and the timer's start and end. AC 8 of step 003. Pure: stand-in speech, a clock the
-test sets; the page itself is a manual check."""
+"""What the page is sent: the recipe's name, the current step, every timer and the ingredients, on the
+start, every reply, and a timer's start, stop and end. AC 8 of step 003, and AC 13, 15 and 28 of
+step 009. Pure: stand-in speech, a clock the test sets; how the page looks is a manual check."""
 
 import asyncio
 import json
+import re
+from pathlib import Path
 from typing import Any
 
 import pytest
 
-from cooking.recipe import SCRAMBLED_EGGS
+from cooking.recipe import SCRAMBLED_EGGS, Ingredient, Recipe
 from tests.standins import StandInSynthesizer, StandInTranscriber
 from voice.conversation import Conversation, Said
 from voice.pipeline import CookingProcessor, WireSerializer  # Pipecat itself is imported only by voice.pipeline
@@ -43,10 +45,21 @@ def talk_on_step_3() -> tuple[Conversation, SetClock]:
     return talk, clock
 
 
-def test_the_start_shows_step_1_and_no_timer() -> None:  # AC 8
+TIMER_3 = {"name": "step 3 timer", "step": 3, "sentence": SCRAMBLED_EGGS.steps[2]}
+TIMER_5 = {"name": "step 5 timer", "step": 5, "sentence": SCRAMBLED_EGGS.steps[4]}
+
+
+def test_the_start_shows_the_recipe_step_1_and_no_timer() -> None:  # AC 8; step 009, AC 13, AC 28
     talk = Conversation(StandInTranscriber(), StandInSynthesizer(), lambda _turn: None, clock_ns=SetClock())
     list(talk.greeting())
-    assert talk.view() == {"step": 1, "total": 6, "step_text": "Step 1 of 6: " + SCRAMBLED_EGGS.steps[0], "timer": None}
+    assert talk.view() == {
+        "recipe": "Soft scrambled eggs",
+        "step": 1,
+        "total": 6,
+        "step_text": "Step 1 of 6: " + SCRAMBLED_EGGS.steps[0],
+        "timers": [],
+        "ingredients": [ingredient.line for ingredient in SCRAMBLED_EGGS.ingredients],
+    }
 
 
 def test_a_running_timer_shows_its_step_and_time_left() -> None:  # AC 8
@@ -54,7 +67,69 @@ def test_a_running_timer_shows_its_step_and_time_left() -> None:  # AC 8
     clock.ns = 7 * S
     say(talk, "start the timer")
     clock.ns = 13 * S + 500 * MS
-    assert talk.view() == {"step": 3, "total": 6, "step_text": STEP_3, "timer": {"step": 3, "left_ms": 13_500}}
+    view = talk.view()
+    assert (view["recipe"], view["step"], view["step_text"]) == ("Soft scrambled eggs", 3, STEP_3)
+    assert view["timers"] == [{**TIMER_3, "left_ms": 13_500}]
+
+
+def test_every_timer_is_shown_the_next_to_end_first_then_the_ended() -> None:  # Step 009, AC 13
+    talk, clock = talk_on_step_3()
+    say(talk, "next")
+    say(talk, "next")
+    say(talk, "start the timer")  # step 5's is started first, and ends last
+    say(talk, "back")
+    say(talk, "back")
+    say(talk, "start the timer")
+    assert talk.view()["timers"] == [{**TIMER_3, "left_ms": 20_000}, {**TIMER_5, "left_ms": 120_000}]
+    clock.ns = 20 * S
+    list(talk.timer_end())
+    assert talk.view()["timers"] == [{**TIMER_5, "left_ms": 100_000}, {**TIMER_3, "done": True}]
+
+
+def test_a_stopped_timer_leaves_the_page() -> None:  # Step 009, AC 9, AC 13
+    talk, _ = talk_on_step_3()
+    say(talk, "start the timer")
+    say(talk, "stop the timer")
+    assert talk.view()["timers"] == []
+
+
+def test_an_ended_timer_started_again_and_stopped_leaves_the_page_too() -> None:  # Step 009, AC 9, AC 13
+    talk, clock = talk_on_step_3()
+    say(talk, "start the timer")
+    clock.ns = 20 * S
+    list(talk.timer_end())
+    say(talk, "start the timer")
+    say(talk, "stop the timer")
+    assert talk.view()["timers"] == []
+
+
+def test_a_timers_sentence_is_the_one_that_gives_its_time() -> None:  # Step 009, AC 13
+    step = "Add the 2 onions. Simmer for 1.5 hours, covered! Rest for 5 minutes."
+    talk = Conversation(
+        StandInTranscriber(), StandInSynthesizer(), lambda _turn: None, SetClock(), recipe=Recipe("Soup", (), (step,))
+    )
+    say(talk, "start the timer")
+    assert [timer["sentence"] for timer in talk.view()["timers"]] == ["Simmer for 1.5 hours, covered!"]
+
+
+def test_html_in_a_recipe_is_sent_as_it_is_written() -> None:  # Step 009, AC 15
+    html = "<script>alert(1)</script> <b>Boil</b> for 5 minutes."
+    recipe = Recipe(html, (Ingredient(html),), (html,))
+    talk = Conversation(StandInTranscriber(), StandInSynthesizer(), lambda _turn: None, SetClock(), recipe=recipe)
+    say(talk, "start the timer")
+    view = talk.view()
+    assert (view["recipe"], view["step_text"], view["ingredients"]) == (html, f"Step 1 of 1: {html}", [html])
+    assert view["timers"][0]["sentence"] == html
+
+
+def test_the_page_writes_only_text() -> None:  # Step 009, AC 15
+    # Each of these would read what it is given as HTML, and run a script in it.
+    page = (Path(__file__).resolve().parent.parent / "voice" / "page" / "index.html").read_text(encoding="utf-8")
+    assert "textContent" in page
+    reads_html = (
+        r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|DOMParser|srcdoc|\beval\b"
+    )
+    assert re.findall(reads_html, page) == []
 
 
 def test_on_another_step_the_timer_keeps_its_own() -> None:  # AC 8
@@ -63,21 +138,21 @@ def test_on_another_step_the_timer_keeps_its_own() -> None:  # AC 8
     say(talk, "next")
     view = talk.view()
     assert (view["step"], view["step_text"]) == (4, STEP_4)
-    assert view["timer"] == {"step": 3, "left_ms": 20_000}
+    assert view["timers"] == [{**TIMER_3, "left_ms": 20_000}]
 
 
-def test_an_ended_timer_shows_done_until_another_starts() -> None:  # AC 8
+def test_an_ended_timer_shows_done_until_its_step_starts_another() -> None:  # AC 8
     talk, clock = talk_on_step_3()
     say(talk, "start the timer")
     say(talk, "next")
     clock.ns = 20 * S
     list(talk.timer_end())
-    assert talk.view()["timer"] == {"step": 3, "done": True}
+    assert talk.view()["timers"] == [{**TIMER_3, "done": True}]
     say(talk, "back")
-    assert talk.view()["timer"] == {"step": 3, "done": True}
+    assert talk.view()["timers"] == [{**TIMER_3, "done": True}]
     clock.ns = 30 * S
     say(talk, "start the timer")
-    assert talk.view()["timer"] == {"step": 3, "left_ms": 20_000}
+    assert talk.view()["timers"] == [{**TIMER_3, "left_ms": 20_000}]
 
 
 @pytest.mark.parametrize(
@@ -137,4 +212,4 @@ def test_every_reply_sent_to_the_page_carries_the_view(monkeypatch: pytest.Monke
     asyncio.run(send_a_reply())
     (reply,) = [m for m in sent if m["type"] == "reply"]
     assert reply == {"type": "reply", "text": "Timer started for step 3: 20 seconds.", **talk.view()}
-    assert reply["timer"] == {"step": 3, "left_ms": 20_000}
+    assert reply["timers"] == [{**TIMER_3, "left_ms": 20_000}]

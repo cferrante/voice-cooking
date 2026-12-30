@@ -18,6 +18,7 @@ from typing import Any, Literal
 from cooking.aloud import aloud
 from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import UNANSWERED, End, Session
+from cooking.timer import Timer
 from cooking.turnlog import Turn
 from voice.handler import handle
 from voice.interfaces import Synthesizer, Transcriber
@@ -56,6 +57,10 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def _shown(timer: Timer) -> dict[str, Any]:
+    return {"name": timer.name, "step": timer.step, "sentence": timer.sentence}
+
+
 class Conversation:
     def __init__(
         self,
@@ -74,7 +79,7 @@ class Conversation:
         # Whether a timer's end is being heard, which only the pipeline knows; it replaces this.
         self.announcing: Callable[[], bool] = lambda: False
         self._claimed_ns = -1  # the cook's turn under way tells every end up to then, so nothing else does
-        self._done_step: int | None = None  # the step of the timer that ended last, for the page
+        self._done: list[Timer] = []  # those announced and not started again since, for the page
 
     def greeting(self) -> Iterator[Event]:
         reply = self.session.start()
@@ -107,6 +112,8 @@ class Conversation:
         before = self.session.step
         announcing = self.announcing()
         reply = handle(self.session, transcript, now_ns=heard)
+        started = {timer.name for timer in self.session.running(heard)}
+        self._done = [timer for timer in self._done if timer.name not in started]
         matched = self._clock()
         first: int | None = None
         told = False
@@ -172,7 +179,7 @@ class Conversation:
     def _end(self, done: End, step: int) -> Generator[Event]:
         """One timer's end. It isn't the cook's turn, so it is logged as a timer line, once, even when
         a command cuts it short. `step` is where the cook was."""
-        self._done_step = done.timer.step
+        self._done.append(done.timer)
         try:
             yield Said(done.text, announces=True)
             yield from self._spoken(done.text)
@@ -188,16 +195,22 @@ class Conversation:
             )
 
     def view(self) -> dict[str, Any]:
-        """What the step page shows: the current step, and the timer with the step it came from.
+        """What the page shows: the recipe's name, the current step, every timer and the ingredients.
+        The timers that run come first, the next to end before the others, then those that have ended.
         Time left is in milliseconds, not a clock time: the page counts from when it is told."""
-        timer: dict[str, Any] | None = None
-        if self.session.timers:
-            running = min(self.session.timers, key=lambda t: t.ends_ns)
-            timer = {"step": running.step, "left_ms": max(0, running.ends_ns - self._clock()) // 1_000_000}
-        elif self._done_step is not None:
-            timer = {"step": self._done_step, "done": True}
-        step = self.session.step
-        return {"step": step, "total": self.session.total, "step_text": self.session.current(), "timer": timer}
+        now = self._clock()
+        timers = sorted(self.session.timers, key=lambda timer: (timer.ends_ns, timer.step))
+        return {
+            "recipe": self.session.recipe.title,
+            "step": self.session.step,
+            "total": self.session.total,
+            "step_text": self.session.current(),
+            "timers": [
+                *({**_shown(timer), "left_ms": max(0, timer.ends_ns - now) // 1_000_000} for timer in timers),
+                *({**_shown(timer), "done": True} for timer in self._done),
+            ],
+            "ingredients": [ingredient.line for ingredient in self.session.recipe.ingredients],
+        }
 
     def _spoken(self, text: str) -> Iterator[Speak]:
         """`text` said aloud, its amounts in words; the page and the log are given `text` itself."""
