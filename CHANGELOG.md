@@ -16,22 +16,32 @@ A cook can run a timer for each step at once.
 
 - **Timers:** each step can have a timer of its own, and any number can run at once. Each end is announced with its step, one
   after the other
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Timers:** "how long is left?" tells how long every timer has left, and "stop the timer" or "stop the step 3 timer" stops
   one
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Timers:** fractions are read, such as "1½ hours" and "1 to 1 ½ hours"
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Steps:** "what step am I on?" gives the step's number
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Page:** the recipe's name, its ingredients, and each timer, running or done, with the recipe's sentence that it came from
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Turn log:** the new actions `which_step`, `timer_left`, `timer_stop` and `timer_not_stopped`
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 
 ### Changed
 
 - **Timers:** when a step gives several times, the reply says that only the first is timed
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Timers:** a timer that ends while you are speaking waits until you finish, for 5 seconds at most
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Page:** after **Stop** or a lost connection, the timers leave the page, which says that they have ended
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 
 ### Fixed
 
 - **Timers:** a time written with the special fraction slash, such as "1⁄2 hour", is read right. It started a 2-hour timer
+  ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 
 ## [0.3.0] - 2026-12-29
 

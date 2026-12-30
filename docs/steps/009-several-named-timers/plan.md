@@ -1,6 +1,6 @@
 # Step 009: several named timers, plan
 
-Milestone: M2 · Step: 009 · Status: In progress
+Milestone: M2 · Step: 009 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
@@ -61,7 +61,7 @@ How the step is built, part by part, before any row.
 | 009.15 | The README and its picture, [using the assistant](../../using.md), [the turn log](../../turn-log.md), the Mealie guide with how to split a step, and the changelog | None: text only | Every command run as written; the link, README and wording checks pass | ✅ |
 | 009.16 | A person reads a script aloud with the microwave sweet potatoes, then splits step 4 in a second copy and starts both timers | None: manual checks (AC 22, 27) | Both pass. The read-aloud run has its row in the results, no worse than the last of its kind | ✅ |
 | 009.17 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome. After a fix to code, the scripted run is run again | ✅ |
-| 009.18 | The pull request opened, its checks read, and its number added to the changelog's new entries | None: the checks are the test | The Linux check passes on the commit to be merged. The Mac's result is noted if there is one | Not started |
+| 009.18 | The pull request opened, its checks read, and its number added to the changelog's new entries | None: the checks are the test | The Linux check passes on the commit to be merged. The Mac's result is noted if there is one | ✅ |
 
 ## Evidence
 
@@ -165,6 +165,7 @@ problem was found goes in the commit body, not here.
 | 009.17 | Measured: the forms added after the review, 20 tries each | Said and heard as in row 009.10. "Stop the timer for step five", the same with "step three", "cancel the timer for step three", "cancel step three timer" and "how long is left on the timer?": 20 each. "Stop step three timer" and "cancel step five timer": 19. "Stop step five timer": 18. Every miss was "tiner" for "timer" |
 | 009.17 | Passes | A person pressed **Stop** with a timer running, 2026-12-30: the timer left the page, which said that the timers had ended |
 | 009.17 | Passes | `make verify` on `7b09d59`, with the speech models and `./cook` installed from nothing |
+| 009.18 | Passes | [Pull request 17](https://github.com/cferrante/voice-cooking/pull/17), 2026-12-30: the Linux check passed on `4fbb60f`, after 2 hours 39 minutes in GitHub's queue. The Mac check was still waiting for a Mac |
 
 ## Deviations
 
