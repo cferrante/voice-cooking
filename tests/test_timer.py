@@ -53,6 +53,13 @@ def test_forms_of_a_length(text: str, seconds: int, said: str) -> None:  # AC 1
         "Rest for 1/0 hour.",
         "Rest for 0 minutes.",
         "Blend for 0.0001 seconds.",  # not a whole number of seconds
+        # A whole number joined to a fraction by more than a space: the fraction alone would be wrong.
+        "Bake 1 & 1/2 hours.",
+        "Bake 1 + ½ hours.",
+        "Bake 1 plus 1/2 hours.",
+        "Bake 1 and a 1/2 hours.",
+        "Bake one 1/2 hour.",
+        "Bake two ½ hours.",
         # A range whose shorter end can't be read: the longer end alone could overcook.
         "Simmer 1 ³/₄ to 2 hours.",
         "Cook between 5 and 10 minutes.",
@@ -81,6 +88,9 @@ def test_no_length(text: str) -> None:  # AC 1
         ("1.5 to 2 hours", 90),
         ("½ to 1 hour", 30),
         ("1 3/4 hours", 105),
+        ("1⁄2 hour", 30),  # with the fraction slash, U+2044
+        ("1 1⁄2 hours", 90),
+        ("1 1⁄2 to 2 hours", 90),
     ],
 )
 def test_a_fraction_is_read_whole(said: str, minutes: float) -> None:  # Step 009, AC 23

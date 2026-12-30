@@ -8,22 +8,26 @@ from unicodedata import normalize
 _SECONDS = {"second": 1, "minute": 60, "hour": 3600}
 _UNIT = r"(?P<unit>second|minute|hour)s?\b"
 # The longest form first, so that a fraction is read whole: "1 ½", "1 1/2", "1/2", "1.5", "1", "½".
-_NUMBER = r"(?:\d+\s*[¼-¾⅐-⅞]|\d+\s+\d+/[1-9]\d*|\d+/[1-9]\d*|\d+\.\d+|\d+|[¼-¾⅐-⅞])"
+# The slash may be the fraction slash, U+2044.
+_NUMBER = r"(?:\d+\s*[¼-¾⅐-⅞]|\d+\s+\d+[/⁄][1-9]\d*|\d+[/⁄][1-9]\d*|\d+\.\d+|\d+|[¼-¾⅐-⅞])"
 # A number, or a range of two joined by "to", "or" or a dash, then a unit right after it.
 _LENGTH = re.compile(
     # A number straight after a point, comma or slash is the end of another one: "1,5 hours" gives
     # no length, never its last part.
-    rf"\b(?<![\d.,/])(?P<low>{_NUMBER})(?:\s*(?:to|or|[-–—])\s*(?P<high>{_NUMBER}))?\s+{_UNIT}",
+    rf"\b(?<![\d.,/⁄])(?P<low>{_NUMBER})(?:\s*(?:to|or|[-–—])\s*(?P<high>{_NUMBER}))?\s+{_UNIT}",
     re.IGNORECASE,
 )
 # A second length straight after the first ("1 hour 20 minutes"), which the rules don't add up.
 _MORE = re.compile(rf"\s*,?\s*(?:and\s+)?\d+\s+{_UNIT}", re.IGNORECASE)
-# Before a length, the shorter end of a range that the rules can't read, as in "1 ³/₄ to 2 hours",
-# "between 5 and 10 minutes" and "one to 2 minutes". The longer end alone could overcook.
-_SHORTER_END = re.compile(
-    r"(?:[\d¼-¾⅐-⅞₀-₉]|\b(?:one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:to|or|and|[-–—])\s*$",
+_IN_WORDS = r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten)"
+# Before a length, another number joined to it that the rules can't read: the shorter end of a range, as
+# in "1 ³/₄ to 2 hours", "between 5 and 10 minutes" and "one to 2 minutes", or the whole number of
+# "1 plus 1/2 hours". The length alone could overcook, or undercook.
+_JOINED = re.compile(
+    rf"(?:[\d¼-¾⅐-⅞₀-₉]|{_IN_WORDS})\s*(?:to|or|and|plus|[-–—&+])\s*(?:an?\s+)?$",
     re.IGNORECASE,
 )
+_WHOLE_IN_WORDS = re.compile(rf"{_IN_WORDS}\s+$", re.IGNORECASE)  # "one 1/2 hour"
 
 
 @dataclass(frozen=True)
@@ -35,9 +39,11 @@ class Length:
 def length_in(step: str) -> Length | None:
     """The first length the step gives, or None when it gives none the rules can read."""
     found = _LENGTH.search(step)
-    if found is None or _MORE.match(step, found.end()) or _SHORTER_END.search(step[: found.start()]):
+    if found is None or _MORE.match(step, found.end()) or _JOINED.search(step[: found.start()]):
         return None
     low = _worth(found["low"])
+    if low < 1 and _WHOLE_IN_WORDS.search(step[: found.start()]):
+        return None
     if found["high"] and _worth(found["high"]) < low:  # "1-1/2 hours" may mean one and a half
         return None
     seconds = low * _SECONDS[found["unit"].lower()]
