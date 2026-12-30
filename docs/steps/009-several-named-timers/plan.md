@@ -54,6 +54,8 @@ How the step is built, part by part, before any row.
 | 009.10 | Stopping a timer (044), and the turn log's new actions | The same files: each form, the number as a digit and a word, several running, none, a step with no timer, and 29 and 31 seconds after another's end. `tests/test_turnlog_timer.py`: a whole session's log (AC 8, 9, 10, 11, 16, 17, 19) | Tests pass; breaks caught: the only running timer stopped after another's end, a stopped timer announced | ✅ |
 | 009.11 | "What step am I on?" and its other forms | The same files: each form on the first, a middle and the last step (AC 12, 16, 17) | Tests pass; break caught: the step changes | ✅ |
 | 009.12 | The page: the recipe's name, every timer with its sentence, and the ingredients | `tests/test_voice_page.py`: the message on the start, a reply, and a timer's start, stop and end; a recipe that holds HTML; the page writes only text (AC 13, 15, 28) | Tests pass; breaks caught: a stopped timer still sent, HTML let through. A person looks at the page with two timers running and one done (AC 14, 15, 28) | In progress |
+| 009.19 | A timer that ends while the cook is speaking is announced once they finish (043) | `tests/test_voice_timers.py`: an end during a command, during other speech, and during speech that never stops (AC 29) | Tests pass; breaks caught: announced at once, no limit to the wait. Heard in the browser | Not started |
+| 009.20 | Time left is told to the nearest minute, and in seconds under a minute (044) | `tests/test_respond_timer.py`: over an hour, over a minute, and under one (AC 2, 7). `tests/test_measure.py`: the new wording isn't counted as made up | Tests pass; breaks caught: seconds told over a minute, a time under a minute rounded | Not started |
 | 009.13 | The scripted run with two timers at once, one stopped, and the new questions | `tests/test_measure.py`: two runs agree, and a session that loses its second timer counts lower (AC 21) | Tests pass; run typed and spoken, with a row for each in the results | Not started |
 | 009.14 | The recipe check counts steps that give several times, and is run on the 11 sample recipes | `tests/test_measure_recipes.py`: a recipe with one such step counts 1 (AC 26) | Tests pass; the 11 are in the results, in a table of their own. A lost step or a made-up reply is fixed here, test-first | Not started |
 | 009.15 | The README and its picture, [using the assistant](../../using.md), [the turn log](../../turn-log.md), the Mealie guide with how to split a step, and the changelog | None: text only | Every command run as written; the link, README and wording checks pass | Not started |
@@ -131,8 +133,8 @@ problem was found goes in the commit body, not here.
 
 | # | Deviation | Why |
 |---|---|---|
-| 1 | 009.10: starting any timer ends the 30 seconds in which "stop the timer" means the one that has ended | A cook who has started another timer since means that one |
-| 2 | 009.10: the 30 seconds count from when the end is told, not from when it came | An end can wait for another announcement and, in text mode, for the next line typed |
+| 1 | Criterion 10 made exact | It didn't say what happens when another timer is started, or an announcement is late. [Decision 044](../../decisions/044-timers-checked-and-stopped-by-phrase.md) has the rule |
+| 2 | Rows 009.19 and 009.20 added after row 009.12: an end waits while the cook speaks (new criterion 29), and time left is rounded (criterion 7 changed) | A person checking the page missed an announcement, and heard longer times than the page showed. Decisions [043](../../decisions/043-timer-ends-wait-their-turn.md) and 044 have the rules |
 
 ## Review findings
 

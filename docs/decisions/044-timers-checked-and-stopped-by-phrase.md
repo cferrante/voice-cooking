@@ -23,8 +23,10 @@ and the reply names those running.
 | Stop, with one timer | "stop the timer", "cancel the timer" |
 | Stop, by name | "stop the step 3 timer", "cancel the step 3 timer", with the number as a digit or a word |
 
-"Stop the timer" is also unclear in the 30 seconds after a timer has ended: the cook probably means the one being
-announced. The reply then says which is done and which still runs.
+"Stop the timer" is also unclear in the 30 seconds after the cook is told that a timer has ended, unless another has been
+started since: the cook probably means the one being announced. The reply then says which is done and which still runs.
+
+Time left is told to the nearest minute, as "about 12 minutes", and in seconds only under a minute.
 
 ## Why
 
@@ -32,6 +34,7 @@ announced. The reply then says which is done and which still runs.
 |---|---|
 | Stopping the wrong timer can't be undone | The time already counted is lost, so a guess is worse than a second question |
 | People say "stop the timer" to an alarm | With one other timer running, taking the words literally would stop the wrong one |
+| A spoken time is old by the time it is heard | With three timers, the reply takes about 9 seconds to say, measured 2026-12-30 in Piper's voice, while the page keeps counting. An exact time would be wrong by then, and longer than what is left |
 | Rules before models ([decision 005](005-commands-matched-by-rules.md)) | Same words, same action, with no model |
 | Only forms that are heard reliably | Each form was said 20 times by Piper and heard by Whisper `base.en`, 2026-12-29 (below) |
 
@@ -57,6 +60,7 @@ As in decision 024, no misheard form is added. "Start the timer", for comparison
 | Money | None |
 | An extra turn | With several timers, a bare "stop the timer" takes a second sentence |
 | The 30 seconds | A choice, not a measurement: long enough for the announcement and the cook's answer. In that time, a cook who does mean the other timer has to name it |
+| Rounding | A spoken time can be half a minute off. The page shows the exact one |
 | Background speech | "How long is left?", said to someone else in the room, gets a reply. It changes nothing in the session |
 
 ## Options rejected
