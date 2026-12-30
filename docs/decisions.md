@@ -105,3 +105,4 @@ Every record in number order, including those superseded.
 | 044 | Fixed phrases check and stop timers, and an unclear "stop" changes nothing | Accepted | [044](decisions/044-timers-checked-and-stopped-by-phrase.md) |
 | 045 | A step's first time is the one timed, and fractions are read | Accepted | [045](decisions/045-one-timer-per-step-fractions-read.md) |
 | 046 | The assistant works in English only | Accepted | [046](decisions/046-english-only.md) |
+| 047 | Speech counts after 0.064 seconds | Accepted | [047](decisions/047-speech-counts-after-two-readings.md) |

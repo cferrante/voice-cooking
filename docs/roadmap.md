@@ -70,10 +70,10 @@ On 15 to 20 recipes from different sites:
 | 007 | M2 | [Running on a Mac](steps/007-running-on-a-mac/) | Done |
 | 008 | M2 | [A recipe from Mealie](steps/008-recipe-from-mealie/) | Done |
 | 009 | M2 | [Several named timers](steps/009-several-named-timers/) | In progress |
+| 010 | M2 | [Commands heard over a reply](steps/010-commands-heard-over-a-reply/) | In progress |
 
 ## Next
 
-- **Commands heard over a reply:** a command said while the assistant is talking, even through a long step, is heard the
-  first time.
+No step is planned yet. What M2 still needs is a new person cooking within 15 minutes.
 
 M1 ran end to end by voice in step 003. The rest of M2 is broken into steps as these finish.
