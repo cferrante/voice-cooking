@@ -8,10 +8,16 @@ from unicodedata import normalize
 
 from cooking.commands import UNKNOWN_REPLY
 from cooking.recipe import Recipe
-from cooking.session import NO_TIME_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY, ONLY_FIRST_REPLY
+from cooking.session import (
+    NO_TIME_REPLY,
+    NO_TIMER_REPLY,
+    NOT_FOUND_REPLY,
+    NOT_UNDERSTOOD_REPLY,
+    ONLY_FIRST_REPLY,
+)
 from cooking.timer import spoken
 
-_CLAIMS_NOTHING = ("", UNKNOWN_REPLY, NO_TIME_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY)
+_CLAIMS_NOTHING = ("", UNKNOWN_REPLY, NO_TIME_REPLY, NO_TIMER_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY)
 # Each time a step gives, with the shorter end of a range. `cooking.timer` reads fewer forms, and has its
 # own rules: a time that only this one reads gets no timer, which the recipe check counts by itself.
 _NUMBER = r"\d+\s*[¼-¾⅐-⅞]|\d+\s+\d+/\d+|\d+/\d+|\d*\.\d+|\d+|[¼-¾⅐-⅞]"
@@ -30,6 +36,8 @@ def from_recipe(reply: str, recipe: Recipe) -> bool:
         return True
     if (listed := _LINES.fullmatch(reply)) is not None:
         return _are_lines(listed[1], [ingredient.line for ingredient in recipe.ingredients])
+    if all(_is_of_a_timer(told, recipe) for told in re.split(r"(?<=\.) (?=The step)", reply)):
+        return True
     return any(_is_timer(reply, number, step) for number, step in enumerate(recipe.steps, 1))
 
 
@@ -48,6 +56,21 @@ def _are_lines(said: str, lines: list[str]) -> bool:
     )
 
 
+def _is_of_a_timer(told: str, recipe: Recipe) -> bool:
+    """Whether one sentence about the timers names only steps that give a time, and no longer a time."""
+    left = re.fullmatch(r"The step (\d+) timer has (.+) left\.", told)
+    return left is not None and any(_can_be_left(left[2], seconds) for seconds in _seconds(int(left[1]), recipe))
+
+
+def _seconds(number: int, recipe: Recipe) -> list[int]:
+    """The seconds of each time that step `number` gives; none with no such step."""
+    return [seconds for step in recipe.steps[number - 1 : number] for seconds, _ in _times(step)] if number else []
+
+
+def _can_be_left(told: str, seconds: int) -> bool:
+    return any(told == spoken(left) for left in range(seconds + 1))
+
+
 def _is_timer(reply: str, number: int, step: str) -> bool:
     if reply.startswith("Timer started") and reply.endswith(f" {ONLY_FIRST_REPLY}"):
         if _how_many_times(step) < 2:
@@ -62,7 +85,7 @@ def _tells(reply: str, number: int, seconds: int, said: str) -> bool:
     if reply in (f"Timer started for step {number}: {told}.{recipes}", f"The step {number} timer is done.{recipes}"):
         return True
     running = re.fullmatch(rf"The step {number} timer is already running: (.+) left\.", reply)
-    return running is not None and any(running[1] == spoken(left) for left in range(seconds + 1))
+    return running is not None and _can_be_left(running[1], seconds)
 
 
 def _times(step: str) -> Iterator[tuple[int, str]]:

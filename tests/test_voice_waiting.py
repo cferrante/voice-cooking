@@ -297,6 +297,16 @@ def test_a_command_stops_a_questions_reply(monkeypatch: pytest.MonkeyPatch) -> N
     cook(monkeypatch, scene)
 
 
+def test_how_long_is_left_is_answered_over_a_reply(monkeypatch: pytest.MonkeyPatch) -> None:  # Step 009, AC 7
+    async def scene(kitchen: Kitchen) -> None:
+        kitchen.say("How long is left?")  # over the start, which is still playing
+        await kitchen.logged(1)
+        assert kitchen.replies()[1:] == ["No timer is running."]
+        assert ("stop", "") in kitchen.page
+
+    cook(monkeypatch, scene)
+
+
 def test_a_newer_question_takes_the_waiting_ones_place(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 7
     async def scene(kitchen: Kitchen) -> None:
         kitchen.say(QUESTION)

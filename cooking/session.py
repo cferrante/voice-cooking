@@ -13,7 +13,12 @@ NOT_UNDERSTOOD_REPLY = "I didn't understand that question."
 UNANSWERED = ("not_found", "not_understood")  # the actions of those two
 NO_TIME_REPLY = "The recipe gives no time for this step."
 ONLY_FIRST_REPLY = "This step gives more than one time, and I can only time the first."
+NO_TIMER_REPLY = "No timer is running."
 _NS = 1_000_000_000
+
+
+def _left(timer: Timer, now_ns: int) -> str:
+    return spoken(-(-(timer.ends_ns - now_ns) // _NS))  # rounded up: never less than there is
 
 
 @dataclass(frozen=True)
@@ -79,10 +84,9 @@ class Session:
         """Start the current step's timer, its length as the step's text gives it. `now_ns` is the
         caller's monotonic clock: the core reads none (decision 025)."""
         # One past its end runs no more, even with its end still to be told.
-        running = next((t for t in self.timers if t.step == self.step and now_ns < t.ends_ns), None)
+        running = next((timer for timer in self._running(now_ns) if timer.step == self.step), None)
         if running is not None:
-            left = -(-(running.ends_ns - now_ns) // _NS)  # rounded up: never less than there is
-            return Reply("timer_running", f"The {running.name} is already running: {spoken(left)} left.")
+            return Reply("timer_running", f"The {running.name} is already running: {_left(running, now_ns)} left.")
         text = self.recipe.steps[self.step - 1]
         length = length_in(text)
         if length is None:
@@ -92,6 +96,16 @@ class Session:
         self.timers.append(timer)
         told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{timer.ranged()}"
         return Reply("timer_start", f"{told} {ONLY_FIRST_REPLY}" if gives_several(text) else told)
+
+    def _running(self, now_ns: int) -> list[Timer]:
+        """The timers with time left, the next to end first; of two at the same moment, the lower step's."""
+        running = [timer for timer in self.timers if now_ns < timer.ends_ns]
+        return sorted(running, key=lambda timer: (timer.ends_ns, timer.step))
+
+    def time_left(self, now_ns: int) -> Reply:
+        """How long each timer has left (decision 044)."""
+        told = [f"The {timer.name} has {_left(timer, now_ns)} left." for timer in self._running(now_ns)]
+        return Reply("timer_left", " ".join(told) or NO_TIMER_REPLY)
 
     def next_end_ns(self, after_ns: int = -1) -> int | None:
         """When the next timer ends, which may have passed, among those that end after `after_ns`;

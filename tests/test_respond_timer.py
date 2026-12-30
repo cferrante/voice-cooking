@@ -1,9 +1,9 @@
-"""The timer command, beside the four: AC 2 of step 003 (decision 024)."""
+"""The timer commands: AC 2 of step 003, and AC 7 to 11 of step 009 (decisions 024 and 044)."""
 
 import pytest
 
 from cooking.commands import is_command, respond
-from cooking.recipe import SCRAMBLED_EGGS
+from cooking.recipe import SCRAMBLED_EGGS, Ingredient, Recipe
 from cooking.session import Session
 from voice.handler import handle
 
@@ -71,3 +71,43 @@ def test_the_voice_handler_passes_its_time_through(session: Session) -> None:  #
     reply = handle(session, "Okay. Start the timer.", now_ns=7 * S)
     assert reply is not None and reply.action == "timer_start"
     assert [timer.ends_ns for timer in session.timers] == [27 * S]
+
+
+CHECK = ["how long is left", "how much time is left", "check the timer", "check the timers"]
+SOUP = Recipe(
+    "Soup", (Ingredient("1 onion"),), ("Boil for 12 minutes.", "Fry for 90 seconds.", "Stir.", "Rest for 5 minutes.")
+)
+
+
+def soup(*steps: int) -> Session:
+    """The soup, with these steps' timers started at 0 s, in this order. The cook is on step 3."""
+    session = Session(SOUP)
+    for session.step in steps:
+        session.start_timer(0)
+    session.step = 3
+    return session
+
+
+@pytest.mark.parametrize("said", [*CHECK, "How long is left?", "Check the timers."])
+def test_every_timer_is_told_the_next_to_end_first(said: str) -> None:  # Step 009, AC 7
+    session = soup(1, 2)
+    running = list(session.timers)
+    reply = respond(session, said, now_ns=0)
+    assert reply.action == "timer_left"
+    assert reply.text == "The step 2 timer has 1 minute 30 seconds left. The step 1 timer has 12 minutes left."
+    assert session.timers == running and session.step == 3
+
+
+def test_time_left_is_never_less_than_there_is() -> None:  # Step 009, AC 7
+    assert respond(soup(2), CHECK[0], now_ns=90 * S - 1).text == "The step 2 timer has 1 second left."
+
+
+@pytest.mark.parametrize("said", CHECK)
+def test_with_no_timer_the_reply_says_so(said: str) -> None:  # Step 009, AC 11
+    assert respond(soup(), said, now_ns=0).text == "No timer is running."
+    assert respond(soup(2), said, now_ns=90 * S).text == "No timer is running."  # ended, and about to be told
+
+
+@pytest.mark.parametrize("said", CHECK)
+def test_a_check_is_a_command(said: str) -> None:  # Step 009, AC 7: it is answered at once, over a reply
+    assert is_command(said, SOUP)

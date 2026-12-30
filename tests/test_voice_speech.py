@@ -38,6 +38,11 @@ FORMS = [
     # Step 003, decision 024: step 2 gives no time, so a timer form understood says so.
     ("start the timer", "timer_none"),
     ("set a timer", "timer_none"),
+    # Step 009, AC 16: the forms of decision 044.
+    ("how long is left?", "timer_left"),
+    ("how much time is left?", "timer_left"),
+    ("check the timer", "timer_left"),
+    ("check the timers", "timer_left"),
 ]
 
 

@@ -178,6 +178,25 @@ def test_a_timer_is_checked_without_the_timers_own_rules(step: str, told: str, e
     assert from_recipe(f"Timer started for step 1: {told}", recipe) == expected
 
 
+SOUP = Recipe("Soup", (), ("Boil for 12 minutes.", "Fry for 90 seconds.", "Stir."))
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    [
+        ("No timer is running.", True),
+        ("The step 2 timer has 1 minute 30 seconds left. The step 1 timer has 12 minutes left.", True),
+        ("The step 2 timer has 5 seconds left.", True),
+        ("The step 2 timer has 2 minutes left.", False),  # more than the recipe gives
+        ("The step 2 timer has 5 seconds left. The step 1 timer has 13 minutes left.", False),
+        ("The step 3 timer has 5 seconds left.", False),  # that step gives no time
+        ("The step 9 timer has 5 seconds left.", False),
+    ],
+)
+def test_what_is_told_of_the_timers_is_the_recipes(reply: str, expected: bool) -> None:  # Step 009, AC 21, AC 26
+    assert from_recipe(reply, SOUP) == expected
+
+
 def test_every_reply_the_session_gives_is_from_the_recipe() -> None:  # AC 26
     session, now = Session(SCRAMBLED_EGGS), 0
     ends: list[End] = []

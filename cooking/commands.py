@@ -13,6 +13,7 @@ _PHRASES = {
     "repeat": ("repeat", "repeat that", "again"),
     # Only the forms speech-to-text hears reliably (decision 024, updated 2026-12-14).
     "timer": ("start the timer", "set a timer"),
+    "timer_left": ("how long is left", "how much time is left", "check the timer", "check the timers"),
 }
 _ACTIONS = {phrase: action for action, phrases in _PHRASES.items() for phrase in phrases}
 # The ten forms of decision 038. Any other ending may ask what the recipe can't say: "how much butter is left".
@@ -93,5 +94,7 @@ def respond(session: Session, said: str, *, now_ns: int) -> Reply:
             return session.repeat()
         case "timer":
             return session.start_timer(now_ns)
+        case "timer_left":
+            return session.time_left(now_ns)
         case _:  # no command, so the question found above
             return Reply("not_understood", NOT_UNDERSTOOD_REPLY)
