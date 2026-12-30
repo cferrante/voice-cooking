@@ -191,6 +191,13 @@ SOUP = Recipe("Soup", (), ("Boil for 12 minutes.", "Fry for 90 seconds.", "Stir.
         ("The step 2 timer has 5 seconds left. The step 1 timer has 13 minutes left.", False),
         ("The step 3 timer has 5 seconds left.", False),  # that step gives no time
         ("The step 9 timer has 5 seconds left.", False),
+        ("The step 2 timer is stopped.", True),
+        ("The step 9 timer isn't running.", True),  # it claims nothing
+        ("The step 2 timer is already done. The step 1 timer is still running.", True),
+        ('The step 2 timer and the step 1 timer are running. Say which one, such as "stop the step 2 timer".', True),
+        ("The step 3 timer is stopped.", False),
+        ("The step 2 timer is already done. The step 3 timer is still running.", False),
+        ('The step 2 timer and the step 1 timer are running. Say which one, such as "stop the step 3 timer".', False),
     ],
 )
 def test_what_is_told_of_the_timers_is_the_recipes(reply: str, expected: bool) -> None:  # Step 009, AC 21, AC 26

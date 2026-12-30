@@ -15,10 +15,18 @@ NO_TIME_REPLY = "The recipe gives no time for this step."
 ONLY_FIRST_REPLY = "This step gives more than one time, and I can only time the first."
 NO_TIMER_REPLY = "No timer is running."
 _NS = 1_000_000_000
+_JUST_ENDED_NS = 30 * _NS  # how long "stop the timer" may still mean the one that ended (decision 044)
 
 
 def _left(timer: Timer, now_ns: int) -> str:
     return spoken(-(-(timer.ends_ns - now_ns) // _NS))  # rounded up: never less than there is
+
+
+def _named(timers: list[Timer], doing: str) -> str:
+    """ "The step 3 timer and the step 5 timer are running." """
+    *others, last = [f"the {timer.name}" for timer in timers]
+    told = f"{', '.join(others)} and {last} are" if others else f"{last} is"
+    return f"{told[0].upper()}{told[1:]} {doing}."
 
 
 @dataclass(frozen=True)
@@ -42,6 +50,7 @@ class Session:
         self.step = 1  # 1-based, as the cook hears it
         # In the order they were started, with any whose end hasn't been told yet (decision 042).
         self.timers: list[Timer] = []
+        self._told_last: tuple[Timer, int] | None = None  # the last end told, and when
 
     @property
     def total(self) -> int:
@@ -94,6 +103,7 @@ class Session:
         ends_ns = now_ns + length.seconds * _NS
         timer = Timer(f"step {self.step} timer", self.step, length.seconds, length.said, ends_ns)
         self.timers.append(timer)
+        self._told_last = None  # from here on, "stop the timer" means one that runs
         told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{timer.ranged()}"
         return Reply("timer_start", f"{told} {ONLY_FIRST_REPLY}" if gives_several(text) else told)
 
@@ -107,6 +117,40 @@ class Session:
         told = [f"The {timer.name} has {_left(timer, now_ns)} left." for timer in self._running(now_ns)]
         return Reply("timer_left", " ".join(told) or NO_TIMER_REPLY)
 
+    def stop_timer(self, step: int | None, now_ns: int) -> Reply:
+        """Stop the timer of `step` or, with none named, the only one running. When it isn't clear which
+        is meant, none is stopped, since the time it has counted would be lost (decision 044)."""
+        running, ended = self._running(now_ns), self._just_ended(now_ns)
+        if step is not None:
+            if named := [timer for timer in running if timer.step == step]:
+                return self._stop(named[0])
+            if ended is not None and ended.step == step:
+                return Reply("timer_not_stopped", f"The {ended.name} is already done.")
+            return Reply("timer_not_stopped", f"The step {step} timer isn't running.")
+        if ended is not None:
+            still = f" {_named(running, 'still running')}" if running else ""
+            return Reply("timer_not_stopped", f"The {ended.name} is already done.{still}")
+        if not running:
+            return Reply("timer_not_stopped", NO_TIMER_REPLY)
+        if len(running) == 1:
+            return self._stop(running[0])
+        example = f'Say which one, such as "stop the {running[0].name}".'
+        return Reply("timer_not_stopped", f"{_named(running, 'running')} {example}")
+
+    def _stop(self, timer: Timer) -> Reply:
+        self.timers.remove(timer)
+        return Reply("timer_stop", f"The {timer.name} is stopped.")
+
+    def _just_ended(self, now_ns: int) -> Timer | None:
+        """The timer whose end the cook has just heard, or is about to: "stop the timer" probably means
+        that one."""
+        untold = [timer for timer in self.timers if timer.ends_ns <= now_ns]
+        if untold:
+            return max(untold, key=lambda timer: (timer.ends_ns, timer.step))
+        if self._told_last is None or now_ns - self._told_last[1] >= _JUST_ENDED_NS:
+            return None
+        return self._told_last[0]
+
     def next_end_ns(self, after_ns: int = -1) -> int | None:
         """When the next timer ends, which may have passed, among those that end after `after_ns`;
         None with no such timer."""
@@ -119,4 +163,5 @@ class Session:
         if ended is None or now_ns < ended.ends_ns:
             return None
         self.timers.remove(ended)
+        self._told_last = (ended, now_ns)
         return End(ended, f"The {ended.name} is done.{ended.ranged()}")

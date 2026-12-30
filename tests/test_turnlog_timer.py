@@ -62,3 +62,20 @@ def test_the_end_is_one_timer_line_holding_its_step() -> None:  # AC 9
 def test_a_line_of_the_wrong_shape_is_refused(fields: dict[str, object], reason: str) -> None:  # AC 9
     with pytest.raises(ValueError, match=reason):
         Turn(time=WHEN, recipe="Soup", action="timer_done", reply="", step_before=1, step_after=1, **fields)  # type: ignore[arg-type]
+
+
+def test_a_whole_sessions_timers_in_the_log(tmp_path: Path) -> None:  # Step 009, AC 19
+    log = tmp_path / "turns.jsonl"
+    said = [
+        *("next", "next", "start the timer", "next", "next", "start the timer", "stop the timer"),
+        *("how long is left", "stop the step 3 timer", "stop the step 3 timer", "next"),
+    ]
+    clock = iter([*(0 for _ in said[:-1]), 200 * 1_000_000_000])
+    typed = io.StringIO("\n".join(said) + "\n")
+    assert main(["--log", str(log)], typed, io.StringIO(), io.StringIO(), {}, clock_ns=lambda: next(clock)) == 0
+    lines = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert [line["action"] for line in lines] == [
+        *("next", "next", "timer_start", "next", "next", "timer_start", "timer_not_stopped"),
+        *("timer_left", "timer_stop", "timer_not_stopped", "timer_done", "next"),
+    ]
+    assert [line["timer_step"] for line in lines if line["source"] == "timer"] == [5]  # none for the one stopped

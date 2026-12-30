@@ -51,7 +51,7 @@ How the step is built, part by part, before any row.
 | 009.7 | Several timers in the session, each with its name, and in text mode ([042](../../decisions/042-timer-for-each-step.md)). The text under the architecture diagram changes too | `tests/test_session_timer.py` and `tests/test_text_mode_timer.py`: two at once, moving between steps, the same step twice, a new one after an end, two ends before one typed line (AC 1, 2, 3, 18) | Tests pass; breaks caught: a second timer replaces the first, ends told in the order they started | ✅ |
 | 009.8 | The agent announces each end in its turn ([043](../../decisions/043-timer-ends-wait-their-turn.md)), and the timers' target in the results says how a waiting end is counted | `tests/test_voice_timers.py`, with a fake clock: a shorter timer started second, two ends at once, an end during an announcement, a command and then other speech over an announcement, the page closed with several running (AC 4, 5, 6, 20) | Tests pass; breaks caught: the wait not set again, the first announcement cut, an end lost. Two timers heard in the browser | ✅ |
 | 009.9 | "How long is left?" and its other forms ([044](../../decisions/044-timers-checked-and-stopped-by-phrase.md)) | `tests/test_respond_timer.py`: each form, no timer, one, and several in order. `tests/test_questions.py`: the background sentences. `tests/test_voice_speech.py`: each form is heard (AC 7, 11, 16, 17) | Tests pass; breaks caught: the order reversed, a timer changed by the question | ✅ |
-| 009.10 | Stopping a timer (044), and the turn log's new actions | The same files: each form, the number as a digit and a word, several running, none, a step with no timer, and 29 and 31 seconds after another's end. `tests/test_turnlog_timer.py`: a whole session's log (AC 8, 9, 10, 11, 16, 17, 19) | Tests pass; breaks caught: the only running timer stopped after another's end, a stopped timer announced | Not started |
+| 009.10 | Stopping a timer (044), and the turn log's new actions | The same files: each form, the number as a digit and a word, several running, none, a step with no timer, and 29 and 31 seconds after another's end. `tests/test_turnlog_timer.py`: a whole session's log (AC 8, 9, 10, 11, 16, 17, 19) | Tests pass; breaks caught: the only running timer stopped after another's end, a stopped timer announced | ✅ |
 | 009.11 | "What step am I on?" and its other forms | The same files: each form on the first, a middle and the last step (AC 12, 16, 17) | Tests pass; break caught: the step changes | Not started |
 | 009.12 | The page: the recipe's name, every timer with its sentence, and the ingredients | `tests/test_voice_page.py`: the message on the start, a reply, and a timer's start, stop and end; a recipe that holds HTML; the page writes only text (AC 13, 15, 28) | Tests pass; breaks caught: a stopped timer still sent, HTML let through. A person looks at the page with two timers running and one done (AC 14, 15, 28) | Not started |
 | 009.13 | The scripted run with two timers at once, one stopped, and the new questions | `tests/test_measure.py`: two runs agree, and a session that loses its second timer counts lower (AC 21) | Tests pass; run typed and spoken, with a row for each in the results | Not started |
@@ -97,16 +97,28 @@ problem was found goes in the commit body, not here.
 | 009.8 | Break: *other speech tells the waiting end at once* | 2 failed |
 | 009.8 | Break: *an end told by the cook's turn is cut* | 7 failed |
 | 009.8 | Break: *an end told twice over, by the turn and by the wait* | 1 failed |
+| 009.8 | Passes | Two timers in the browser, 2026-12-30: a person heard both announcements |
 | 009.9 | Failed first | `tests/test_respond_timer.py`, `tests/test_voice_waiting.py` and `tests/test_measure.py`: the phrases weren't commands, and the replies counted as made up |
 | 009.9 | Passes | The same tests, the background sentences, and `tests/test_voice_speech.py`: each form is heard |
 | 009.9 | Break: *the order reversed* | Caught by `tests/test_respond_timer.py` |
 | 009.9 | Break: *a timer changed by the question* | Caught by the same file |
 | 009.9 | Break: *time left rounded down* | Caught by the same file |
+| 009.10 | Failed first | 28 tests in `tests/test_respond_timer.py`, `tests/test_turnlog_timer.py`, `tests/test_voice_timers.py` and `tests/test_measure.py` |
+| 009.10 | Passes | The same tests, the background sentences, and `tests/test_voice_speech.py` |
+| 009.10 | Measured: the new forms, 20 tries each | Said in the agent's own voice, with the built-in recipe's ingredients as a hint. Checking: 19, 20, 20 and 20. Stopping: 20 for "stop the timer", 19 for "cancel the timer", and 18 to 20 for the four with a step's number |
+| 009.10 | Break: *the only running timer stopped after another's end* | 4 failed |
+| 009.10 | Break: *a stopped timer announced* | 8 failed |
+| 009.10 | Break: *one of several stopped* | 3 failed |
+| 009.10 | Break: *the 30 seconds never over* | 1 failed |
+| 009.10 | Break: *an end not told yet ignored* | 1 failed |
+| 009.10 | Break: *the step's number ignored* | 10 failed |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
+| 1 | 009.10: starting any timer ends the 30 seconds in which "stop the timer" means the one that has ended | A cook who has started another timer since means that one |
+| 2 | 009.10: the 30 seconds count from when the end is told, not from when it came | An end can wait for another announcement and, in text mode, for the next line typed |
 
 ## Review findings
 

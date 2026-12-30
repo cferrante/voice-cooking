@@ -43,6 +43,10 @@ FORMS = [
     ("how much time is left?", "timer_left"),
     ("check the timer", "timer_left"),
     ("check the timers", "timer_left"),
+    ("stop the timer", "timer_not_stopped"),  # none is running
+    ("cancel the timer", "timer_not_stopped"),
+    ("stop the step three timer", "timer_not_stopped"),
+    ("cancel the step five timer", "timer_not_stopped"),
 ]
 
 

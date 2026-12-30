@@ -36,7 +36,7 @@ def from_recipe(reply: str, recipe: Recipe) -> bool:
         return True
     if (listed := _LINES.fullmatch(reply)) is not None:
         return _are_lines(listed[1], [ingredient.line for ingredient in recipe.ingredients])
-    if all(_is_of_a_timer(told, recipe) for told in re.split(r"(?<=\.) (?=The step)", reply)):
+    if all(_is_of_a_timer(told, recipe) for told in re.split(r"(?<=\.) (?=The step|Say which)", reply)):
         return True
     return any(_is_timer(reply, number, step) for number, step in enumerate(recipe.steps, 1))
 
@@ -58,8 +58,17 @@ def _are_lines(said: str, lines: list[str]) -> bool:
 
 def _is_of_a_timer(told: str, recipe: Recipe) -> bool:
     """Whether one sentence about the timers names only steps that give a time, and no longer a time."""
+    if re.fullmatch(r"The step \d+ timer isn't running\.", told):  # whatever step was named
+        return True
     left = re.fullmatch(r"The step (\d+) timer has (.+) left\.", told)
-    return left is not None and any(_can_be_left(left[2], seconds) for seconds in _seconds(int(left[1]), recipe))
+    if left is not None:
+        return any(_can_be_left(left[2], seconds) for seconds in _seconds(int(left[1]), recipe))
+    named = re.fullmatch(
+        r"the step \d+ timer(?:(?:,| and) the step \d+ timer)*"
+        r" (?:is|are) (?:stopped|already done|(?:still )?running)\.",
+        told[:1].lower() + told[1:],
+    ) or re.fullmatch(r'Say which one, such as "stop the step \d+ timer"\.', told)
+    return named is not None and all(_seconds(int(number), recipe) for number in re.findall(r"\d+", told))
 
 
 def _seconds(number: int, recipe: Recipe) -> list[int]:

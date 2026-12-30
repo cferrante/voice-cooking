@@ -168,6 +168,39 @@ def test_a_timer_ending_while_a_command_is_transcribed_cuts_nothing(monkeypatch:
     cook(monkeypatch, scene)
 
 
+def test_a_stopped_timer_is_never_announced(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 9, AC 19
+    async def scene(kitchen: Kitchen) -> None:
+        await both_running(kitchen, step_3_at_s=0)
+        kitchen.say("Stop the step three timer.")
+        await kitchen.logged(1)
+        await kitchen.quiet()
+        kitchen.page.clear()
+        kitchen.ns = 60 * S
+        await kitchen.quiet()
+        assert kitchen.page == []  # not even a "stop"
+        kitchen.ns = 120 * S
+        await kitchen.logged(2)
+        assert [turn.reply for turn in kitchen.turns] == ["The step 3 timer is stopped.", DONE_5]
+
+    cook(monkeypatch, scene)
+
+
+def test_stop_said_over_an_announcement_quiets_it_and_no_more(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 10
+    async def scene(kitchen: Kitchen) -> None:
+        await both_running(kitchen, step_3_at_s=0)
+        kitchen.ns = 20 * S
+        await kitchen.logged(1)
+        kitchen.say("Stop the timer.")
+        await kitchen.logged(2)
+        assert kitchen.page.count(("stop", "")) == 2
+        assert kitchen.replies()[-1] == "The step 3 timer is already done. The step 5 timer is still running."
+        await kitchen.quiet()
+        kitchen.ns = 120 * S
+        await kitchen.told(DONE_5)
+
+    cook(monkeypatch, scene)
+
+
 def test_closing_the_page_ends_every_timer(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 20
     async def scene(kitchen: Kitchen) -> None:
         others = asyncio.all_tasks()
