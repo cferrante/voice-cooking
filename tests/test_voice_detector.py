@@ -14,6 +14,7 @@ from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Microphone, Notice,
 from voice.pipeline import Detector  # Pipecat itself is imported only by voice.pipeline
 from voice.wire import SAMPLE_RATE
 
+READING = b"\x00\x00" * round(READING_S * SAMPLE_RATE)
 CHUNK = SAMPLE_RATE // 50 * 2  # 20 ms, as the page sends
 
 
@@ -73,6 +74,27 @@ def test_the_limit_told_is_the_detectors_own() -> None:  # AC 1: the page's mark
     detector.set_params(detector.params.model_copy(update={"min_volume": 0.4}))
     states(detector, noise(1, -50))
     assert {reading.limit for reading in told} == {0.4}
+
+
+@pytest.mark.parametrize(
+    ("count", "level", "accepted"),
+    [
+        (2, 0.6, True),  # 0.064 s, at the limit
+        (1, 0.9, False),  # a click
+        (50, 0.59, False),  # quiet speech, however long
+    ],
+)
+def test_speech_counts_after_two_readings_at_the_limit(  # step 010, AC 1, 2
+    count: int, level: float, accepted: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pipecats_own: Any = Detector.__bases__[0]
+    speech = iter([True] * count + [False] * 10)
+    monkeypatch.setattr(pipecats_own, "voice_confidence", lambda *_: 0.9 if next(speech) else 0.0)
+    monkeypatch.setattr(pipecats_own, "_get_smoothed_volume", lambda *_: level)
+    detector: Any = Detector(lambda _reading: None)
+    detector.set_sample_rate(SAMPLE_RATE)
+    seen = [detector._run_analyzer(READING).name for _ in range(count + 10)]
+    assert ("SPEAKING" in seen) == accepted
 
 
 def test_only_exact_zeros_are_silent() -> None:  # AC 2, 14

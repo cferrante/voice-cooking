@@ -12,10 +12,11 @@ from voice.utterance import SILENCE_S
 
 VOLUME_LIMIT = 0.6  # the level speech must stay at or above to be heard (decision 030)
 READING_S = 0.032  # how much sound a reading covers: 512 samples at 16 kHz
+START_S = 2 * READING_S  # how long speech must stay there to be heard (decision 047)
 NO_SOUND_S = 5.0  # how long every sample is zero before the cook is told
 SOUND_BACK_S = 5.0  # how long sound is back before that notice goes, so it can be read
 GAP_S = 1.0  # a silence this long means the sound wasn't back; a quiet room's is mostly zeros
-SPEECH_S = 0.2  # speech shorter than this isn't judged, as voice detection wouldn't take it either
+SPEECH_S = 0.2  # speech shorter than this isn't judged too quiet, so a clatter shows no notice
 FORGET_S = 10.0  # how long the too-quiet notice stays with no more quiet speech
 
 NO_SOUND = (

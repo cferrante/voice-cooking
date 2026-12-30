@@ -44,7 +44,7 @@ from pipecat.workers.runner import WorkerRunner
 
 from voice import timer_watch, utterance, wire
 from voice.conversation import Conversation, Event, Heard, Said, Speak
-from voice.microphone import MESSAGE_NAMES, VOLUME_LIMIT, Microphone, Notice, Reading
+from voice.microphone import MESSAGE_NAMES, START_S, VOLUME_LIMIT, Microphone, Notice, Reading
 
 SPEECH_HOLDS_NS = 5_000_000_000  # the longest a timer's end waits for speech: a television's may never stop
 READINGS_PER_LEVEL = 3  # the page is sent every third level: one each 96 ms
@@ -84,7 +84,7 @@ class Detector(SileroVADAnalyzer):
     `tell` is called on the detector's own thread."""
 
     def __init__(self, tell: Callable[[Reading], None]) -> None:
-        super().__init__(params=VADParams(stop_secs=utterance.SILENCE_S, min_volume=VOLUME_LIMIT))
+        super().__init__(params=VADParams(start_secs=START_S, stop_secs=utterance.SILENCE_S, min_volume=VOLUME_LIMIT))
         self._tell = tell
         self._speech = False
         self._measured: list[tuple[bool, float, bool]] = []
