@@ -38,11 +38,16 @@ Counts, not percentages, as most runs are small.
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Piper's voice, no microphone | 12 of 12 | 7 of 7 | 2 of 2 | 0 | 1.6 s |
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Typed | 12 of 12 | 7 of 7 | 2 of 2 | 0 | Not measured |
 | 2026-12-29 | 0.2.0 ² | Scripted | Built-in eggs | Piper's voice, no microphone | 12 of 12 | 7 of 7 | 2 of 2 | 0 | 1.5 s |
+| 2026-12-30 | 0.3.0 ³ | Scripted | Built-in eggs | Typed | 15 of 15 | 7 of 7 | 4 of 4 | 0 | Not measured |
+| 2026-12-30 | 0.3.0 ³ | Scripted | Built-in eggs | Piper's voice, no microphone | 15 of 15 | 7 of 7 | 4 of 4 | 0 | 1.5 s |
 | 2026-12-29 | 0.2.0 ² | Read aloud | Parmesan white bean soup, from Mealie | One person, one computer | 9 of 12 | 6 of 9 | 2 of 2 | 0 | 1.5 s |
 
 ¹ With a trial change, not released, that opens the page from another device over HTTPS.
 
 ² With [step 008](steps/008-recipe-from-mealie/spec.md) under way: recipes from Mealie, more ways to ask, and amounts said in words.
+
+³ With [step 009](steps/009-several-named-timers/spec.md) under way: several timers. The conversation is longer from here on, with two
+timers at once, one of them stopped, and questions about them, so its counts can't be compared with the rows above.
 
 In the first three runs, all nine quantity questions that failed were about butter: eight were heard as another word
 ("better", "button"), and one was heard right but worded in a way the rules don't cover ("How much butter do I put in?").

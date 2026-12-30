@@ -56,7 +56,7 @@ How the step is built, part by part, before any row.
 | 009.12 | The page: the recipe's name, every timer with its sentence, and the ingredients | `tests/test_voice_page.py`: the message on the start, a reply, and a timer's start, stop and end; a recipe that holds HTML; the page writes only text (AC 13, 15, 28) | Tests pass; breaks caught: a stopped timer still sent, HTML let through. A person looks at the page with two timers running and one done (AC 14, 15, 28) | ✅ |
 | 009.19 | A timer that ends while the cook is speaking is announced once they finish (043) | `tests/test_voice_timers.py`: an end during a command, during other speech, and during speech that never stops (AC 29) | Tests pass; breaks caught: announced at once, no limit to the wait. Heard in the browser | In progress |
 | 009.20 | Time left is told to the nearest minute, and in seconds under a minute (044) | `tests/test_respond_timer.py`: over an hour, over a minute, and under one (AC 2, 7). `tests/test_measure.py`: the new wording isn't counted as made up | Tests pass; breaks caught: seconds told over a minute, a time under a minute rounded | ✅ |
-| 009.13 | The scripted run with two timers at once, one stopped, and the new questions | `tests/test_measure.py`: two runs agree, and a session that loses its second timer counts lower (AC 21) | Tests pass; run typed and spoken, with a row for each in the results | Not started |
+| 009.13 | The scripted run with two timers at once, one stopped, and the new questions | `tests/test_measure.py`: two runs agree, and a session that loses its second timer counts lower (AC 21) | Tests pass; run typed and spoken, with a row for each in the results | ✅ |
 | 009.14 | The recipe check counts steps that give several times, and is run on the 11 sample recipes | `tests/test_measure_recipes.py`: a recipe with one such step counts 1 (AC 26) | Tests pass; the 11 are in the results, in a table of their own. A lost step or a made-up reply is fixed here, test-first | Not started |
 | 009.15 | The README and its picture, [using the assistant](../../using.md), [the turn log](../../turn-log.md), the Mealie guide with how to split a step, and the changelog | None: text only | Every command run as written; the link, README and wording checks pass | Not started |
 | 009.16 | A person reads a script aloud with the microwave sweet potatoes, then splits step 4 in a second copy and starts both timers | None: manual checks (AC 22, 27) | Both pass. The read-aloud run has its row in the results, no worse than the last of its kind | Not started |
@@ -139,6 +139,11 @@ problem was found goes in the commit body, not here.
 | 009.20 | Break: *seconds told over a minute* | 11 failed |
 | 009.20 | Break: *a time under a minute rounded* | 10 failed |
 | 009.20 | Break: *always rounded down* | 1 failed |
+| 009.13 | Failed first | `tests/test_measure.py`: the conversation had 2 timers, and losing a second one changed no count |
+| 009.13 | Passes | The same tests. Typed: 15 of 15 steps, 7 of 7 quantities and 4 of 4 timers, nothing made up. Spoken: the same, in all 5 runs |
+| 009.13 | Measured: the longest wait, 5 spoken runs | 1.5 to 1.7 s in four of them, and 6.3 s in one, while the computer was busy with other work. Three later runs, on a quieter computer, didn't repeat it. The cause isn't proved |
+| 009.13 | Break: *an end nobody expected counted as right* | Caught by `tests/test_measure.py` |
+| 009.13 | Break: *a wrong answer not shown* | Caught by the same file |
 
 ## Deviations
 

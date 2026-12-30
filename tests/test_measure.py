@@ -14,7 +14,7 @@ from cooking.recipe import SCRAMBLED_EGGS, Ingredient, Recipe
 from cooking.session import End, Reply, Session
 from measure.__main__ import main
 from measure.from_recipe import from_recipe
-from measure.scripted import SCRIPT, Ask, Counts, Wait, spoken_run, typed_run
+from measure.scripted import SCRIPT, Ask, Counts, Result, Wait, spoken_run, typed_run
 
 STEPS = sum(isinstance(e, Ask) and e.about == "step" for e in SCRIPT)
 QUANTITIES = sum(isinstance(e, Ask) and e.about == "quantity" for e in SCRIPT)
@@ -54,8 +54,45 @@ def test_every_answer_is_right_and_two_runs_agree(run: Callable[[], Counts]) -> 
     assert (first.longest_wait_us is None) == (run is typed)
 
 
-def test_the_script_asks_enough() -> None:  # AC 19
-    assert STEPS >= 8 and QUANTITIES >= 6 and TIMERS >= 2
+@pytest.mark.parametrize("run", [typed_run, lambda: spoken_run(Letters(), Letters(), Letters())])
+def test_nothing_is_missed(run: Callable[[], Result]) -> None:  # AC 19; step 009, AC 21
+    assert run().misses == []
+
+
+def test_the_script_asks_enough() -> None:  # AC 19; step 009, AC 21
+    assert STEPS >= 8 and QUANTITIES >= 6 and TIMERS >= 4
+    checked = {e.said for e in SCRIPT if isinstance(e, Ask) and e.about == "other" and e.right}
+    assert checked >= {"What step am I on?", "How long is left?", "Stop the timer.", "Stop the step three timer."}
+
+
+START_TIMER = Session.start_timer
+
+
+def _keeps_one_timer(session: Session, now_ns: int) -> Reply:
+    reply = START_TIMER(session, now_ns)
+    session.timers = session.timers[-1:]
+    return reply
+
+
+@RUNS
+def test_a_session_that_loses_a_second_timer_counts_lower(
+    run: Callable[[], Counts], monkeypatch: pytest.MonkeyPatch
+) -> None:  # Step 009, AC 21
+    monkeypatch.setattr(Session, "start_timer", _keeps_one_timer)
+    assert run().timer < TIMERS
+
+
+def _stops_nothing(_session: Session, _step: int | None, _now_ns: int) -> Reply:
+    return Reply("timer_stop", "The step 3 timer is stopped.")
+
+
+def test_a_wrong_answer_and_a_stopped_timer_that_ends_are_shown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # Step 009, AC 21
+    monkeypatch.setattr(Session, "stop_timer", _stops_nothing)
+    misses = typed_run().misses
+    assert any(miss.startswith("timer: ") and "The step 3 timer is done." in miss for miss in misses)
+    assert any(miss.startswith("other: 'Stop the timer.'") for miss in misses)
 
 
 def _skips_a_step(session: Session) -> Reply:

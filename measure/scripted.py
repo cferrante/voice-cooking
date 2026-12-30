@@ -7,10 +7,11 @@ line and the speech model hears it. The page, the microphone and the network tak
 
 import io
 import json
+import re
 import tempfile
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -32,7 +33,9 @@ _LEADS = {"next": 1, "back": -1, "same": 0}
 class Ask:
     said: str
     about: Literal["step", "quantity", "other"]  # what it counts towards; any reply can be made up
-    right: str = ""  # a step: where it leads, "next", "back" or "same"; a quantity: the recipe's line
+    # A step: where it leads, "next", "back" or "same". A quantity: the recipe's line. Any other: a
+    # pattern for the reply, which is in no count, but is shown as a miss when it is wrong.
+    right: str = ""
 
 
 @dataclass(frozen=True)
@@ -71,6 +74,29 @@ SCRIPT: tuple[Ask | Wait, ...] = (
     Ask("Next.", "step", "next"),  # already at the last step
     Ask("How hot should the pan be?", "other"),  # the recipe doesn't say
     Ask("How much butter do I put in?", "quantity", "2 tablespoons butter"),
+    # Two timers at once, one of them stopped, and the questions about them (step 009).
+    Ask("What step am I on?", "other", r"Step 6 of 6\."),
+    Ask("Go back.", "step", "back"),
+    Ask("Start the timer.", "other", r"Timer started for step 5: .+"),  # 2 minutes
+    Ask("Back.", "step", "back"),
+    Ask("Previous.", "step", "back"),
+    Wait(10),
+    Ask("Start the timer.", "other", r"Timer started for step 3: .+"),  # 20 seconds
+    Wait(5),
+    # The spoken run takes a moment to hear the question, so a second or two may be gone.
+    Ask(
+        "How long is left?",
+        "other",
+        r"The step 3 timer has 1[2-5] seconds left\. The step 5 timer has about 2 minutes left\.",
+    ),
+    Wait(14),
+    Wait(1, rings=3),
+    Ask("Stop the timer.", "other", r"The step 3 timer is already done\. The step 5 timer is still running\."),
+    Ask("Set a timer.", "other", r"Timer started for step 3: .+"),
+    Ask("Stop the step three timer.", "other", r"The step 3 timer is stopped\."),
+    Wait(89),  # past the end of the one that was stopped
+    Wait(1, rings=5),
+    Ask("Check the timers.", "other", r"No timer is running\."),
 )
 
 
@@ -98,12 +124,16 @@ Answered = list[tuple[Ask | Wait, list[Line]]]  # each entry of the script, with
 
 def _is_right(entry: Ask | Wait, lines: list[Line]) -> bool:
     if isinstance(entry, Wait):
+        if entry.rings is None:
+            return not lines
         done = f"The step {entry.rings} timer is done."
-        return any(line["source"] == "timer" and line["reply"].startswith(done) for line in lines)
+        return len(lines) == 1 and lines[0]["source"] == "timer" and lines[0]["reply"].startswith(done)
     cooks = [line for line in lines if line["source"] != "timer"]
     if not cooks:  # nothing was heard
         return False
     turn = cooks[-1]
+    if entry.about == "other":
+        return re.fullmatch(entry.right, turn["reply"]) is not None
     if entry.about == "quantity":
         return bool(turn["reply"] == f"The ingredient list says: {entry.right}.")
     total = len(RECIPE.steps)
@@ -118,14 +148,19 @@ def _count(answered: Answered) -> Result:
     misses, waits, made_up = [], [], 0
     for entry, lines in answered:
         about = "timer" if isinstance(entry, Wait) else entry.about
-        expected = f"the step {entry.rings} timer to end" if isinstance(entry, Wait) else repr(entry.said)
+        if isinstance(entry, Ask):
+            expected, counted = repr(entry.said), about != "other"
+            checked = counted or bool(entry.right)
+        else:
+            expected = "no timer to end" if entry.rings is None else f"the step {entry.rings} timer to end"
+            checked, counted = True, entry.rings is not None
         got = "; ".join(f"heard {line['input']!r}, told {line['reply']!r}" for line in lines) or "nothing"
-        if about != "other" and not (isinstance(entry, Wait) and entry.rings is None):
+        is_right = not checked or _is_right(entry, lines)
+        if counted:
             asked[about] += 1
-            if _is_right(entry, lines):
-                right[about] += 1
-            else:
-                misses.append(f"{about}: {expected}: {got}")
+            right[about] += is_right
+        if not is_right:
+            misses.append(f"{about}: {expected}: {got}")
         for line in lines:
             if not from_recipe(line["reply"], RECIPE):
                 made_up += 1
@@ -213,7 +248,10 @@ def spoken_run(cook: Synthesizer, voice: Synthesizer, ear: Transcriber, rest_s: 
             earlier = list(talk.session.timers)
             list(talk.speech_stopped(clock() - int(SILENCE_S * _NS)))
             clock.began = None
-            for timer in [timer for timer in talk.session.timers if timer not in earlier]:
-                clock.at = timer.ends_ns - timer.seconds * _NS  # the script's waits count from its start
+            # The script's waits count from when a timer starts, so the time taken to hear is left out.
+            talk.session.timers = [
+                timer if timer in earlier else replace(timer, ends_ns=clock.at + timer.seconds * _NS)
+                for timer in talk.session.timers
+            ]
         answered.append((entry, [json.loads(turn.line()) for turn in turns]))
     return _count(answered)
