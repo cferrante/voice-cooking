@@ -225,6 +225,8 @@
 
     function stop(why = "Stopped.") {
       clearInterval(pinger);
+      const ended = $("timers").childElementCount > 0 ? " Its timers have ended." : "";
+      showTimers([]); // the agent ends them with the session, so none will be announced
       if (ws !== null) {
         ws.onclose = null;
         ws.close();
@@ -237,7 +239,7 @@
       $("meter").hidden = true;
       $("bar").style.width = "0";
       $("microphone").textContent = "";
-      $("state").textContent = `${why} Press Start to connect again.`;
+      $("state").textContent = `${why}${ended} Press Start to connect again.`;
       $("start").disabled = false;
       $("stop").disabled = true;
     }
