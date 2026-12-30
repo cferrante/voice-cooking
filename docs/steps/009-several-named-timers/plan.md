@@ -57,9 +57,9 @@ How the step is built, part by part, before any row.
 | 009.19 | A timer that ends while the cook is speaking is announced once they finish (043) | `tests/test_voice_timers.py`: an end during a command, during other speech, and during speech that never stops (AC 29) | Tests pass; breaks caught: announced at once, no limit to the wait. Heard in the browser | ✅ |
 | 009.20 | Time left is told to the nearest minute, and in seconds under a minute (044) | `tests/test_respond_timer.py`: over an hour, over a minute, and under one (AC 2, 7). `tests/test_measure.py`: the new wording isn't counted as made up | Tests pass; breaks caught: seconds told over a minute, a time under a minute rounded | ✅ |
 | 009.13 | The scripted run with two timers at once, one stopped, and the new questions | `tests/test_measure.py`: two runs agree, and a session that loses its second timer counts lower (AC 21) | Tests pass; run typed and spoken, with a row for each in the results | ✅ |
-| 009.14 | The recipe check counts steps that give several times, and is run on the 11 sample recipes | `tests/test_measure_recipes.py`: a recipe with one such step counts 1 (AC 26) | Tests pass; the 11 are in the results, in a table of their own. A lost step or a made-up reply is fixed here, test-first | In progress |
+| 009.14 | The recipe check counts steps that give several times, and is run on the 11 sample recipes | `tests/test_measure_recipes.py`: a recipe with one such step counts 1 (AC 26) | Tests pass; the 11 are in the results, in a table of their own. A lost step or a made-up reply is fixed here, test-first | ✅ |
 | 009.15 | The README and its picture, [using the assistant](../../using.md), [the turn log](../../turn-log.md), the Mealie guide with how to split a step, and the changelog | None: text only | Every command run as written; the link, README and wording checks pass | ✅ |
-| 009.16 | A person reads a script aloud with the microwave sweet potatoes, then splits step 4 in a second copy and starts both timers | None: manual checks (AC 22, 27) | Both pass. The read-aloud run has its row in the results, no worse than the last of its kind | Not started |
+| 009.16 | A person reads a script aloud with the microwave sweet potatoes, then splits step 4 in a second copy and starts both timers | None: manual checks (AC 22, 27) | Both pass. The read-aloud run has its row in the results, no worse than the last of its kind | ✅ |
 | 009.17 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome. After a fix to code, the scripted run is run again | Not started |
 | 009.18 | The pull request opened, its checks read, and its number added to the changelog's new entries | None: the checks are the test | The Linux check passes on the commit to be merged. The Mac's result is noted if there is one | Not started |
 
@@ -149,8 +149,12 @@ problem was found goes in the commit body, not here.
 | 009.14 | Passes | The same tests |
 | 009.14 | Break: *such a step not counted* | 2 failed |
 | 009.14 | Break: *a step with one time counted* | 5 failed |
+| 009.14 | Measured | The 11 sample recipes, 2026-12-30: 61 of 61 steps and 150 of 150 ingredients loaded, 8 steps give several times, and nothing was made up. The table and the causes are in [the results](../../results.md#the-sample-recipes) |
 | 009.15 | Passes | Every timer and step phrase in the guide was typed in text mode, and each did what the guide says. The link, README and wording checks pass, and the README is within its 90 lines |
 | 009.15 | Not tried yet | The Mealie guide's steps for splitting a step. Their menu names were read in the source of Mealie v3.32.0; row 009.16 follows them |
+| 009.16 | Passes | Read aloud, 2026-12-30 (criterion 22): 5 of 5 steps, 3 of 3 quantities, 2 of 2 timer ends, nothing made up. All three timers were named when asked how long is left, and the step 1 timer was stopped |
+| 009.16 | Not counted | Two earlier tries that day. In the first, interrupting the assistant was being tested at the same time. The second skipped the first line of the script, and was started again |
+| 009.16 | Passes | Step 4 split in a second copy, 2026-12-30 (criterion 27), by following [the Mealie guide](../../mealie.md#a-step-with-several-times): each new step started its own timer, and both ran at once. The guide's menu names matched |
 
 ## Deviations
 

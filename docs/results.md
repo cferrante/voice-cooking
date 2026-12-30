@@ -41,6 +41,7 @@ Counts, not percentages, as most runs are small.
 | 2026-12-30 | 0.3.0 ³ | Scripted | Built-in eggs | Typed | 15 of 15 | 7 of 7 | 4 of 4 | 0 | Not measured |
 | 2026-12-30 | 0.3.0 ³ | Scripted | Built-in eggs | Piper's voice, no microphone | 15 of 15 | 7 of 7 | 4 of 4 | 0 | 1.5 s |
 | 2026-12-29 | 0.2.0 ² | Read aloud | Parmesan white bean soup, from Mealie | One person, one computer | 9 of 12 | 6 of 9 | 2 of 2 | 0 | 1.5 s |
+| 2026-12-30 | 0.3.0 ³ | Read aloud | Microwave sweet potatoes, a sample recipe | One person, one computer | 5 of 5 | 3 of 3 | 2 of 2 | 0 | 1.6 s |
 
 ¹ With a trial change, not released, that opens the page from another device over HTTPS.
 
@@ -52,12 +53,15 @@ timers at once, one of them stopped, and questions about them, so its counts can
 In the first three runs, all nine quantity questions that failed were about butter: eight were heard as another word
 ("better", "button"), and one was heard right but worded in a way the rules don't cover ("How much butter do I put in?").
 
-In the run read aloud, the misses had two causes:
+In the first run read aloud, the misses had two causes:
 
 | Missed | Cause |
 |---|---|
 | "Next", three times, said while a long step was being read | The microphone picked up the voice in pieces, each too short to count as speech. The fourth try was heard. With nothing playing, every line was heard the first time |
 | "How much thyme?", three times | "Thyme" and "time" sound the same, and the speech model wrote "time" each time. A known limit for now |
+
+The second run read aloud had three timers at once, and each of its 14 lines was heard the first time. Its script says
+to wait for each reply to end, so it doesn't show how well a command is heard over a reply.
 
 ## Recipes checked
 
@@ -108,3 +112,33 @@ Some counts above show a fault:
 | Times the timer can't use | 5 | "A couple minutes" and "about ten minutes" start no timer, since the time is in words |
 
 These are known limits for now. M3 on [the roadmap](roadmap.md) decides which of them to fix.
+
+### The sample recipes
+
+The 11 [sample recipes](../CONTRIBUTING.md#the-sample-recipes), as Mealie imported them, with nothing corrected. Anyone can repeat this check. Its
+new column counts the steps that give several times, of which only the first gets a timer
+([decision 042](decisions/042-timer-for-each-step.md)).
+
+| Recipe | Date | Version | Website | Steps loaded | Ingredients loaded | Asked for, own line given | Lines with an amount it can't say | Times the timer can't use | Steps with several times | Made-up replies |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-30 | 0.3.0 ³ | bbc.co.uk | 4 of 4 | 19 of 19 | 18 of 19 | 4 | 0 | 2 | 0 |
+| 2 | 2026-12-30 | 0.3.0 ³ | aspicyperspective.com | 2 of 2 | 11 of 11 | 11 of 11 | 0 | 0 | 0 | 0 |
+| 3 | 2026-12-30 | 0.3.0 ³ | cookingforkeeps.com | 3 of 3 | 13 of 13 | 13 of 13 | 0 | 1 | 0 | 0 |
+| 4 | 2026-12-30 | 0.3.0 ³ | bonappetit.com | 8 of 8 | 21 of 21 | 20 of 21 | 0 | 0 | 2 | 0 |
+| 5 | 2026-12-30 | 0.3.0 ³ | deliaonline.com | 4 of 4 | 12 of 12 | 12 of 12 | 0 | 0 | 0 | 0 |
+| 6 | 2026-12-30 | 0.3.0 ³ | kitchentreaty.com | 7 of 7 | 10 of 10 | 10 of 10 | 0 | 0 | 1 | 0 |
+| 7 | 2026-12-30 | 0.3.0 ³ | thekitchenmagpie.com | 8 of 8 | 12 of 12 | 12 of 12 | 0 | 1 | 0 | 0 |
+| 8 | 2026-12-30 | 0.3.0 ³ | lecremedelacrumb.com | 4 of 4 | 12 of 12 | 12 of 12 | 0 | 0 | 0 | 0 |
+| 9 | 2026-12-30 | 0.3.0 ³ | cookingcarnival.com | 13 of 13 | 18 of 18 | 18 of 18 | 0 | 2 | 0 | 0 |
+| 10 | 2026-12-30 | 0.3.0 ³ | browneyedbaker.com | 4 of 4 | 10 of 10 | 10 of 10 | 0 | 0 | 1 | 0 |
+| 11 | 2026-12-30 | 0.3.0 ³ | eatingwell.com | 4 of 4 | 12 of 12 | 12 of 12 | 0 | 0 | 2 | 0 |
+| All | | | 11 websites | 61 of 61 | 150 of 150 | 148 of 150 | 4 | 4 | 8 | 0 |
+
+What is behind the counts:
+
+| Column | Recipes | What happens |
+|---|---|---|
+| Asked for, own line given | 1 and 4 | The check asks with the last two words of the line's name, here "sweetcorn water" and "achiote seeds", which aren't together in the line |
+| Lines with an amount it can't say | 1 | Two units, such as "100g/3½oz": the first is said right, and the second badly |
+| Times the timer can't use | 3, 7 and 9 | One time is in words ("about five minutes"), and one is split by a word ("1 to 2 more minutes"). The other two give no number ("a few minutes"), so no timer could start |
+| Steps with several times | 1, 4, 6, 10 and 11 | The assistant says that it times only the first. [The step can be split](mealie.md#a-step-with-several-times) in Mealie |
