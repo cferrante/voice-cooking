@@ -3,6 +3,12 @@
 Terms the specs and decision records use, in plain words. Each has its own heading, so a document
 can link straight to it.
 
+## Agent, and assistant
+
+The **assistant** is the whole program that a cook uses, by voice or by typing. The **agent**, or voice agent, is one part
+of it: the process that `./cook` starts in the background, which listens, speaks, and sends the page what it shows. Text
+mode is the assistant without the agent.
+
 ## Decibel (dB)
 
 A unit for comparing how strong two sounds are. Sound made 20 dB quieter has a tenth of its original

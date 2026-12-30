@@ -41,7 +41,7 @@ Work is done in steps. Each step has an outcome, a spec and a plan. For a typo o
 2. **Work on a branch,** one for each step. Nothing is committed to `main` directly.
 3. **Write the test first,** and see it fail for the right reason. [Tests](#tests)
 4. **Make one logical change per commit,** each with `make verify-fast` passing. [Commits](#commits)
-5. **Have it reviewed** by someone, or an agent, that didn't write it. [Review](#review)
+5. **Have it reviewed** by a person, or a language model, that didn't write it. [Review](#review)
 6. **Open a pull request that shows how to try it:** numbered steps, with the output of each.
    [Pull requests](#pull-requests)
 7. **Merge when every check passes,** by fast-forward. [Closing and merging](#closing-and-merging)

@@ -1,0 +1,89 @@
+# Step 009: several named timers, plan
+
+Milestone: M2 · Step: 009 · Status: In progress
+
+Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
+deviations and review findings; every acceptance criterion has a row and a test. A status of
+✅ counts as Done. Rows run in the order the work is done; a row added mid-step goes where it is
+done, and numbers never change.
+
+## Approach
+
+How the step is built, part by part, before any row.
+
+| Part | How |
+|---|---|
+| Order | Documents, then the rules in text mode, then the agent, then the page. Measuring and manual checks come last, on the finished step |
+| Reading times | `cooking/timer.py` finds every time that a step gives, fractions included. A timer uses the first, and the reply says so when there are more |
+| Several timers | `cooking/session.py` holds a list of timers, each with its own name. Everything else uses that name and never works it out from the step, so allowing two timers in a step later needs no rewrite |
+| Ends | The session gives the timers that have ended, in order. For 30 seconds it remembers the last one, because "stop the timer" then probably means that one, and no other should stop (criterion 10) |
+| New commands | `cooking/commands.py` gets fixed phrases, with the step's number as a digit or a word. The session decides which timer is meant |
+| The [agent](../../glossary.md#agent-and-assistant) | `voice/pipeline.py` waits for whichever timer ends next, and sets that wait again when a timer starts, stops or ends |
+| The page | Each message holds the recipe's name, the step, the ingredients and the time left on every timer. The page counts down until the next message, but only the agent decides that a timer has ended |
+| Scripted run | `python -m measure scripted` plays a fixed conversation to the assistant and counts its right answers. The conversation gets new lines: two timers at once, a stopped timer and the new questions. It is then longer, so its counts aren't compared with the old ones. The last run got every answer right, so any miss is fixed, or explained in this plan |
+| Recipe check | `python -m measure recipes` plays a whole session of each recipe it is given and prints a row of counts. It gets one more count, the steps that give several times. Then it is run on the 11 sample recipes |
+
+## Known pitfalls, handled up front
+
+| Pitfall | Handled in |
+|---|---|
+| Half of a fraction is read, so "1 to 1 ½ hours" times the wrong length | 009.5: a fraction is read whole or not at all |
+| The agent waits for the first timer started, so a shorter one started later is announced late | 009.8: the wait is set again when the next end changes |
+| Today, any speech after a timer has ended announces it at once. With two timers, talk in the room would cut off the first announcement | 009.8: only a command stops an announcement |
+| A stopped timer is still announced | 009.8, 009.10: when the wait is over, a timer that is gone is ignored |
+| "Stop the timer", said to quiet an announcement, stops another timer | 009.10: criterion 10 |
+| The speech model writes both "step 3" and "step three" | 009.10: both are read |
+| "How long is left?" is taken for a question that waits, not a command that is answered at once | 009.9: tested while a reply plays |
+| A recipe's text holds HTML | 009.12: the page shows it as plain text |
+| The measuring code takes "12 minutes left" for a made-up time | 009.9, 009.10: each new reply is added to its tests |
+| Splitting a step in a sample recipe changes later counts | 009.16: a second copy is split |
+
+## Work
+
+| ID | Work | Test that must fail first | Done when | Status |
+|---|---|---|---|---|
+| 009.1 | The record that the assistant works in English only ([046](../../decisions/046-english-only.md)), and the README's link to it. It comes first because the texts below link to it | None: text only | The decisions, link and wording checks pass | ✅ |
+| 009.2 | The sample recipes in the contributing guide, and the note in the results on how the earlier 12 recipes differ | None: text only | The same checks pass. One recipe has been imported from its file, and matches it | ✅ |
+| 009.3 | Two gaps in the guides: **Save** after closing Mealie's ingredient window, and amounts in two units as a known limit | `tests/test_aloud.py` checks the new row, which passes first time, as it describes what happens today | Tests pass; break caught: the row's example changed to one that isn't left as written | ✅ |
+| 009.4 | This step's spec, plan and records 042 to 045, the notes in records 023 to 025, and the roadmap | None: text only | The roadmap, decisions, link and wording checks pass | ✅ |
+| 009.5 | Fractions in a step's time ([045](../../decisions/045-one-timer-per-step-fractions-read.md)) | `tests/test_timer.py`: each form of criterion 23, "1-1/2 hours", and every case that gives no timer today (AC 23, 24) | Tests pass; breaks caught: the longer end timed, a fraction's last part read alone | Not started |
+| 009.6 | The reply says when only a step's first time is timed | `tests/test_session_timer.py`: a step with two times, and one with a single range, which counts as one time (AC 25) | Tests pass; breaks caught: always said, never said | Not started |
+| 009.7 | Several timers in the session, each with its name, and in text mode ([042](../../decisions/042-timer-for-each-step.md)). The text under the architecture diagram changes too | `tests/test_session_timer.py` and `tests/test_text_mode_timer.py`: two at once, moving between steps, the same step twice, a new one after an end, two ends before one typed line (AC 1, 2, 3, 18) | Tests pass; breaks caught: a second timer replaces the first, ends told in the order they started | Not started |
+| 009.8 | The agent announces each end in its turn ([043](../../decisions/043-timer-ends-wait-their-turn.md)), and the timers' target in the results says how a waiting end is counted | `tests/test_voice_timer.py`, with a fake clock: a shorter timer started second, two ends at once, an end during an announcement, a command and then other speech over an announcement, the page closed with several running (AC 4, 5, 6, 20) | Tests pass; breaks caught: the wait not set again, the first announcement cut, an end lost. Two timers heard in the browser | Not started |
+| 009.9 | "How long is left?" and its other forms ([044](../../decisions/044-timers-checked-and-stopped-by-phrase.md)) | `tests/test_respond_timer.py`: each form, no timer, one, and several in order. `tests/test_questions.py`: the background sentences. `tests/test_voice_speech.py`: each form is heard (AC 7, 11, 16, 17) | Tests pass; breaks caught: the order reversed, a timer changed by the question | Not started |
+| 009.10 | Stopping a timer (044), and the turn log's new actions | The same files: each form, the number as a digit and a word, several running, none, a step with no timer, and 29 and 31 seconds after another's end. `tests/test_turnlog_timer.py`: a whole session's log (AC 8, 9, 10, 11, 16, 17, 19) | Tests pass; breaks caught: the only running timer stopped after another's end, a stopped timer announced | Not started |
+| 009.11 | "What step am I on?" and its other forms | The same files: each form on the first, a middle and the last step (AC 12, 16, 17) | Tests pass; break caught: the step changes | Not started |
+| 009.12 | The page: the recipe's name, every timer with its sentence, and the ingredients | `tests/test_voice_page.py`: the message on the start, a reply, and a timer's start, stop and end; a recipe that holds HTML; the page writes only text (AC 13, 15, 28) | Tests pass; breaks caught: a stopped timer still sent, HTML let through. A person looks at the page with two timers running and one done (AC 14, 15, 28) | Not started |
+| 009.13 | The scripted run with two timers at once, one stopped, and the new questions | `tests/test_measure.py`: two runs agree, and a session that loses its second timer counts lower (AC 21) | Tests pass; run typed and spoken, with a row for each in the results | Not started |
+| 009.14 | The recipe check counts steps that give several times, and is run on the 11 sample recipes | `tests/test_measure_recipes.py`: a recipe with one such step counts 1 (AC 26) | Tests pass; the 11 are in the results, in a table of their own. A lost step or a made-up reply is fixed here, test-first | Not started |
+| 009.15 | The README and its picture, [using the assistant](../../using.md), [the turn log](../../turn-log.md), the Mealie guide with how to split a step, and the changelog | None: text only | Every command run as written; the link, README and wording checks pass | Not started |
+| 009.16 | A person reads a script aloud with the microwave sweet potatoes, then splits step 4 in a second copy and starts both timers | None: manual checks (AC 22, 27) | Both pass. The read-aloud run has its row in the results, no worse than the last of its kind | Not started |
+| 009.17 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome. After a fix to code, the scripted run is run again | Not started |
+| 009.18 | The pull request opened, its checks read, and its number added to the changelog's new entries | None: the checks are the test | The Linux check passes on the commit to be merged. The Mac's result is noted if there is one | Not started |
+
+## Evidence
+
+What each row's checks showed, one check per line: results and pointers only. Checks are
+named Failed first, Passed first time, Passes, Break: *what was broken*, and Measured. How a
+problem was found goes in the commit body, not here.
+
+| ID | Check | Result |
+|---|---|---|
+| 009.1 | Passes | The decisions, link and wording checks |
+| 009.2 | Passes | The same checks. The microwave sweet potatoes, imported into Mealie 3.32.0 on 2026-12-30: all 4 steps and 19 ingredient lines are the same as in the file. Clearing **Parse recipe ingredients after import** wasn't tried: the window was closed instead |
+| 009.3 | Passed first time | `tests/test_aloud.py`, with the new row |
+| 009.3 | Break: *the row's example written "100g/3½oz"* | 1 failed: it isn't left as written |
+| 009.4 | Passes | The roadmap, decisions, link and wording checks |
+
+## Deviations
+
+| # | Deviation | Why |
+|---|---|---|
+
+## Review findings
+
+Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipped: why" or
+"No change needed: why".
+
+| # | Finding | Outcome |
+|---|---|---|

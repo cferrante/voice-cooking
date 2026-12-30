@@ -100,4 +100,8 @@ Every record in number order, including those superseded.
 | 039 | The recipe's ingredients are a hint to the speech model | Accepted | [039](decisions/039-ingredient-names-as-speech-hint.md) |
 | 040 | Amounts are spoken in words, and never rounded | Accepted | [040](decisions/040-amounts-spoken-in-words.md) |
 | 041 | Merges don't wait for a Mac | Accepted | [041](decisions/041-merges-dont-wait-for-a-mac.md) |
+| 042 | Each step has its own timer, named by its step | Accepted | [042](decisions/042-timer-for-each-step.md) |
+| 043 | Timers that end together are announced one after the other | Accepted | [043](decisions/043-timer-ends-wait-their-turn.md) |
+| 044 | Fixed phrases check and stop timers, and an unclear "stop" changes nothing | Accepted | [044](decisions/044-timers-checked-and-stopped-by-phrase.md) |
+| 045 | A step's first time is the one timed, and fractions are read | Accepted | [045](decisions/045-one-timer-per-step-fractions-read.md) |
 | 046 | The assistant works in English only | Accepted | [046](decisions/046-english-only.md) |

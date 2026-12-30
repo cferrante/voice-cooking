@@ -28,12 +28,12 @@ A person can cook one simple recipe start to finish by voice:
 
 One cook, one recipe, in the browser. Everything else waits. The cook can:
 
-- pick a recipe from Mealie, including one Mealie imported from a web address
+- pick a recipe from Mealie by its shared link, including one Mealie imported from a web address
 - start by voice, and move through the steps by voice ("next", "go back", "repeat that", "what step am I on?")
 - get quantities only from the recipe, and hear a clear "I'm not sure" when the recipe doesn't say
 - run several named timers
 - see the current step, ingredients and timers on a screen kept in sync with the voice
-- interrupt
+- interruptions: the cook can cut the assistant off mid-sentence
 
 A new person sets it up with one command and is cooking within 15 minutes.
 
@@ -69,10 +69,11 @@ On 15 to 20 recipes from different sites:
 | 006 | M2 | [A microphone that isn't heard](steps/006-microphone-not-heard/) | Done |
 | 007 | M2 | [Running on a Mac](steps/007-running-on-a-mac/) | Done |
 | 008 | M2 | [A recipe from Mealie](steps/008-recipe-from-mealie/) | Done |
+| 009 | M2 | [Several named timers](steps/009-several-named-timers/) | In progress |
 
 ## Next
 
-- **Several named timers:** timers for different steps run at once, each says its name when it ends, and the screen
-  shows the current step, the ingredients and every running timer.
+- **Commands heard over a reply:** a command said while the assistant is talking, even through a long step, is heard the
+  first time.
 
 M1 ran end to end by voice in step 003. The rest of M2 is broken into steps as these finish.

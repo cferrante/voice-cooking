@@ -14,6 +14,9 @@ current time as an argument wherever a timer is started or checked; it still rea
 text mode, which waits on the cook's typing, prints an ended timer before the reply to the next
 input.
 
+Updated 2026-12-29: changed in part by [042](042-timer-for-each-step.md), under which the core holds one timer for each step, and
+by [043](043-timer-ends-wait-their-turn.md), under which an end waits for another's announcement. The time is still passed in.
+
 ## Why
 
 | Driver | What it means for this decision |

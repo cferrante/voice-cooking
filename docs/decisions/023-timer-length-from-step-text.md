@@ -20,6 +20,9 @@ Updated 2026-12-29: recipes from Mealie write ranges in more ways than the built
 | "2 or 3 minutes" | A range, as with "to" | The timer ran for 3 minutes, the longer end |
 | "1½ to 2 hours", "between 5 and 10 minutes" | No timer, and the reply says so | The rules can't read the shorter end, and the timer ran for the longer one, which can overcook |
 
+Updated 2026-12-29: changed in part by [045](045-one-timer-per-step-fractions-read.md). Fractions such as "1½ to 2 hours" are read
+now, and when a step gives more than one time, the reply says that only the first is timed.
+
 ## Why
 
 | Driver | What it means for this decision |

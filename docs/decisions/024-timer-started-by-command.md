@@ -32,6 +32,9 @@ Accepting "Star Timer" would still miss about 1 run in 10, and each further mish
 would be a guess, which [decision 005](005-commands-matched-by-rules.md) rules out; a form that misses also makes the spoken
 test fail at random.
 
+Updated 2026-12-29: changed in part by [042](042-timer-for-each-step.md), which lets each step have a timer running, and by
+[044](044-timers-checked-and-stopped-by-phrase.md), which adds phrases to check and stop them. How a timer starts is unchanged.
+
 ## Why
 
 | Driver | What it means for this decision |
