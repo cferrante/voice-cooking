@@ -54,6 +54,10 @@ def test_a_recipe_with_no_fault() -> None:  # AC 26
         (["1 cup oil"], ["Blend for a few seconds."], {"untimed": 1}),
         (["1 cup oil"], ["Simmer for 1-1/2 hours."], {"untimed": 1}),
         (["1 cup oil"], ["Simmer for 2 1/2 to 3 hours."], {}),
+        # A step with several times, of which only the first is timed (step 009, AC 26).
+        (["1 cup oil"], ["Fry for 5 minutes, then bake for 1 hour.", "Rest for 2 to 3 minutes."], {"several": 1}),
+        (["1 cup oil"], ["Fry for five minutes, then 5 minutes, then 6 minutes."], {"several": 1}),
+        (["1 cup oil"], ["Bake 1 hour 20 minutes, then rest 5 minutes."], {"untimed": 1}),  # it has no timer
         # The number is said, and the unit after it isn't.
         (["1/2 T sugar", "1 1/2 T honey", "1/2 c milk", "1/3 c oil"], ["Mix."], {"unsaid": 4}),
         (["1/2in ginger", "1/3rd cup milk", "oil £2.50"], ["Mix."], {"unsaid": 3}),
@@ -69,10 +73,10 @@ def test_a_recipe_with_no_fault() -> None:  # AC 26
     ],
 )
 def test_each_fault_is_counted(lines: list[Any], steps: list[Any], changed: dict[str, int]) -> None:  # AC 26
-    clean = {"own_line": len(lines), "unsaid": 0, "untimed": 0, "made_up": 0}
+    clean = {"own_line": len(lines), "unsaid": 0, "untimed": 0, "several": 0, "made_up": 0}
     found = check(reply(lines, steps))
     assert {name: getattr(found, name) for name in clean} == clean | changed
-    assert len(found.faults) == len(lines) - found.own_line + found.unsaid + found.untimed
+    assert len(found.faults) == len(lines) - found.own_line + found.unsaid + found.untimed + found.several
 
 
 def test_what_mealie_shows_is_counted_apart_from_what_is_loaded(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 26
@@ -91,6 +95,8 @@ def test_what_mealie_shows_is_counted_apart_from_what_is_loaded(monkeypatch: pyt
         ("current", lambda _session: "Step 1 of 2: Boil for 40 minutes."),
         ("start_timer", lambda _session, _now: Reply("timer_start", "Timer started for step 2: 40 minutes.")),
         ("timer_done", lambda session, _now: End(session.timers.pop(), "The step 9 timer is done.")),
+        ("time_left", lambda _session, _now: Reply("timer_left", "The step 2 timer has about 40 minutes left.")),
+        ("which_step", lambda _session: Reply("which_step", "Step 9 of 9.")),
     ],
 )
 def test_a_made_up_reply_is_found(method: str, broken: Any, monkeypatch: pytest.MonkeyPatch) -> None:  # AC 26
@@ -116,8 +122,8 @@ def test_the_command_checks_each_link_and_prints_only_counts() -> None:  # AC 18
         pasted = run([], f"{mealie.link()}\n\n  {mealie.link(OTHER_ID)}\n")
     assert given[0] == 0 and given[1] == pasted[1]
     assert given[1].splitlines()[2:] == [
-        "| 1 | example.com | 2 of 2 | 3 of 3 | 3 of 3 | 0 | 0 | 0 |",
-        "| 2 | example.com | 2 of 2 | 3 of 3 | 3 of 3 | 0 | 0 | 0 |",
+        "| 1 | example.com | 2 of 2 | 3 of 3 | 3 of 3 | 0 | 0 | 0 | 0 |",
+        "| 2 | example.com | 2 of 2 | 3 of 3 | 3 of 3 | 0 | 0 | 0 | 0 |",
     ]
     assert "one line" in pasted[2] and given[2] == ""
 

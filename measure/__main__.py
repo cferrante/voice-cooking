@@ -23,7 +23,8 @@ HEADINGS = (
 )
 RECIPE_HEADINGS = (
     *("Recipe", "Website", "Steps loaded", "Ingredients loaded", "Asked for, own line given"),
-    *("Lines with an amount it can't say", "Times the timer can't use", "Made-up replies"),
+    *("Lines with an amount it can't say", "Times the timer can't use"),
+    *("Steps with several times", "Made-up replies"),
 )
 
 
@@ -74,7 +75,7 @@ def _check_recipes(links: list[str], faults: bool, stdin: TextIO, stdout: TextIO
             code = 1
             continue
         steps, lines = f"{c.steps} of {c.mealie_steps}", f"{c.ingredients} of {c.mealie_ingredients}"
-        counts = (f"{c.own_line} of {c.ingredients}", str(c.unsaid), str(c.untimed), str(c.made_up))
+        counts = (f"{c.own_line} of {c.ingredients}", str(c.unsaid), str(c.untimed), str(c.several), str(c.made_up))
         stdout.write(_table_row([str(number), c.website, steps, lines, *counts]) + "\n")
         if faults:
             stdout.writelines(f"{number}: {fault}\n" for fault in c.faults)

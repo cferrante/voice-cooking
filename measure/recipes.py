@@ -11,7 +11,7 @@ from cooking.aloud import aloud
 from cooking.commands import respond
 from cooking.recipe import Ingredient, Recipe
 from cooking.session import Session
-from cooking.timer import length_in
+from cooking.timer import gives_several, length_in
 from mealie.reply import recipe_from
 from measure.from_recipe import from_recipe
 
@@ -38,6 +38,7 @@ class Checked:
     own_line: int  # ingredients whose question gets their own line, alone or among others
     unsaid: int = 0  # steps and lines with an amount that isn't said as a person would
     untimed: int = 0  # steps that give a time, and no timer starts
+    several: int = 0  # steps that give more than one time, of which only the first gets a timer
     made_up: int = 0  # replies that say something the recipe doesn't
     faults: list[str] = field(default_factory=list)  # each of them, with the recipe's text
 
@@ -53,6 +54,7 @@ def check(reply: object) -> Checked:
     unasked = [i.line for i in recipe.ingredients if not _gets_its_line(i, recipe)]
     unsaid = [text for text in (*(i.line for i in recipe.ingredients), *recipe.steps) if _UNSAID.search(aloud(text))]
     untimed = [step for step in recipe.steps if _TIME.search(step) and length_in(step) is None]
+    several = [step for step in recipe.steps if length_in(step) and gives_several(step)]
     made_up = [said for said in _replies(recipe) if not from_recipe(said, recipe)]
     return Checked(
         website=_website(given.get("orgURL")),
@@ -63,11 +65,13 @@ def check(reply: object) -> Checked:
         own_line=len(recipe.ingredients) - len(unasked),
         unsaid=len(unsaid),
         untimed=len(untimed),
+        several=len(several),
         made_up=len(made_up),
         faults=[
             *(f"not found: {line}" for line in unasked),
             *(f"can't say: {text}" for text in unsaid),
             *(f"no timer: {step}" for step in untimed),
+            *(f"only the first time: {step}" for step in several),
             *(f"made up: {said}" for said in made_up),
         ],
     )
@@ -109,7 +113,8 @@ def _replies(recipe: Recipe) -> list[str]:
     for ingredient in recipe.ingredients:
         said.append(respond(session, f"How much {_asked_as(ingredient)}?", now_ns=now).text)
     for _ in recipe.steps:
-        said += [respond(session, words, now_ns=now).text for words in ("repeat", "start the timer", "start the timer")]
+        asked = ("repeat", "what step am I on", "start the timer", "start the timer", "how long is left")
+        said += [respond(session, words, now_ns=now).text for words in asked]
         while (ends := session.next_end_ns()) is not None:
             now = ends
             if (done := session.timer_done(now)) is None:
