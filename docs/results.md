@@ -82,6 +82,18 @@ The 12 recipes were checked twice that day, and the rows are from the second run
 and recipes 1 and 9 were corrected in Mealie: each had an ingredient line with an amount and no food, so there was nothing
 to ask for. In the first run, those two rows had 13 of 14 and 9 of 10 under "Asked for"; the other counts were the same.
 
+Note, 2026-12-30: why these aren't Mealie's sample recipes.
+
+| Recipes | Chosen for | Can someone else repeat the check? |
+|---|---|---|
+| 1 to 12, above | [Step 008](steps/008-recipe-from-mealie/spec.md) had to show that recipes from at least five websites work. These came from seven | No: some were edited in Mealie before the check, and only the website is recorded |
+| The [sample recipes](../CONTRIBUTING.md#the-sample-recipes), from step 009 on | Being public and at a fixed version, so that a later count can be compared with an earlier one | Yes |
+
+The edits were parsed ingredients, split steps and cleaned-up text, and which recipes had them wasn't recorded. So the counts
+above are for the recipes as Mealie held them that day. An untouched import may do worse, mostly under "Asked for" and "Times
+the timer can't use". The sample recipes are never edited. The two sets hold different recipes, so their counts can't be
+compared with each other.
+
 Some counts above show a fault:
 
 | Column | Recipes | What happens |

@@ -132,6 +132,27 @@ changes the assistant adds its rows before it closes; a step that changes only d
 - A milestone closes only when its targets are met. A target that turns out to be wrong is changed in the open, with
   the reason, not quietly missed.
 
+#### The sample recipes
+
+The recipe check and the manual checks of a step use the 11 English recipes in [Mealie's own test data](https://github.com/mealie-recipes/mealie/tree/e2033b2d67f472e07234d47161ec48cb23eaee15/tests/data/json),
+always at that version, so that anyone can repeat them and compare the counts. The twelfth, `pizza-knoblauch-champignon-paprika-vegan-html.json`,
+is in German, which the assistant doesn't support ([decision 046](docs/decisions/046-english-only.md)). To get one into Mealie:
+
+1. Open its file on that page, and copy all of the text.
+2. In Mealie, choose **Create**, then **Import**. On the page that opens, change the menu that says **Import with URL** to
+   **Import from HTML or JSON**.
+3. Paste the text into **Recipe HTML or JSON**, and leave **Recipe URL** empty. Clear **Parse recipe ingredients after
+   import**, and choose **Create**.
+4. Correct nothing in the recipe, or the counts can't be compared.
+5. [Share the recipe](docs/mealie.md#3-share-the-recipe), and use its link.
+
+| Rule | Why |
+|---|---|
+| Link to the recipes, and never copy one into this repo | The text belongs to the websites it came from |
+| The results for M3 record each recipe's address and the date. The check is run on the untouched import first, and again after any edit | It shows what a cook gets straight from a website, and how much cleaning up helps |
+| The results for M3 and M4 use other recipes | These recipes are there to test Mealie's import, not to show what people cook, and a program checked only against them gets good only at them |
+| Automatic tests use the built-in recipe, and recipes written for the tests | They run without Mealie or a network |
+
 ### Review
 
 Each step ends with a review. A finding is reproduced, or shown not to hold, before anything is changed. Fixes are
