@@ -103,6 +103,14 @@ def test_an_ended_timer_started_again_and_stopped_leaves_the_page_too() -> None:
     assert talk.view()["timers"] == []
 
 
+def test_a_timer_started_again_before_its_end_was_told_is_shown_once() -> None:  # Step 009, AC 13
+    talk, clock = talk_on_step_3()
+    say(talk, "start the timer")
+    clock.ns = 21 * S  # it ended at 20 s, while the cook was speaking
+    say(talk, "start the timer")
+    assert talk.view()["timers"] == [{**TIMER_3, "left_ms": 20_000}]
+
+
 def test_a_timers_sentence_is_the_one_that_gives_its_time() -> None:  # Step 009, AC 13
     step = "Add the 2 onions. Simmer for 1.5 hours, covered! Rest for 5 minutes."
     talk = Conversation(

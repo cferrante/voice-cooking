@@ -191,6 +191,25 @@ def test_a_timer_ending_while_the_cook_speaks_waits_for_them(
     cook(monkeypatch, scene)
 
 
+def test_stop_after_a_start_said_over_an_end_stops_the_new_timer(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 8
+    async def scene(kitchen: Kitchen) -> None:
+        await start_timer(kitchen, 3)
+        await kitchen.quiet()
+        kitchen.talk.session.step = 5
+        await kitchen.starts_speaking()
+        kitchen.ns = 21 * S  # step 3's ended at 20 s
+        await kitchen.stops_speaking("Start the timer.")
+        await kitchen.logged(3)
+        await kitchen.quiet()
+        assert DONE_3 in kitchen.replies()
+        kitchen.ns = 30 * S
+        kitchen.say("Stop the timer.")
+        await kitchen.logged(4)
+        assert kitchen.replies()[-1] == "The step 5 timer is stopped."
+
+    cook(monkeypatch, scene)
+
+
 def test_speech_that_never_stops_holds_an_end_for_5_seconds(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 29
     async def scene(kitchen: Kitchen) -> None:
         await both_running(kitchen, step_3_at_s=0)

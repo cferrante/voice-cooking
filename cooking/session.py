@@ -54,6 +54,7 @@ class Session:
         # In the order they were started, with any whose end hasn't been told yet (decision 042).
         self.timers: list[Timer] = []
         self._told_last: tuple[Timer, int] | None = None  # the last end told, and when
+        self._started_ns = -1  # when the last timer was started
 
     @property
     def total(self) -> int:
@@ -114,7 +115,7 @@ class Session:
         name = f"step {self.step} timer"
         timer = Timer(name, self.step, length.seconds, length.said, ends_ns, timed_sentence(text))
         self.timers.append(timer)
-        self._told_last = None  # from here on, "stop the timer" means one that runs
+        self._started_ns = now_ns  # from here on, "stop the timer" means one that runs
         told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{timer.ranged()}"
         return Reply("timer_start", f"{told} {ONLY_FIRST_REPLY}" if gives_several(text) else told)
 
@@ -155,12 +156,13 @@ class Session:
     def _just_ended(self, now_ns: int) -> Timer | None:
         """The timer whose end the cook has just heard, or is about to: "stop the timer" probably means
         that one."""
-        untold = [timer for timer in self.timers if timer.ends_ns <= now_ns]
+        untold = [timer for timer in self.timers if self._started_ns < timer.ends_ns <= now_ns]
         if untold:
             return max(untold, key=lambda timer: (timer.ends_ns, timer.step))
         if self._told_last is None or now_ns - self._told_last[1] >= _JUST_ENDED_NS:
             return None
-        return self._told_last[0]
+        # An end may be told after a start that came later: the cook was speaking (decision 043).
+        return self._told_last[0] if self._told_last[0].ends_ns > self._started_ns else None
 
     def next_end_ns(self, after_ns: int = -1) -> int | None:
         """When the next timer ends, which may have passed, among those that end after `after_ns`;

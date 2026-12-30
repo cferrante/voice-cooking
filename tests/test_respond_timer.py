@@ -215,6 +215,22 @@ def test_a_named_timer_is_stopped_even_just_after_an_end() -> None:  # Step 009,
     assert respond(just_ended(1), "stop the step 1 timer", now_ns=51 * S).text == "The step 1 timer is stopped."
 
 
+@pytest.mark.parametrize("step", [1, 2])  # another step's timer, and the same step's again
+def test_a_timer_started_before_the_end_was_told_is_the_one_meant(step: int) -> None:  # Step 009, AC 8
+    session = soup(2)  # it ends at 50 s, while the cook is saying "start the timer"
+    session.step = step
+    session.start_timer(51 * S)
+    assert session.timer_done(51 * S) is not None  # told right before the start
+    assert respond(session, "stop the timer", now_ns=60 * S).text == f"The step {step} timer is stopped."
+
+
+def test_a_timer_started_after_an_end_not_told_yet_is_the_one_meant() -> None:  # Step 009, AC 8
+    session = soup(2)
+    session.step = 1
+    session.start_timer(51 * S)
+    assert respond(session, "stop the timer", now_ns=52 * S).text == "The step 1 timer is stopped."
+
+
 def test_a_timer_started_after_the_end_is_the_one_meant() -> None:  # Step 009, AC 8
     session = just_ended()
     session.step = 2

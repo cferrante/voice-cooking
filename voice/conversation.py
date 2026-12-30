@@ -179,7 +179,9 @@ class Conversation:
     def _end(self, done: End, step: int) -> Generator[Event]:
         """One timer's end. It isn't the cook's turn, so it is logged as a timer line, once, even when
         a command cuts it short. `step` is where the cook was."""
-        self._done.append(done.timer)
+        # One started again while its end waited is shown only as it runs now.
+        if all(timer.name != done.timer.name for timer in self.session.timers):
+            self._done.append(done.timer)
         try:
             yield Said(done.text, announces=True)
             yield from self._spoken(done.text)
