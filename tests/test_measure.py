@@ -15,6 +15,7 @@ from cooking.session import End, Reply, Session
 from measure.__main__ import main
 from measure.from_recipe import from_recipe
 from measure.scripted import SCRIPT, Ask, Counts, Result, Wait, spoken_run, typed_run
+from voice.utterance import SILENCE_S
 
 STEPS = sum(isinstance(e, Ask) and e.about == "step" for e in SCRIPT)
 QUANTITIES = sum(isinstance(e, Ask) and e.about == "quantity" for e in SCRIPT)
@@ -57,6 +58,21 @@ def test_every_answer_is_right_and_two_runs_agree(run: Callable[[], Counts]) -> 
 @pytest.mark.parametrize("run", [typed_run, lambda: spoken_run(Letters(), Letters(), Letters())])
 def test_nothing_is_missed(run: Callable[[], Result]) -> None:  # AC 19; step 009, AC 21
     assert run().misses == []
+
+
+def test_a_slow_computer_loses_no_timer_and_its_wait_shows(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 19
+    now = 0
+
+    class Slow(Letters):
+        def transcribe(self, pcm: bytes, names: Sequence[str] = ()) -> str:
+            nonlocal now
+            now += 6_000_000_000  # longer than some timers have left
+            return super().transcribe(pcm, names)
+
+    monkeypatch.setattr("measure.scripted.time.perf_counter_ns", lambda: now)
+    result = spoken_run(Letters(), Letters(), Slow())
+    assert result.misses == []
+    assert result.counts.longest_wait_us == round((SILENCE_S + 6) * 1_000_000)
 
 
 def test_the_script_asks_enough() -> None:  # AC 19; step 009, AC 21

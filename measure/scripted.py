@@ -11,7 +11,7 @@ import re
 import tempfile
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -20,7 +20,7 @@ from cooking.recipe import SCRAMBLED_EGGS
 from cooking.turnlog import Turn
 from measure.from_recipe import from_recipe
 from measure.speech import spoken
-from voice.conversation import Conversation
+from voice.conversation import Conversation, Speak
 from voice.interfaces import Synthesizer, Transcriber
 from voice.utterance import SILENCE_S
 
@@ -83,11 +83,10 @@ SCRIPT: tuple[Ask | Wait, ...] = (
     Wait(10),
     Ask("Start the timer.", "other", r"Timer started for step 3: .+"),  # 20 seconds
     Wait(5),
-    # The spoken run takes a moment to hear the question, so a second or two may be gone.
     Ask(
         "How long is left?",
         "other",
-        r"The step 3 timer has 1[2-5] seconds left\. The step 5 timer has about 2 minutes left\.",
+        r"The step 3 timer has 15 seconds left\. The step 5 timer has about 2 minutes left\.",
     ),
     Wait(14),
     Wait(1, rings=3),
@@ -211,47 +210,37 @@ def typed_run() -> Result:
     return _count(answered)
 
 
-class _Clock:
-    """Runs only while a line is being answered: the wait is measured as it is, and a slow computer
-    can't bring a timer's end forward."""
-
-    def __init__(self) -> None:
-        self.at = 0
-        self.began: int | None = None
-
-    def __call__(self) -> int:
-        return self.at + (0 if self.began is None else time.perf_counter_ns() - self.began)
-
-
 def spoken_run(cook: Synthesizer, voice: Synthesizer, ear: Transcriber, rest_s: float = 0) -> Result:
     """Through the agent's conversation: `cook` says each line, `ear` hears it and `voice` answers.
+    The conversation's clock moves only as the script waits, so a slow computer can't bring a timer's
+    end forward. The time taken to answer is measured apart, and added to the wait.
     For a fair wait, no speech is being made as a line is heard: the lines are made first, and the
     computer rests `rest_s` before each, as it would while a reply plays."""
     lines = {entry.said: spoken(entry.said, cook) for entry in SCRIPT if isinstance(entry, Ask)}
     turns: list[Turn] = []
-    clock = _Clock()
+    now = 0
     answered: Answered = []
-    talk = Conversation(ear, voice, turns.append, clock_ns=clock, recipe=RECIPE)
+    talk = Conversation(ear, voice, turns.append, clock_ns=lambda: now, recipe=RECIPE)
     list(talk.greeting())
     for entry in SCRIPT:
         turns.clear()
+        took_us = 0
         if isinstance(entry, Wait):
-            clock.at += entry.seconds * _NS
+            now += entry.seconds * _NS
             while list(talk.timer_end()):
                 pass
         else:
             time.sleep(rest_s)
             talk.speech_started()
             talk.audio(lines[entry.said])
-            clock.began = time.perf_counter_ns()
+            began = time.perf_counter_ns()
             # Speech counts as ended only after a pause, which the cook waits through too.
-            earlier = list(talk.session.timers)
-            list(talk.speech_stopped(clock() - int(SILENCE_S * _NS)))
-            clock.began = None
-            # The script's waits count from when a timer starts, so the time taken to hear is left out.
-            talk.session.timers = [
-                timer if timer in earlier else replace(timer, ends_ns=clock.at + timer.seconds * _NS)
-                for timer in talk.session.timers
-            ]
-        answered.append((entry, [json.loads(turn.line()) for turn in turns]))
+            for event in talk.speech_stopped(now - int(SILENCE_S * _NS)):
+                if isinstance(event, Speak) and not took_us:
+                    took_us = (time.perf_counter_ns() - began) // 1000
+        answered_with = [json.loads(turn.line()) for turn in turns]
+        for line in answered_with:
+            if "reply_start_us" in line:
+                line["reply_start_us"] += took_us
+        answered.append((entry, answered_with))
     return _count(answered)
