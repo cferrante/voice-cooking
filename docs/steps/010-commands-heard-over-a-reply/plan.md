@@ -36,7 +36,7 @@ How the step is built, part by part, before any row.
 |---|---|---|---|---|
 | 010.1 | The approved spec, this plan, record [047](../../decisions/047-speech-counts-after-two-readings.md) and the roadmap row | None: text only | The roadmap, decisions, link and wording checks pass | ✅ |
 | 010.2 | Speech counts after 0.064 seconds | `tests/test_voice_detector.py`: two readings of speech at the limit are accepted, one isn't, and speech below the limit never is (criteria 1, 2) | Tests pass. Break: *0.2 again; one reading enough; the volume limit ignored* | ✅ |
-| 010.3 | Short words over a reply, through the whole assistant | `model` tests, run against the old length first: "next", "back" and "repeat", 20 times each at half loudness, while a reply plays. Then the 19 background sentences (criteria 3, 4) | At least 18 of 20 of each word stop the reply. At most 5 background sentences get a reply | Not started |
+| 010.3 | Short words over a reply, through the whole assistant | `model` tests, run against the old length first: "next", "back" and "repeat", 20 times each at half loudness, while a reply plays. Then the 19 background sentences (criteria 3, 4) | At least 18 of 20 of each word stop the reply. At most 5 background sentences get a reply | ✅ |
 | 010.4 | The log gives the time from the end of a command to the reply stopping | `tests/test_voice_waiting.py`: with a fake clock, the log line holds the right time. A stop for a timer's end has none (criterion 7) | Tests pass | Not started |
 | 010.5 | Ten commands over a long reply, with earphones, then speakers | Manual check (criterion 5) | At least 16 of 20 the first time. The median and longest stopping times are in the results (criterion 7) | Not started |
 | 010.6 | Ten minutes of television | Manual check (criterion 6) | At most two turns get a reply or are taken for a command. The false starts are counted | Not started |
@@ -58,6 +58,9 @@ problem was found goes in the commit body, not here.
 | 010.2 | Break: *0.2 seconds again* | The two readings aren't accepted: 1 failed |
 | 010.2 | Break: *one reading enough* | The click is accepted: 1 failed |
 | 010.2 | Break: *the volume limit ignored* | The quiet speech is accepted: 1 failed |
+| 010.3 | Failed first | With 0.2 seconds, "back" stopped the reply 15 times in 20, and 18 are needed |
+| 010.3 | Passed first time | With 0.2 seconds, "next", "repeat" and the background sentences: they show that nothing got worse |
+| 010.3 | Passes | With 0.064 seconds, each of the three words at least 18 times in 20. No background sentence stopped a reply, and at most 5 of the 19 got one |
 
 ## Deviations
 

@@ -7,6 +7,7 @@ import json
 import socket
 import threading
 import time
+from array import array
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import Session
 from measure.speech import spoken
 from tests.standins import StandInSynthesizer, StandInTranscriber
+from tests.test_questions import BACKGROUND
 from voice import web
 from voice.interfaces import Synthesizer, Transcriber
 from voice.models import ModelMissing
@@ -250,6 +252,49 @@ def test_a_command_said_over_a_reply_stops_it(models: tuple[int, Synthesizer, Pa
         stopped = next(t for t, m in heard.messages if m["type"] == "stop")
         answered = next(t for t, m in heard.messages if m["type"] == "reply" and m["step"] == 2)
         assert stopped <= answered  # the start was cut short before step 2 was spoken
+
+
+def at_half_loudness(pcm: bytes) -> bytes:
+    """At full loudness nearly every word is heard at any setting, so nothing would be tested."""
+    return array("h", (x // 2 for x in array("h", pcm))).tobytes()
+
+
+@pytest.mark.model
+@pytest.mark.parametrize("word", ["next", "back", "repeat"])
+def test_a_short_word_over_a_reply_stops_it_the_first_time(  # step 010, AC 3
+    word: str, models: tuple[int, Synthesizer, Path]
+) -> None:
+    from voice.tts_piper import PiperSynthesizer
+
+    piper = PiperSynthesizer.installed()  # said a little differently each time, as a person would
+    stopped = 0
+    with page(models[0]) as ws:
+        heard = Listening(ws)
+        heard.wait_for("reply")
+        for _ in range(20):
+            replies, stops = heard.kinds().count("reply"), heard.kinds().count("stop")
+            heard.say(at_half_loudness(spoken(word, piper)) + b"\x00\x00" * SAMPLE_RATE)
+            try:
+                heard.wait_for("reply", count=replies + 1, timeout=3)
+            except AssertionError:
+                continue  # not heard, or heard wrong
+            stopped += heard.kinds().count("stop") > stops
+    assert stopped >= 18
+
+
+@pytest.mark.model
+def test_no_background_sentence_stops_a_reply(models: tuple[int, Synthesizer, Path]) -> None:  # step 010, AC 4
+    port, piper, _ = models
+    answered = 0
+    for said in BACKGROUND:
+        with page(port) as ws:
+            heard = Listening(ws)
+            heard.wait_for("reply")  # the recipe's start, several seconds long, now playing
+            heard.say(at_half_loudness(spoken(said, piper)) + b"\x00\x00" * SAMPLE_RATE)
+            answered += heard.wait_for("heard", timeout=30)["kind"] != "other"
+            time.sleep(0.2)
+            assert "stop" not in heard.kinds(), said
+    assert answered <= 5
 
 
 @pytest.mark.model
