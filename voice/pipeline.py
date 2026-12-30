@@ -202,7 +202,7 @@ class CookingProcessor(FrameProcessor):
         # Detection reports the end after the silence that marks it, so the wait is timed from when
         # the speech itself ended.
         ended = self._talk.clock_ns() - int(utterance.SILENCE_S * 1e9)
-        self._start_turn(await self._on_thread(self._talk.speech_stopped, ended))
+        self._start_turn(await self._on_thread(self._talk.speech_stopped, ended), ended)
         self._speaking = False
 
     def playing(self) -> bool:
@@ -218,20 +218,23 @@ class CookingProcessor(FrameProcessor):
         """Runs on the conversation's one thread, after whatever it is doing."""
         return await asyncio.get_running_loop().run_in_executor(self._thread, call, *args)
 
-    def _start_turn(self, events: Any) -> asyncio.Task[None]:
-        """Answers the cook, or tells a timer's end, in the background; kept until done so cleanup can
-        wait for it."""
-        turn = asyncio.create_task(self._send(events))
+    def _start_turn(self, events: Any, ended_ns: int | None = None) -> asyncio.Task[None]:
+        """Answers the cook, who stopped speaking at `ended_ns`, or tells a timer's end, in the
+        background; kept until done so cleanup can wait for it."""
+        turn = asyncio.create_task(self._send(events, ended_ns))
         self._turns.add(turn)
         turn.add_done_callback(self._turns.discard)
         return turn
 
-    async def _send(self, events: Any) -> None:
+    async def _send(self, events: Any, ended_ns: int | None = None) -> None:
         try:
             while (event := await self._on_thread(next, events, None)) is not None:
                 if isinstance(event, Heard) and event.interrupts:
                     async with self._claiming:
-                        await self._interrupt()  # before this reply, so only the earlier one stops
+                        reason = "a command was heard" if event.kind == "command" else "a timer ended"
+                        if event.kind == "command" and ended_ns is not None:
+                            reason += f", {(self._talk.clock_ns() - ended_ns) / 1e9:.2f} s after it ended"
+                        await self._interrupt(reason)  # before this reply, so only the earlier one stops
                         self._reply = asyncio.current_task()
                         self._announcing = self._reply if event.announces else None
                 if isinstance(event, Heard) and event.waits:
@@ -309,7 +312,7 @@ class CookingProcessor(FrameProcessor):
                 await self._interrupt("a timer ended")
             self._announcing = self._reply = self._start_turn(self._talk.timer_end())
 
-    async def _interrupt(self, reason: str = "a command was heard") -> None:
+    async def _interrupt(self, reason: str) -> None:
         """Stops the reply being made, if any, and the audio of any reply still playing."""
         waiting, self._waiting = self._waiting, None
         await self._cancel(waiting)  # first, or the reply's end would start it

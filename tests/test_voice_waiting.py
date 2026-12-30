@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 import pytest
+from loguru import logger
 
 from cooking.turnlog import Turn
 from tests.standins import STAND_IN_RATE, StandInSynthesizer
@@ -384,3 +385,35 @@ def test_closing_the_page_logs_the_question_still_waiting(monkeypatch: pytest.Mo
 
     cook(monkeypatch, scene)
     assert kitchens[0].log() == [("not_understood", "")]
+
+
+def test_the_log_gives_how_long_a_command_took_to_stop_a_reply(  # step 010, AC 7
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lines: list[str] = []
+    sink = logger.add(lambda message: lines.append(message.record["message"]), level="INFO")
+
+    async def scene(kitchen: Kitchen) -> None:
+        transcribe = kitchen._hears.transcribe
+
+        def slowly(pcm: bytes, names: Sequence[str] = ()) -> str:
+            kitchen.ns += 450_000_000
+            return transcribe(pcm, names)
+
+        monkeypatch.setattr(kitchen._hears, "transcribe", slowly)
+        kitchen.talk.session.step = 3  # its timer runs for 20 seconds
+        kitchen.ns = S
+        await kitchen.starts_speaking()
+        await kitchen.stops_speaking("Start the timer.")
+        await kitchen.logged(1)
+        kitchen.ns = 30 * S
+        await kitchen.logged(2)
+
+    try:
+        cook(monkeypatch, scene)
+    finally:
+        logger.remove(sink)
+    assert [line for line in lines if line.startswith("reply stopped")] == [
+        "reply stopped: a command was heard, 1.25 s after it ended",  # the 0.8 s pause, then 0.45 s
+        "reply stopped: a timer ended",
+    ]
