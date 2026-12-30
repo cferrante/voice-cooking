@@ -3,10 +3,10 @@
 A hands-free voice cooking assistant that guides a cook through a recipe, answering only from the recipe.
 
 It is for a home cook whose hands are busy. It reads a recipe one step at a time, takes short spoken commands,
-and runs a timer. Everything runs on your own computer: no account, no cost, and your voice stays there. It has one
-recipe built in, and can take any other from [Mealie](https://mealie.io), a recipe manager you run yourself.
+and runs several timers. Everything runs on your own computer: no account, no cost, and your voice stays there. It has
+one recipe built in, and can take any other from [Mealie](https://mealie.io), a recipe manager you run yourself.
 
-<img src="docs/images/step-and-timer.png" width="480" alt="The page during a session: the microphone's level, step 5 of 6 in large type, a timer with two minutes left, and a list of what was said and answered">
+<img src="docs/images/step-and-timer.png" width="640" alt="The page during a session: the recipe's name, step 5 of 6 in large type, two timers counting down, each with the recipe's sentence that it came from, and the ingredients beside them">
 
 ## Run it
 
@@ -36,17 +36,17 @@ For a recipe of your own, follow [Cook a recipe from Mealie](docs/mealie.md), wi
 |---|---|
 | "Next", "back" or "repeat" | That step, read aloud |
 | "How much milk?" | The recipe's own line: "The ingredient list says: 3 tablespoons whole milk." |
-| "Start the timer" | A timer for the step you are on, if the recipe gives that step a time |
+| "Start the timer" | A timer for the step you are on, if the recipe gives that step a time. Several steps can have one running at once |
+| "How long is left?" or "stop the step 3 timer" | About how long every timer has left, or that timer stopped |
 
 [Using the assistant](docs/using.md) has every form it accepts, how it behaves,
 [what to do if you aren't heard](docs/using.md#if-you-arent-heard), and a mode for typing instead of speaking.
-
 The text of what it hears is saved only on your computer, in `turns.jsonl` in this folder, which Git ignores.
 [The turn log](docs/turn-log.md) says what it holds and what it is for.
 
 ## What it can't do
 
-- It follows one recipe at a time, chosen when it starts, and runs one timer.
+- It follows one recipe at a time, and in a step with [several times](docs/mealie.md#a-step-with-several-times) it times only the first.
 - [Some parts of a website's recipe](docs/mealie.md#what-to-expect-from-a-websites-recipe) don't work yet, such as prices.
 - In a noisy kitchen it can still mishear an ingredient. Ask again, closer to the microphone.
 - Substitutions, scaling servings, [languages other than English](docs/decisions/046-english-only.md), accounts, mobile apps and changes to Mealie itself

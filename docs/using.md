@@ -13,7 +13,11 @@ The assistant hears with Whisper, which turns speech into text, and speaks with 
 | Back | `back`, `go back`, `previous` | The step before; on the first step, says so |
 | Repeat | `repeat`, `repeat that`, `again` | The current step again |
 | Quantity | `how much <ingredient>?` or `how many <ingredient>?`, alone or ending in `do I need`, `do I use`, `do I add` or `do I put in` | The recipe's own line for a listed ingredient, or each line that matches |
-| Timer | `start the timer`, `set a timer` | Starts the one timer for the current step, as long as the step says; a range times its shorter end. On a step with no time, or while a timer runs, says so |
+| Which step | `what step am I on?`, `which step am I on?`, `what step is this?` | The step's number: "Step 3 of 6." |
+| Start a timer | `start the timer`, `set a timer` | Starts the current step's timer, as long as the step says; a range times its shorter end. When the step gives several times, it times the first and says so. With no time, or while that step's timer runs, says so |
+| Time left | `how long is left?`, `how much time is left?`, `check the timer`, `check the timers` | About how long every timer has left, the next to end first; in seconds under a minute |
+| Stop a timer | `stop the timer`, `cancel the timer` | Stops the only one running. With several, stops none and names them |
+| | `stop the step 3 timer`, `cancel the step three timer` | Stops that one |
 | A question it can't answer | `how much flour?`, when the recipe lists no flour | "I didn't find that ingredient." |
 | | `how long do I cook it for?`, `how much butter goes in?` | "I didn't understand that question." |
 | Anything else | | "I can't do that yet." By voice, silence |
@@ -29,23 +33,36 @@ command wins.
 
 Case, surrounding spaces and trailing punctuation are ignored.
 
-The timer takes only the two forms speech-to-text hears reliably: "start timer" is often heard
-as "Star Timer" ([decision 024](decisions/024-timer-started-by-command.md)).
+The timer commands take only the forms that speech-to-text hears reliably: "start timer" is often heard
+as "Star Timer" (decisions [024](decisions/024-timer-started-by-command.md) and
+[044](decisions/044-timers-checked-and-stopped-by-phrase.md)).
+
+### Timers
+
+| Behavior | Detail |
+|---|---|
+| Each step can have a timer of its own | Its name is its step: "the step 3 timer". Any number can run at once, and moving between steps doesn't affect them |
+| The recipe gives the length | "Set a timer for 10 minutes" isn't understood |
+| "Stop the timer" just after one has ended stops nothing | For 30 seconds it is taken to mean the one that has ended, unless you have started another since. To stop one that still runs, name its step |
+| Timers last as long as the page | Closing or reloading it ends them all, and the recipe starts again at step 1 |
 
 ## By voice
 
 `./cook` starts a voice agent with the built-in recipe, and `./cook "<link>"` with a [recipe from Mealie](mealie.md). It
 reads the recipe once, before the session. The agent runs in the background and serves a page to the browser on the same
 machine. The first connection loads the speech models, a few seconds; then the recipe's start is spoken. The page shows
-the current step and the timer with the step it came from, and lists what was heard and the reply.
+the recipe's name, the current step, the ingredients, and each running timer with its time left and the recipe's sentence that it
+came from. A timer that has ended says "done" until its step's timer is started again; one that you stop disappears. Below, the page lists what was heard
+and the replies.
 
 | Behaviour | Detail |
 |---|---|
 | Commands and questions get a reply | Other speech in the room is ignored, and logged as `unknown`; a command within it is still answered. A few background questions, such as "How do I look?", get a short reply by mistake |
 | A command wins over a question | "Next. How much flour?" moves to the next step, and the question goes unanswered |
 | A command said over a reply stops it | Other speech doesn't. It can take more than one try, because the assistant's own voice can cover part of yours |
-| A question said over a reply waits | It is answered when that reply ends. Only the newest question waits, and a command or the timer's end drops it |
-| The timer's end is spoken when it comes | Even over a reply, which stops; a command said over the announcement stops it in turn |
+| A question said over a reply waits | It is answered when that reply ends. Only the newest question waits, and a command or a timer's end drops it |
+| A timer's end is spoken when it comes | Even over a reply, which stops. While you are speaking it waits until you finish, for 5 seconds at most |
+| Timers that end together are told one after the other | Only a command cuts an announcement short. Any end still waiting is then told before the command's reply |
 | Your voice stays on the machine | Whisper and Piper run on the CPU in the agent's process; it listens on the [loopback address](glossary.md#loopback-address) only and accepts only its own page. No outside connection was seen during a session. One library would send usage data to its maker, so the agent turns that off ([decision 021](decisions/021-onnxruntime-telemetry-off.md)) |
 | A reply starts about 2 s after the cook stops | [Median 2.01 s, 95th percentile 2.45 s](glossary.md#median-and-95th-percentile), over 23 spoken commands on Ubuntu 26.04, x86-64, 8 cores. 0.8 s of it is the silence that shows the cook has finished |
 
@@ -60,7 +77,7 @@ Its replies keep to these rules:
 
 ## If you aren't heard
 
-<img src="images/microphone-not-heard.png" width="480" alt="The page saying that it can't hear anything from the microphone, with an empty level bar">
+<img src="images/microphone-not-heard.png" width="640" alt="The page saying that it can't hear anything from the microphone, with an empty level bar">
 
 The page names the microphone in use and shows its level as a bar. Your voice must stay past the mark for a
 moment to be heard.
@@ -95,7 +112,7 @@ where the turn log goes:
 .venv/bin/python -B -m cooking --recipe "<link>"
 ```
 
-`-B` keeps Python from writing compiled files into the source folders. Text mode waits for you to type, so a timer
+`-B` keeps Python from writing compiled files into the source folders. Text mode waits for you to type, so any timer
 that has ended is told before the reply to the next line typed.
 
 ## Settings and the agent's own commands

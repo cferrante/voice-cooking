@@ -10,6 +10,24 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ## [Unreleased]
 
+A cook can run a timer for each step at once.
+
+### Added
+
+- **Timers:** each step can have a timer of its own, and any number can run at once. Each end is announced with its step, one
+  after the other
+- **Timers:** "how long is left?" tells how long every timer has left, and "stop the timer" or "stop the step 3 timer" stops
+  one
+- **Timers:** fractions are read, such as "1½ hours" and "1 to 1 ½ hours"
+- **Steps:** "what step am I on?" gives the step's number
+- **Page:** the recipe's name, its ingredients, and each timer, running or done, with the recipe's sentence that it came from
+- **Turn log:** the new actions `which_step`, `timer_left`, `timer_stop` and `timer_not_stopped`
+
+### Changed
+
+- **Timers:** when a step gives several times, the reply says that only the first is timed
+- **Timers:** a timer that ends while you are speaking waits until you finish, for 5 seconds at most
+
 ## [0.3.0] - 2026-12-29
 
 The assistant follows any recipe that a cook shares from Mealie. Still one cook, one recipe and one timer at a time.

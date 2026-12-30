@@ -43,6 +43,18 @@ followed step 1 from start to finish yet.
 4. Read the recipe through. The assistant says only what Mealie holds, so correct anything that is missing or wrong here,
    such as an ingredient line with an amount and no food.
 
+### A step with several times
+
+"Sauté the garlic for 2 to 3 minutes. Simmer for 1 hour." is one step with two times, and the assistant times only the first.
+For a timer of its own for each, split the step:
+
+1. Open the recipe in Mealie and choose **Edit**.
+2. Open the menu (**⋮**) of that step, and choose **Insert Below**. An empty step appears after it.
+3. Move the text that belongs to the second time into the new step.
+4. Choose **Save**. If the assistant is already running with this recipe, stop it and start it again.
+
+### If you skip parsing
+
 Parsing isn't required: without it, the assistant looks for your word in the whole ingredient line. With it, "How much
 garlic?" gets only the ingredient named garlic, not every line that mentions it.
 
@@ -95,10 +107,10 @@ Websites write recipes in many ways, and some parts don't work yet:
 |---|---|
 | A price in an ingredient line, such as "($2.57)" | It is read out badly: "dollar two point five seven" |
 | An amount in two units, such as "100g/3½oz feta" | The first is said right, and the second badly: "100 grams slash three a half ounces" |
-| A time in words, such as "about ten minutes" | "Start the timer" starts none for that step |
-| A range that starts with a fraction, such as "1½ to 2 hours" | "Start the timer" starts none, since the longer end could overcook |
+| A time in words, such as "about ten minutes", shortened, such as "25 min", or in two units, such as "1 hour 20 minutes" | "Start the timer" starts none for that step |
+| A time such as "1-1/2 hours" | "Start the timer" starts none, since it may mean one and a half, or a range |
 | Thyme | "How much thyme?" gets no answer, since "thyme" is heard as "time". The page of the recipe in Mealie has the amount |
-| Two times in one step | The timer takes the first |
+| Several times in one step | Only the first is timed, and the assistant says so. [Split the step](#a-step-with-several-times) to time each |
 
 [The recipes checked so far](results.md#recipes-checked) show how often this happens. Every kind of amount it can say is
 in [spoken amounts](spoken-amounts.md).
