@@ -66,6 +66,7 @@ The voice gets these as the recipe writes them.
 | Ranges of temperatures with two degree signs | 350°F-375°F | No rule yet |
 | No space before the next letter | 1/2in piece | A known limit: the unit isn't one the rules know, and "halfin" would be no word |
 | Prices | 1 pound chicken ($2.57) | A known limit: the voice says "dollar two point five seven". Some websites put a price on every ingredient |
+| Amounts in two units | 100 grams/3½ ounces feta | A known limit: the voice says "100 grams slash three a half ounces", and the same for "100g/3½oz". British websites may write amounts this way |
 
 ## Adding one
 

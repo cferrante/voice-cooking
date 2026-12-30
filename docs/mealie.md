@@ -38,8 +38,8 @@ followed step 1 from start to finish yet.
 2. Paste the address of a recipe's page into **Recipe URL**, and choose **Create**. If Mealie finds no recipe on that
    page, try another website.
 3. Mealie then opens **Parse ingredients**, which splits each line into an amount, a unit and a food. Review each line it
-   shows and correct it, since it often gets some wrong. To skip this, press **Esc**; to do it later, edit the recipe
-   and choose **Parse**. If you once chose **Don't show this again**, the window doesn't open.
+   shows and correct it, since it often gets some wrong. To skip this, press **Esc**, then choose **Save** on
+   the recipe; to do it later, edit the recipe and choose **Parse**. If you once chose **Don't show this again**, the window doesn't open.
 4. Read the recipe through. The assistant says only what Mealie holds, so correct anything that is missing or wrong here,
    such as an ingredient line with an amount and no food.
 
@@ -94,6 +94,7 @@ Websites write recipes in many ways, and some parts don't work yet:
 | In the recipe | What happens |
 |---|---|
 | A price in an ingredient line, such as "($2.57)" | It is read out badly: "dollar two point five seven" |
+| An amount in two units, such as "100g/3½oz feta" | The first is said right, and the second badly: "100 grams slash three a half ounces" |
 | A time in words, such as "about ten minutes" | "Start the timer" starts none for that step |
 | A range that starts with a fraction, such as "1½ to 2 hours" | "Start the timer" starts none, since the longer end could overcook |
 | Thyme | "How much thyme?" gets no answer, since "thyme" is heard as "time". The page of the recipe in Mealie has the amount |
