@@ -49,7 +49,7 @@ The text of what it hears is saved only on your computer, in `turns.jsonl` in th
 - It follows one recipe at a time, chosen when it starts, and runs one timer.
 - [Some parts of a website's recipe](docs/mealie.md#what-to-expect-from-a-websites-recipe) don't work yet, such as prices.
 - In a noisy kitchen it can still mishear an ingredient. Ask again, closer to the microphone.
-- Substitutions, scaling servings, languages other than English, accounts, mobile apps and changes to Mealie itself
+- Substitutions, scaling servings, [languages other than English](docs/decisions/046-english-only.md), accounts, mobile apps and changes to Mealie itself
   aren't planned.
 
 ## Status
