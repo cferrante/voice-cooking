@@ -77,7 +77,7 @@ def test_the_voice_handler_passes_its_time_through(session: Session) -> None:  #
 
 CHECK = ["how long is left", "how much time is left", "check the timer", "check the timers"]
 SOUP = Recipe(
-    "Soup", (Ingredient("1 onion"),), ("Boil for 12 minutes.", "Fry for 90 seconds.", "Stir.", "Rest for 5 minutes.")
+    "Soup", (Ingredient("1 onion"),), ("Boil for 12 minutes.", "Fry for 50 seconds.", "Stir.", "Rest for 5 minutes.")
 )
 
 
@@ -96,18 +96,18 @@ def test_every_timer_is_told_the_next_to_end_first(said: str) -> None:  # Step 0
     running = list(session.timers)
     reply = respond(session, said, now_ns=0)
     assert reply.action == "timer_left"
-    assert reply.text == "The step 2 timer has 1 minute 30 seconds left. The step 1 timer has 12 minutes left."
+    assert reply.text == "The step 2 timer has 50 seconds left. The step 1 timer has about 12 minutes left."
     assert session.timers == running and session.step == 3
 
 
 def test_time_left_is_never_less_than_there_is() -> None:  # Step 009, AC 7
-    assert respond(soup(2), CHECK[0], now_ns=90 * S - 1).text == "The step 2 timer has 1 second left."
+    assert respond(soup(2), CHECK[0], now_ns=50 * S - 1).text == "The step 2 timer has 1 second left."
 
 
 @pytest.mark.parametrize("said", CHECK)
 def test_with_no_timer_the_reply_says_so(said: str) -> None:  # Step 009, AC 11
     assert respond(soup(), said, now_ns=0).text == "No timer is running."
-    assert respond(soup(2), said, now_ns=90 * S).text == "No timer is running."  # ended, and about to be told
+    assert respond(soup(2), said, now_ns=50 * S).text == "No timer is running."  # ended, and about to be told
 
 
 @pytest.mark.parametrize("said", CHECK)
@@ -180,46 +180,46 @@ def test_with_no_such_timer_nothing_changes(running: tuple[int, ...], said: str,
 
 
 def just_ended(*others: int) -> Session:
-    """The step 2 timer was told as done at 90 s, with the timers of `others` running."""
+    """The step 2 timer was told as done at 50 s, with the timers of `others` running."""
     session = soup(2, *others)
-    assert session.timer_done(90 * S) is not None
+    assert session.timer_done(50 * S) is not None
     return session
 
 
 def test_stop_just_after_an_end_stops_no_other_timer() -> None:  # Step 009, AC 10
     session = just_ended(1)
-    reply = respond(session, "stop the timer", now_ns=119 * S)
+    reply = respond(session, "stop the timer", now_ns=79 * S)
     assert reply.action == "timer_not_stopped"
     assert reply.text == "The step 2 timer is already done. The step 1 timer is still running."
     assert len(session.timers) == 1
     # From 30 seconds on, it means the one that runs.
-    assert respond(session, "stop the timer", now_ns=121 * S).text == "The step 1 timer is stopped."
+    assert respond(session, "stop the timer", now_ns=81 * S).text == "The step 1 timer is stopped."
 
 
 def test_stop_just_after_an_end_with_none_or_several_running() -> None:  # Step 009, AC 10
     done = "The step 2 timer is already done."
-    assert respond(just_ended(), "stop the timer", now_ns=91 * S).text == done
-    assert respond(just_ended(), "stop the step 2 timer", now_ns=91 * S).text == done
-    told = respond(just_ended(1, 4), "stop the timer", now_ns=91 * S).text
+    assert respond(just_ended(), "stop the timer", now_ns=51 * S).text == done
+    assert respond(just_ended(), "stop the step 2 timer", now_ns=51 * S).text == done
+    told = respond(just_ended(1, 4), "stop the timer", now_ns=51 * S).text
     assert told == f"{done} The step 4 timer and the step 1 timer are still running."
 
 
 def test_an_end_not_told_yet_counts_as_just_ended() -> None:  # Step 009, AC 10
     session = soup(1, 2)
-    reply = respond(session, "stop the timer", now_ns=90 * S)  # its end is told right before this reply
+    reply = respond(session, "stop the timer", now_ns=50 * S)  # its end is told right before this reply
     assert reply.text == "The step 2 timer is already done. The step 1 timer is still running."
-    assert session.timer_done(90 * S) is not None
+    assert session.timer_done(50 * S) is not None
 
 
 def test_a_named_timer_is_stopped_even_just_after_an_end() -> None:  # Step 009, AC 9
-    assert respond(just_ended(1), "stop the step 1 timer", now_ns=91 * S).text == "The step 1 timer is stopped."
+    assert respond(just_ended(1), "stop the step 1 timer", now_ns=51 * S).text == "The step 1 timer is stopped."
 
 
 def test_a_timer_started_after_the_end_is_the_one_meant() -> None:  # Step 009, AC 8
     session = just_ended()
     session.step = 2
-    session.start_timer(91 * S)
-    assert respond(session, "stop the timer", now_ns=92 * S).text == "The step 2 timer is stopped."
+    session.start_timer(51 * S)
+    assert respond(session, "stop the timer", now_ns=52 * S).text == "The step 2 timer is stopped."
 
 
 @pytest.mark.parametrize(
@@ -227,3 +227,12 @@ def test_a_timer_started_after_the_end_is_the_one_meant() -> None:  # Step 009, 
 )
 def test_a_stop_is_a_command(said: str) -> None:  # Step 009, AC 8, AC 9
     assert is_command(said, SOUP)
+
+
+def test_a_long_time_left_is_told_in_hours_and_minutes() -> None:  # Step 009, AC 7
+    session = Session(Recipe("Broth", (), ("Simmer for 2 hours.",)))
+    session.start_timer(0)
+    assert (
+        respond(session, CHECK[0], now_ns=55 * 60 * S - 20 * S).text
+        == "The step 1 timer has about 1 hour 5 minutes left."
+    )

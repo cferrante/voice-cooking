@@ -70,10 +70,13 @@ def test_start_on_a_step_with_no_length(session: Session, step: int) -> None:  #
 @pytest.mark.parametrize(
     ("elapsed_ns", "left"),
     [
-        (0, "2 minutes"),
-        (1, "2 minutes"),  # time left rounds up, so it never says less than there is
-        (55 * S, "1 minute 5 seconds"),
+        (0, "about 2 minutes"),
+        (30 * S, "about 2 minutes"),  # half a minute rounds up
+        (31 * S, "about 1 minute"),
+        (60 * S, "about 1 minute"),
+        (61 * S, "59 seconds"),
         (119 * S, "1 second"),
+        (120 * S - 1, "1 second"),  # under a minute, it never says less than there is
     ],
 )
 def test_starting_a_steps_timer_again_says_time_left(session: Session, elapsed_ns: int, left: str) -> None:

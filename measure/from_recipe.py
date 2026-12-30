@@ -79,7 +79,10 @@ def _seconds(number: int, recipe: Recipe) -> list[int]:
 
 
 def _can_be_left(told: str, seconds: int) -> bool:
-    return any(told == spoken(left) for left in range(seconds + 1))
+    """Whether `told` is a time left on a timer of `seconds`: seconds, or "about" so many minutes."""
+    if told.startswith("about "):
+        return any(told == f"about {spoken(60 * minutes)}" for minutes in range(1, (seconds + 30) // 60 + 1))
+    return any(told == spoken(left) for left in range(min(seconds, 59) + 1))
 
 
 def _is_timer(reply: str, number: int, step: str) -> bool:

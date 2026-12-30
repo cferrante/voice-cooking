@@ -19,7 +19,10 @@ _JUST_ENDED_NS = 30 * _NS  # how long "stop the timer" may still mean the one th
 
 
 def _left(timer: Timer, now_ns: int) -> str:
-    return spoken(-(-(timer.ends_ns - now_ns) // _NS))  # rounded up: never less than there is
+    """The time left as the cook is told it: to the nearest minute, since an exact time is old by the
+    time it is heard, or in seconds under a minute (decision 044)."""
+    seconds = -(-(timer.ends_ns - now_ns) // _NS)  # rounded up: never less than there is
+    return spoken(seconds) if seconds < 60 else f"about {spoken((seconds + 30) // 60 * 60)}"
 
 
 def _named(timers: list[Timer], doing: str) -> str:
