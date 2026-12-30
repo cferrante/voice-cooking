@@ -19,9 +19,9 @@ and the reply names those running.
 
 | Command | Forms |
 |---|---|
-| Check | "how long is left", "how much time is left", "check the timer", "check the timers" |
+| Check | "how long is left", "how long is left on the timer", "how much time is left", "check the timer", "check the timers" |
 | Stop, with one timer | "stop the timer", "cancel the timer" |
-| Stop, by name | "stop the step 3 timer", "cancel the step 3 timer", with the number as a digit or a word |
+| Stop, by name | "stop the step 3 timer", "stop step 3 timer" and "stop the timer for step 3", or each with "cancel", with the number as a digit or a word |
 
 "Stop the timer" is also unclear in the 30 seconds after the cook is told that a timer has ended, unless another has been
 started since: the cook probably means the one being announced. The reply then says which is done and which still runs.
@@ -36,7 +36,11 @@ Time left is told to the nearest minute, as "about 12 minutes", and in seconds o
 | People say "stop the timer" to an alarm | With one other timer running, taking the words literally would stop the wrong one |
 | A spoken time is old by the time it is heard | With three timers, the reply takes about 9 seconds to say, measured 2026-12-30 in Piper's voice, while the page keeps counting. An exact time would be wrong by then, and longer than what is left |
 | Rules before models ([decision 005](005-commands-matched-by-rules.md)) | Same words, same action, with no model |
-| Only forms that are heard reliably | Each form was said 20 times by Piper and heard by Whisper `base.en`, 2026-12-29 (below) |
+| Only forms that are heard reliably | Each form was said 20 times by Piper and heard by Whisper `base.en`, 2026-12-29 and 2026-12-30 (below) |
+| Silence hides a timer that still runs | By voice, words that aren't a command get no reply, so a cook whose "stop" isn't known can't tell. The likely wordings are accepted for that reason |
+
+In short: each accepted form was taken as said 18 to 20 times in 20. "Stop all timers" and "cancel timer three" were taken
+less often, so they aren't accepted.
 
 | Form | Taken as said, of 20 |
 |---|---|
@@ -47,6 +51,10 @@ Time left is told to the nearest minute, as "about 12 minutes", and in seconds o
 | "cancel the step three timer" | 19 |
 | "cancel the step five timer" | 20 |
 | "cancel the step twelve timer" | 19 |
+| "stop the timer for step five", "stop the timer for step three", "cancel the timer for step three" | 20 each |
+| "stop step three timer", "cancel step five timer" | 19 each |
+| "stop step five timer" | 18 |
+| "cancel step three timer", "how long is left on the timer" | 20 each |
 | "stop all timers", not accepted | 17 |
 | "cancel timer three", not accepted | 15 |
 

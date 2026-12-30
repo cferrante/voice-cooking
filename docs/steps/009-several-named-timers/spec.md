@@ -19,8 +19,8 @@ the ingredients, in time with the voice.
 | Fractions | "1 to 1 ½ hours" and "1½ hours" are read. Today they get no timer |
 | A step with several times | The first is timed, as today, and the reply now says that it is only the first |
 | The end of a timer | The assistant says the name when the time is up, even over a reply, as today. Two that end together are both announced, one after the other |
-| How long is left | "How long is left?", "how much time is left?", "check the timer" or "check the timers" gives the name of every timer and about how long it has left, the next to end first |
-| Stopping a timer | "Stop the timer" or "cancel the timer" when only one runs, or "stop the step 4 timer" when several do. If it isn't clear which is meant, nothing is stopped and the reply names them |
+| How long is left | "How long is left?", "how long is left on the timer?", "how much time is left?", "check the timer" or "check the timers" gives the name of every timer and about how long it has left, the next to end first |
+| Stopping a timer | "Stop the timer" or "cancel the timer" when only one runs, or "stop the step 4 timer", "stop step 4 timer" or "stop the timer for step 4" when several do. If it isn't clear which is meant, nothing is stopped and the reply names them |
 | Which step | "What step am I on?", "which step am I on?" or "what step is this?" gets "Step 3 of 6." "Repeat" still reads the step out |
 | The page | The recipe's name, the current step, every timer with its name, its sentence from the recipe and its time left, and the ingredient list |
 | Text mode | The same commands and replies. An ended timer is still told before the reply to the next line typed |
@@ -55,8 +55,8 @@ the ingredients, in time with the voice.
 | 5 | Two timers that end at the same moment, or one that ends while another's end is being announced | Their time passes | Both are announced in full, in the order they ended. The second starts within 1 second of the end of the first announcement |
 | 6 | A timer's end waiting for another's announcement | A command is said over that announcement | The announcement stops. The waiting end is told before the command's reply, and is not lost |
 | 7 | Timers with 12 minutes 20 seconds and 50 seconds left | Each form of "how long is left" is said | Both names, the next to end first, with "50 seconds" and "about 12 minutes". No timer changes |
-| 8 | Any number of timers, none ended in the last 30 seconds | "Stop the timer" or "cancel the timer" is said | With one, it stops, and the reply names it. With several, none stops, and the reply names each and gives the words to say |
-| 9 | Timers running for steps 3 and 5 | "Stop the step 3 timer" or "cancel the step three timer" is said | Only that one stops. It is never announced, and it leaves the page |
+| 8 | Any number of timers, none ended in the last 30 seconds, or another started since that end | "Stop the timer" or "cancel the timer" is said | With one, it stops, and the reply names it. With several, none stops, and the reply names each and gives the words to say |
+| 9 | Timers running for steps 3 and 5 | "Stop the step 3 timer", "stop step 3 timer" or "stop the timer for step 3" is said, or the same with "cancel" or "three" | Only that one stops. It is never announced, and it leaves the page |
 | 10 | The cook was told less than 30 seconds ago that the step 3 timer is done, has started none since, and only the step 5 timer runs | "Stop the timer" is said | The step 5 timer keeps running. The reply says that the step 3 timer is already done, and that the step 5 timer is still running |
 | 11 | No timer for the step that is named, or none at all | Stopping a timer, or asking how long is left | The reply says so, and nothing changes |
 | 12 | Any step | Each form of "what step am I on" is said | "Step 3 of 6.", with the right numbers. The step doesn't change |
@@ -71,7 +71,7 @@ the ingredients, in time with the voice.
 | 21 | The scripted run | It is run typed, then spoken | Both timers are announced on time, and no other count is worse than the last run of its kind |
 | 22 | A person and the [microwave sweet potatoes](https://github.com/mealie-recipes/mealie/blob/e2033b2d67f472e07234d47161ec48cb23eaee15/tests/data/json/microwave-sweet-potatoes-04783.json) from the [sample recipes](../../../CONTRIBUTING.md#the-sample-recipes) | They read a script aloud that starts the timers of steps 1, 3 and 4 (5 minutes, 2 minutes, and 1 minute 30 seconds), checks them and stops the first | Manual check.<br/><br/>Pass: all three run at once, nothing is made up, the two ends are heard with the right names, and the run's row in [the results](../../results.md) is no worse than the last one of its kind |
 | 23 | Steps that say "1 to 1 ½ hours", "1½ hours", "1 ½ hours", "1 1/2 hours", "1.5 hours", "1½ to 2 hours", "½ hour" and "1/2 hour" | "Start the timer" is said on each | The timers are 1 hour, then 1 hour 30 minutes five times, then 30 minutes twice |
-| 24 | A step that says "1-1/2 hours" | "Start the timer" is said | No timer starts |
+| 24 | Steps that say "1-1/2 hours", "1 plus 1/2 hours" and "1 & 1/2 hours" | "Start the timer" is said | No timer starts |
 | 25 | A step with "2 to 3 minutes" and, later, "1 to 1 ½ hours" | "Start the timer" is said | "Timer started for step 1: 2 minutes. The recipe says 2 to 3 minutes. This step gives more than one time, and I can only time the first." With one time in the step, the last sentence isn't said |
 | 26 | A recipe with one step that gives several times, then the 11 sample recipes | The recipe check is run | It counts that step. The 11 all load with every step and ingredient that Mealie shows, no reply is made up, and their rows are in the results |
 | 27 | A second copy of the microwave sweet potatoes, so that the first stays unedited. Its step 4 gives "1½–2 minutes", then "4–5 minutes" | The step is split between the two as the guide says, and the assistant is started again with the recipe | Manual check.<br/><br/>Pass: each new step starts its own timer, and both run at once |
@@ -93,6 +93,8 @@ the ingredients, in time with the voice.
 | A television or other people talk without a pause as a timer ends | The announcement comes, up to 5 seconds late | 29 |
 | Two timers end together | Both are heard. The second is late by the length of the first announcement, about 2 seconds | 5 |
 | The page is closed or reloaded | Every timer is gone, and the recipe starts again at step 1. The documents say so | 20 |
+| **Stop** is pressed, or the connection to the agent is lost | The timers leave the page, and it says that they have ended | 20 |
+| The cook uses other words, such as "stop timer 5" | Nothing by voice, as for any words that aren't a command. The timer stays on the page | None: [decision 044](../../decisions/044-timers-checked-and-stopped-by-phrase.md) |
 
 ## Constraints
 

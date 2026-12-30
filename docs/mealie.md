@@ -108,7 +108,7 @@ Websites write recipes in many ways, and some parts don't work yet:
 | A price in an ingredient line, such as "($2.57)" | It is read out badly: "dollar two point five seven" |
 | An amount in two units, such as "100g/3½oz feta" | The first is said right, and the second badly: "100 grams slash three a half ounces" |
 | A time in words, such as "about ten minutes", shortened, such as "25 min", or in two units, such as "1 hour 20 minutes" | "Start the timer" starts none for that step |
-| A time such as "1-1/2 hours" | "Start the timer" starts none, since it may mean one and a half, or a range |
+| A time such as "1-1/2 hours" or "1 plus 1/2 hours" | "Start the timer" starts none, since it can't be sure of the length |
 | Thyme | "How much thyme?" gets no answer, since "thyme" is heard as "time". The page of the recipe in Mealie has the amount |
 | Several times in one step | Only the first is timed, and the assistant says so. [Split the step](#a-step-with-several-times) to time each |
 

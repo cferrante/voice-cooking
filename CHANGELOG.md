@@ -27,6 +27,11 @@ A cook can run a timer for each step at once.
 
 - **Timers:** when a step gives several times, the reply says that only the first is timed
 - **Timers:** a timer that ends while you are speaking waits until you finish, for 5 seconds at most
+- **Page:** after **Stop** or a lost connection, the timers leave the page, which says that they have ended
+
+### Fixed
+
+- **Timers:** a time written with the special fraction slash, such as "1⁄2 hour", is read right. It started a 2-hour timer
 
 ## [0.3.0] - 2026-12-29
 

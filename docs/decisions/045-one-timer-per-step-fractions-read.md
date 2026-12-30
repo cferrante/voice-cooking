@@ -24,6 +24,7 @@ first is timed. Fractions of an hour, a minute or a second are now read.
 | "1½ to 2 hours" | 1 hour 30 minutes |
 | "1/2 hour", "½ hour" | 30 minutes |
 | "1-1/2 hours" | No timer: it may mean one and a half, or a range |
+| "1 plus 1/2 hours", "1 & 1/2 hours", "one 1/2 hour" | No timer: the fraction alone would be too short |
 
 Someone who wants a timer for each time splits the step in Mealie before the session.
 

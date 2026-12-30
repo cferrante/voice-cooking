@@ -60,7 +60,7 @@ How the step is built, part by part, before any row.
 | 009.14 | The recipe check counts steps that give several times, and is run on the 11 sample recipes | `tests/test_measure_recipes.py`: a recipe with one such step counts 1 (AC 26) | Tests pass; the 11 are in the results, in a table of their own. A lost step or a made-up reply is fixed here, test-first | ✅ |
 | 009.15 | The README and its picture, [using the assistant](../../using.md), [the turn log](../../turn-log.md), the Mealie guide with how to split a step, and the changelog | None: text only | Every command run as written; the link, README and wording checks pass | ✅ |
 | 009.16 | A person reads a script aloud with the microwave sweet potatoes, then splits step 4 in a second copy and starts both timers | None: manual checks (AC 22, 27) | Both pass. The read-aloud run has its row in the results, no worse than the last of its kind | ✅ |
-| 009.17 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome. After a fix to code, the scripted run is run again | Not started |
+| 009.17 | A review of the branch by a reader who didn't write it, given this step's spec and plan and the repository guide's invariants | None: a review. A fix for a finding starts with a test that fails | Every finding under Review findings, with its outcome. After a fix to code, the scripted run is run again | ✅ |
 | 009.18 | The pull request opened, its checks read, and its number added to the changelog's new entries | None: the checks are the test | The Linux check passes on the commit to be merged. The Mac's result is noted if there is one | Not started |
 
 ## Evidence
@@ -155,6 +155,16 @@ problem was found goes in the commit body, not here.
 | 009.16 | Passes | Read aloud, 2026-12-30 (criterion 22): 5 of 5 steps, 3 of 3 quantities, 2 of 2 timer ends, nothing made up. All three timers were named when asked how long is left, and the step 1 timer was stopped |
 | 009.16 | Not counted | Two earlier tries that day. In the first, interrupting the assistant was being tested at the same time. The second skipped the first line of the script, and was started again |
 | 009.16 | Passes | Step 4 split in a second copy, 2026-12-30 (criterion 27), by following [the Mealie guide](../../mealie.md#a-step-with-several-times): each new step started its own timer, and both ran at once. The guide's menu names matched |
+| 009.17 | Failed first | `tests/test_timer.py`, `tests/test_respond_timer.py`, `tests/test_voice_timers.py`, `tests/test_voice_page.py` and `tests/test_measure.py`, for findings 1 to 5. For finding 6, the page in Chrome with no window: three seconds after **Stop**, the timer had counted on |
+| 009.17 | Passes | The same tests. The page in Chrome, after **Stop** and after a lost connection: no timers, and it says that they have ended. With no timer it doesn't mention them |
+| 009.17 | Break: *a joined whole number ignored; the same in words; the fraction slash not read* | Caught by `tests/test_timer.py` |
+| 009.17 | Break: *an end told late, or not told yet, counts as newer than the start; the old timer kept on the page* | Caught by `tests/test_respond_timer.py`, `tests/test_voice_timers.py` and `tests/test_voice_page.py` |
+| 009.17 | Break: *the time taken to answer left out of the wait* | Caught by `tests/test_measure.py` |
+| 009.17 | Break: *the step named last ignored; the form without "the" refused* | Caught by `tests/test_respond_timer.py` |
+| 009.17 | Measured | The scripted run after the fixes: 15 of 15 steps, 7 of 7 quantities and 4 of 4 timers, typed and in Piper's voice, with a longest wait of 1.7 s |
+| 009.17 | Measured: the forms added after the review, 20 tries each | Said and heard as in row 009.10. "Stop the timer for step five", the same with "step three", "cancel the timer for step three", "cancel step three timer" and "how long is left on the timer?": 20 each. "Stop step three timer" and "cancel step five timer": 19. "Stop step five timer": 18. Every miss was "tiner" for "timer" |
+| 009.17 | Passes | A person pressed **Stop** with a timer running, 2026-12-30: the timer left the page, which said that the timers had ended |
+| 009.17 | Passes | `make verify` on `7b09d59`, with the speech models and `./cook` installed from nothing |
 
 ## Deviations
 
@@ -170,3 +180,10 @@ Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipp
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | "1 plus 1/2 hours" and "1 & 1/2 hours" started a 30-minute timer, where `main` started none. With the fraction slash (U+2044), "1/2 hour" started a 2-hour one, on `main` too | Fixed in `4fdd7e0`: the slash is read, and a whole number joined to a fraction in another way starts no timer |
+| 2 | "Stop the timer" stopped nothing for 30 seconds when the timer had been started by words said as another one ended | Fixed in `cf809f3`: an end counts as older than a start that came after it, whichever is told first |
+| 3 | In the same case, a timer started again on the same step was shown twice, running and done | Fixed in `cf809f3` |
+| 4 | A test with the speech models failed once on a busy computer: the scripted run lost a timer when a line took over 5 seconds to answer | Fixed in `721d7d1`: the timers' clock no longer runs while a line is answered. The test makes every line take 6 seconds |
+| 5 | "Stop the timer for step 5", "stop step 5 timer", "how long is left on the timer?" and "what step are we on?" get no reply by voice, so the cook can't tell that a timer still runs | Fixed in `e533f3e` for the three about timers, each heard right at least 18 times in 20. No change needed for the fourth: it hides no timer, and [using the assistant](../../using.md) lists the forms that work |
+| 6 | After **Stop** or a lost connection, the page went on counting timers that had ended with the session | Fixed in `7b09d59`: they leave the page, which says that they have ended |
+| 7 | The results didn't mention the spoken run with a 6.3 s wait, which only this plan did | Fixed with this table: a note in [the results](../../results.md#runs) |

@@ -49,6 +49,8 @@ Counts, not percentages, as most runs are small.
 
 ³ With [step 009](steps/009-several-named-timers/spec.md) under way: several timers. The conversation is longer from here on, with two
 timers at once, one of them stopped, and questions about them, so its counts can't be compared with the rows above.
+The row in Piper's voice is one of five runs that day. All five gave the same counts, but one had a longest wait of 6.3 s, over
+the target, while the computer was busy with other work. The three runs after it didn't repeat it, and the cause isn't proved.
 
 In the first three runs, all nine quantity questions that failed were about butter: eight were heard as another word
 ("better", "button"), and one was heard right but worded in a way the rules don't cover ("How much butter do I put in?").

@@ -15,9 +15,9 @@ The assistant hears with Whisper, which turns speech into text, and speaks with 
 | Quantity | `how much <ingredient>?` or `how many <ingredient>?`, alone or ending in `do I need`, `do I use`, `do I add` or `do I put in` | The recipe's own line for a listed ingredient, or each line that matches |
 | Which step | `what step am I on?`, `which step am I on?`, `what step is this?` | The step's number: "Step 3 of 6." |
 | Start a timer | `start the timer`, `set a timer` | Starts the current step's timer, as long as the step says; a range times its shorter end. When the step gives several times, it times the first and says so. With no time, or while that step's timer runs, says so |
-| Time left | `how long is left?`, `how much time is left?`, `check the timer`, `check the timers` | About how long every timer has left, the next to end first; in seconds under a minute |
+| Time left | `how long is left?`, `how long is left on the timer?`, `how much time is left?`, `check the timer`, `check the timers` | About how long every timer has left, the next to end first; in seconds under a minute |
 | Stop a timer | `stop the timer`, `cancel the timer` | Stops the only one running. With several, stops none and names them |
-| | `stop the step 3 timer`, `cancel the step three timer` | Stops that one |
+| | `stop the step 3 timer`, `stop step 3 timer`, `stop the timer for step 3`, or each with `cancel` or `three` | Stops that one |
 | A question it can't answer | `how much flour?`, when the recipe lists no flour | "I didn't find that ingredient." |
 | | `how long do I cook it for?`, `how much butter goes in?` | "I didn't understand that question." |
 | Anything else | | "I can't do that yet." By voice, silence |
@@ -44,7 +44,7 @@ as "Star Timer" (decisions [024](decisions/024-timer-started-by-command.md) and
 | Each step can have a timer of its own | Its name is its step: "the step 3 timer". Any number can run at once, and moving between steps doesn't affect them |
 | The recipe gives the length | "Set a timer for 10 minutes" isn't understood |
 | "Stop the timer" just after one has ended stops nothing | For 30 seconds it is taken to mean the one that has ended, unless you have started another since. To stop one that still runs, name its step |
-| Timers last as long as the page | Closing or reloading it ends them all, and the recipe starts again at step 1 |
+| Timers last as long as the session | Pressing **Stop**, closing or reloading the page, or losing the connection ends them all, and the recipe starts again at step 1 |
 
 ## By voice
 
