@@ -17,7 +17,7 @@ from typing import Any, Literal
 
 from cooking.aloud import aloud
 from cooking.recipe import SCRAMBLED_EGGS, Recipe
-from cooking.session import UNANSWERED, Session
+from cooking.session import UNANSWERED, End, Session
 from cooking.turnlog import Turn
 from voice.handler import handle
 from voice.interfaces import Synthesizer, Transcriber
@@ -102,7 +102,6 @@ class Conversation:
         before = self.session.step
         # A timer that ended while the cook spoke is told first, as text mode does, so a new
         # start can't replace it unannounced (decision 025).
-        timer = self.session.timer
         done = self.session.timer_done(heard)
         reply = handle(self.session, transcript, now_ns=heard)
         matched = self._clock()
@@ -113,8 +112,8 @@ class Conversation:
             kind = "question" if reply.action in UNANSWERED else "command"
         try:
             yield Heard(transcript, kind, interrupts=kind == "command" or done is not None)
-            if timer is not None and done is not None:
-                self._done_step = timer.step
+            if done is not None:
+                self._done_step = done.timer.step
                 yield Said(done.text)
                 yield from self._spoken(done.text)
             if reply is None:
@@ -126,8 +125,8 @@ class Conversation:
                     first = self._clock()
                 yield chunk
         finally:
-            if timer is not None and done is not None:  # once, before the cook's own line
-                self._write_turn(self._timer_line(done.text, before, timer.step))
+            if done is not None:  # once, before the cook's own line
+                self._write_turn(self._timer_line(done, before))
             ended = self._clock()
             self._write_turn(
                 Turn(
@@ -152,32 +151,32 @@ class Conversation:
         return self._clock
 
     def timer_ends_ns(self) -> int | None:
-        """When the running timer ends, on `clock_ns`; None with no timer running."""
-        return None if self.session.timer is None else self.session.timer.ends_ns
+        """When the next timer ends, on `clock_ns`; None with no timer running."""
+        return self.session.next_end_ns()
 
     def timer_end(self) -> Generator[Event]:
         """The timer's end, said and spoken, once it has come; nothing before. It isn't the
         cook's turn, so it is logged as a timer line, once, even when a command cuts it short."""
-        timer = self.session.timer
         done = self.session.timer_done(self._clock())
-        if timer is None or done is None:
+        if done is None:
             return
-        self._done_step = timer.step
+        self._done_step = done.timer.step
         try:
             yield Said(done.text)
             yield from self._spoken(done.text)
         finally:
-            self._write_turn(self._timer_line(done.text, self.session.step, timer.step))
+            self._write_turn(self._timer_line(done, self.session.step))
 
-    def _timer_line(self, reply: str, step: int, timer_step: int) -> Turn:
+    def _timer_line(self, done: End, step: int) -> Turn:
         title = self.session.recipe.title
-        return Turn.timer_done(time=self._now(), recipe=title, reply=reply, step=step, timer_step=timer_step)
+        return Turn.timer_done(time=self._now(), recipe=title, reply=done.text, step=step, timer_step=done.timer.step)
 
     def view(self) -> dict[str, Any]:
         """What the step page shows: the current step, and the timer with the step it came from.
         Time left is in milliseconds, not a clock time: the page counts from when it is told."""
         timer: dict[str, Any] | None = None
-        if (running := self.session.timer) is not None:
+        if self.session.timers:
+            running = min(self.session.timers, key=lambda t: t.ends_ns)
             timer = {"step": running.step, "left_ms": max(0, running.ends_ns - self._clock()) // 1_000_000}
         elif self._done_step is not None:
             timer = {"step": self._done_step, "done": True}

@@ -72,9 +72,8 @@ def main(
         for raw in stdin:
             said = raw.rstrip("\n")
             now = clock_ns()
-            # Text mode waits on the cook's typing, so a timer that ended meanwhile is told first.
-            timer = session.timer
-            if timer is not None and (done := session.timer_done(now)) is not None:
+            # Text mode waits on the cook's typing, so any timer that ended meanwhile is told first.
+            while (done := session.timer_done(now)) is not None:
                 stdout.write(done.text + "\n")
                 stdout.flush()
                 end = Turn.timer_done(
@@ -82,7 +81,7 @@ def main(
                     recipe=recipe.title,
                     reply=done.text,
                     step=session.step,
-                    timer_step=timer.step,
+                    timer_step=done.timer.step,
                 )
                 if not write(end):
                     return 2

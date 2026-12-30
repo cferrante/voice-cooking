@@ -202,17 +202,18 @@ def spoken_run(cook: Synthesizer, voice: Synthesizer, ear: Transcriber, rest_s: 
         turns.clear()
         if isinstance(entry, Wait):
             clock.at += entry.seconds * _NS
-            list(talk.timer_end())
+            while list(talk.timer_end()):
+                pass
         else:
             time.sleep(rest_s)
             talk.speech_started()
             talk.audio(lines[entry.said])
             clock.began = time.perf_counter_ns()
             # Speech counts as ended only after a pause, which the cook waits through too.
-            earlier = talk.session.timer
+            earlier = list(talk.session.timers)
             list(talk.speech_stopped(clock() - int(SILENCE_S * _NS)))
             clock.began = None
-            if (timer := talk.session.timer) is not None and timer is not earlier:
+            for timer in [timer for timer in talk.session.timers if timer not in earlier]:
                 clock.at = timer.ends_ns - timer.seconds * _NS  # the script's waits count from its start
         answered.append((entry, [json.loads(turn.line()) for turn in turns]))
     return _count(answered)

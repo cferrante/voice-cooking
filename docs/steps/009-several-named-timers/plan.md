@@ -48,7 +48,7 @@ How the step is built, part by part, before any row.
 | 009.4 | This step's spec, plan and records 042 to 045, the notes in records 023 to 025, and the roadmap | None: text only | The roadmap, decisions, link and wording checks pass | ✅ |
 | 009.5 | Fractions in a step's time ([045](../../decisions/045-one-timer-per-step-fractions-read.md)) | `tests/test_timer.py`: each form of criterion 23, "1-1/2 hours", and every case that gives no timer today (AC 23, 24) | Tests pass; breaks caught: the longer end timed, a fraction's last part read alone | ✅ |
 | 009.6 | The reply says when only a step's first time is timed | `tests/test_session_timer.py`: a step with two times, and one with a single range, which counts as one time (AC 25) | Tests pass; breaks caught: always said, never said | ✅ |
-| 009.7 | Several timers in the session, each with its name, and in text mode ([042](../../decisions/042-timer-for-each-step.md)). The text under the architecture diagram changes too | `tests/test_session_timer.py` and `tests/test_text_mode_timer.py`: two at once, moving between steps, the same step twice, a new one after an end, two ends before one typed line (AC 1, 2, 3, 18) | Tests pass; breaks caught: a second timer replaces the first, ends told in the order they started | Not started |
+| 009.7 | Several timers in the session, each with its name, and in text mode ([042](../../decisions/042-timer-for-each-step.md)). The text under the architecture diagram changes too | `tests/test_session_timer.py` and `tests/test_text_mode_timer.py`: two at once, moving between steps, the same step twice, a new one after an end, two ends before one typed line (AC 1, 2, 3, 18) | Tests pass; breaks caught: a second timer replaces the first, ends told in the order they started | ✅ |
 | 009.8 | The agent announces each end in its turn ([043](../../decisions/043-timer-ends-wait-their-turn.md)), and the timers' target in the results says how a waiting end is counted | `tests/test_voice_timer.py`, with a fake clock: a shorter timer started second, two ends at once, an end during an announcement, a command and then other speech over an announcement, the page closed with several running (AC 4, 5, 6, 20) | Tests pass; breaks caught: the wait not set again, the first announcement cut, an end lost. Two timers heard in the browser | Not started |
 | 009.9 | "How long is left?" and its other forms ([044](../../decisions/044-timers-checked-and-stopped-by-phrase.md)) | `tests/test_respond_timer.py`: each form, no timer, one, and several in order. `tests/test_questions.py`: the background sentences. `tests/test_voice_speech.py`: each form is heard (AC 7, 11, 16, 17) | Tests pass; breaks caught: the order reversed, a timer changed by the question | Not started |
 | 009.10 | Stopping a timer (044), and the turn log's new actions | The same files: each form, the number as a digit and a word, several running, none, a step with no timer, and 29 and 31 seconds after another's end. `tests/test_turnlog_timer.py`: a whole session's log (AC 8, 9, 10, 11, 16, 17, 19) | Tests pass; breaks caught: the only running timer stopped after another's end, a stopped timer announced | Not started |
@@ -83,6 +83,11 @@ problem was found goes in the commit body, not here.
 | 009.6 | Passes | The same tests, and the recipe check's |
 | 009.6 | Break: *always said* | 4 failed |
 | 009.6 | Break: *never said* | 3 failed |
+| 009.7 | Failed first | `tests/test_text_mode_timer.py`: the second timer was refused, "The step 5 timer is already running". The other tests found no list of timers |
+| 009.7 | Passes | The session, text mode, voice and measuring tests |
+| 009.7 | Break: *a second timer replaces the first* | Caught by `tests/test_session_timer.py` and `tests/test_text_mode_timer.py` |
+| 009.7 | Break: *ends told in the order they started* | Caught by the same tests |
+| 009.7 | Break: *two ends at the same moment told by start, not by step* | Caught by `tests/test_session_timer.py` |
 
 ## Deviations
 

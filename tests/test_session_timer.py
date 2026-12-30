@@ -1,5 +1,5 @@
-"""The one timer in the session, with the time passed in: AC 2-5 and 11 of step 003
-(decisions 024 and 025)."""
+"""The session's timers, one for each step, with the time passed in: AC 2-5 and 11 of step 003, and
+AC 1-3 of step 009 (decisions 025 and 042)."""
 
 import ast
 from pathlib import Path
@@ -29,13 +29,13 @@ def test_start_on_a_step_with_a_length(session: Session) -> None:  # AC 2
     reply = on_step(session, 3).start_timer(T0)
     assert reply.action == "timer_start"
     assert reply.text == "Timer started for step 3: 20 seconds."
-    assert session.timer == Timer(step=3, seconds=20, said="20 seconds", ends_ns=T0 + 20 * S)
+    assert session.timers == [Timer("step 3 timer", step=3, seconds=20, said="20 seconds", ends_ns=T0 + 20 * S)]
 
 
 def test_start_on_a_range_times_its_shorter_end_and_says_the_range(session: Session) -> None:  # AC 1, 2
     reply = on_step(session, 5).start_timer(T0)
     assert reply.text == "Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes."
-    assert session.timer is not None and session.timer.ends_ns == T0 + 120 * S
+    assert [timer.ends_ns for timer in session.timers] == [T0 + 120 * S]
 
 
 ONLY_THE_FIRST = " This step gives more than one time, and I can only time the first."
@@ -64,7 +64,7 @@ def test_start_on_a_step_with_no_length(session: Session, step: int) -> None:  #
     reply = on_step(session, step).start_timer(T0)
     assert reply.action == "timer_none"
     assert reply.text == "The recipe gives no time for this step."
-    assert session.timer is None
+    assert session.timers == []
 
 
 @pytest.mark.parametrize(
@@ -76,23 +76,25 @@ def test_start_on_a_step_with_no_length(session: Session, step: int) -> None:  #
         (119 * S, "1 second"),
     ],
 )
-def test_start_while_one_runs_says_time_left(session: Session, elapsed_ns: int, left: str) -> None:  # AC 4
+def test_starting_a_steps_timer_again_says_time_left(session: Session, elapsed_ns: int, left: str) -> None:
+    # AC 4, and step 009, AC 2
+    on_step(session, 3).start_timer(T0)
     on_step(session, 5).start_timer(T0)
-    running = session.timer
-    reply = on_step(session, 3).start_timer(T0 + elapsed_ns)
+    running = list(session.timers)
+    reply = session.start_timer(T0 + elapsed_ns)
     assert reply.action == "timer_running"
     assert reply.text == f"The step 5 timer is already running: {left} left."
-    assert session.timer == running
+    assert session.timers == running
 
 
 def test_the_timer_keeps_running_as_the_cook_moves(session: Session) -> None:  # AC 5
     on_step(session, 3).start_timer(T0)
-    running = session.timer
+    running = list(session.timers)
     session.next()
     session.back()
     session.back()
     session.repeat()
-    assert session.timer == running
+    assert session.timers == running
     assert session.timer_done(T0 + 20 * S - 1) is None
 
 
@@ -102,9 +104,9 @@ def test_the_end_is_reported_once_naming_its_step(session: Session) -> None:  # 
     assert session.timer_done(T0 + 20 * S - 1) is None
     done = session.timer_done(T0 + 20 * S)
     assert done is not None
-    assert done.action == "timer_done"
+    assert done.timer.step == 3
     assert done.text == "The step 3 timer is done."
-    assert session.timer is None
+    assert session.timers == []
     assert session.timer_done(T0 + 21 * S) is None  # reported once, not on every check
 
 
@@ -117,17 +119,54 @@ def test_the_end_of_a_range_says_the_range(session: Session) -> None:  # AC 1, 6
 def test_a_new_timer_can_start_once_one_has_ended(session: Session) -> None:  # AC 4
     on_step(session, 3).start_timer(T0)
     session.timer_done(T0 + 20 * S)
-    assert on_step(session, 5).start_timer(T0 + 30 * S).action == "timer_start"
+    assert session.start_timer(T0 + 30 * S).action == "timer_start"  # step 009, AC 3: on the same step
+    assert [timer.ends_ns for timer in session.timers] == [T0 + 50 * S]
+
+
+def test_two_steps_timers_run_at_once_as_the_cook_moves(session: Session) -> None:  # Step 009, AC 1
+    on_step(session, 3).start_timer(T0)
+    first = session.timers[0]
+    session.next()
+    session.next()
+    assert session.start_timer(T0 + S).text == "Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes."
+    session.back()
+    assert [(t.name, t.ends_ns) for t in session.timers] == [
+        ("step 3 timer", T0 + 20 * S),
+        ("step 5 timer", T0 + 121 * S),
+    ]
+    assert session.timers[0] is first
+
+
+def test_ends_are_told_one_by_one_in_the_order_they_ended(session: Session) -> None:  # Step 009, AC 4, AC 18
+    on_step(session, 5).start_timer(T0)  # ends second, though it started first
+    on_step(session, 3).start_timer(T0 + S)
+    assert session.next_end_ns() == T0 + 21 * S
+    late = T0 + 200 * S
+    told = [session.timer_done(late), session.timer_done(late), session.timer_done(late)]
+    assert [done and done.text for done in told] == [
+        "The step 3 timer is done.",
+        "The step 5 timer is done. The recipe says 2 to 3 minutes.",
+        None,
+    ]
+    assert session.next_end_ns() is None
+
+
+def test_ends_at_the_same_moment_are_told_lower_step_first(session: Session) -> None:  # Step 009, AC 5
+    on_step(session, 5).start_timer(T0)
+    on_step(session, 3).start_timer(T0 + 100 * S)
+    told = [session.timer_done(T0 + 120 * S), session.timer_done(T0 + 120 * S)]
+    assert [done and done.timer.step for done in told] == [3, 5]
 
 
 @pytest.mark.parametrize("late_ns", [0, 2 * S, 3 * 3600 * S])
 def test_a_timer_past_its_end_is_not_running(session: Session, late_ns: int) -> None:  # AC 4
-    # Its end not yet reported: the edges report it before each reply, but the core never
-    # says a timer is running with no time left, nor a negative time.
+    # Its end not yet told: a new one starts, never "already running" with no time left, and the
+    # end that waits isn't lost.
+    now = T0 + 20 * S + late_ns
     on_step(session, 3).start_timer(T0)
-    reply = on_step(session, 5).start_timer(T0 + 20 * S + late_ns)
-    assert reply.action == "timer_start"
-    assert session.timer is not None and session.timer.step == 5
+    assert session.start_timer(now).action == "timer_start"
+    assert [timer.ends_ns for timer in session.timers] == [T0 + 20 * S, now + 20 * S]
+    assert session.timer_done(now) is not None and session.timer_done(now) is None
 
 
 @pytest.mark.parametrize("seconds", [-1, -2, -3600])

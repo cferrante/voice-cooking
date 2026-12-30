@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from cooking.session import Reply, Session
+from cooking.session import End, Reply, Session
 from measure.__main__ import main
 from measure.recipes import Checked, check
 from tests.mealie_server import OTHER_ID, SHARE_ID, mealie_server
@@ -90,7 +90,7 @@ def test_what_mealie_shows_is_counted_apart_from_what_is_loaded(monkeypatch: pyt
         ("how_much", lambda _session, _asked: Reply("how_much", "The ingredient list says: 5 cups carrots.")),
         ("current", lambda _session: "Step 1 of 2: Boil for 40 minutes."),
         ("start_timer", lambda _session, _now: Reply("timer_start", "Timer started for step 2: 40 minutes.")),
-        ("timer_done", lambda _session, _now: Reply("timer_done", "The step 9 timer is done.")),
+        ("timer_done", lambda session, _now: End(session.timers.pop(), "The step 9 timer is done.")),
     ],
 )
 def test_a_made_up_reply_is_found(method: str, broken: Any, monkeypatch: pytest.MonkeyPatch) -> None:  # AC 26

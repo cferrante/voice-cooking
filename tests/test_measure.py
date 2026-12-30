@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from cooking.recipe import SCRAMBLED_EGGS, Ingredient, Recipe
-from cooking.session import Reply, Session
+from cooking.session import End, Reply, Session
 from measure.__main__ import main
 from measure.from_recipe import from_recipe
 from measure.scripted import SCRIPT, Ask, Counts, Wait, spoken_run, typed_run
@@ -75,9 +75,11 @@ def _never(_session: Session, _now_ns: int) -> None:
     return None
 
 
-def _early(session: Session, _now_ns: int) -> Reply | None:
-    ended, session.timer = session.timer, None
-    return None if ended is None else Reply("timer_done", f"The step {ended.step} timer is done.")
+def _early(session: Session, _now_ns: int) -> End | None:
+    if not session.timers:
+        return None
+    ended = session.timers.pop()
+    return End(ended, f"The {ended.name} is done.")
 
 
 @RUNS
@@ -178,14 +180,17 @@ def test_a_timer_is_checked_without_the_timers_own_rules(step: str, told: str, e
 
 def test_every_reply_the_session_gives_is_from_the_recipe() -> None:  # AC 26
     session, now = Session(SCRAMBLED_EGGS), 0
+    ends: list[End] = []
     replies = [session.start(), session.back(), session.repeat(), session.how_much("eggs"), session.how_much("ham")]
     for _ in SCRAMBLED_EGGS.steps:
         replies += [session.start_timer(now), session.start_timer(now + 1)]
-        if session.timer is not None:
-            now = session.timer.ends_ns
-            replies += [reply for reply in [session.timer_done(now)] if reply]
+        for timer in list(session.timers):
+            now = timer.ends_ns
+            ends += [end for end in [session.timer_done(now)] if end]
         replies.append(session.next())
-    assert [r.text for r in replies if not from_recipe(r.text, SCRAMBLED_EGGS)] == []
+    assert len(ends) == 2
+    told = [*(reply.text for reply in replies), *(end.text for end in ends)]
+    assert [text for text in told if not from_recipe(text, SCRAMBLED_EGGS)] == []
 
 
 def test_the_command_prints_a_row_for_the_results() -> None:  # AC 19

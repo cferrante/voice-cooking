@@ -23,11 +23,20 @@ class Reply:
     source: str | None = None  # the recipe's lines an answer quotes, shown beside it later
 
 
+@dataclass(frozen=True)
+class End:
+    """A timer whose time is up, and what the cook is told."""
+
+    timer: Timer
+    text: str
+
+
 class Session:
     def __init__(self, recipe: Recipe) -> None:
         self.recipe = recipe
         self.step = 1  # 1-based, as the cook hears it
-        self.timer: Timer | None = None  # one at a time (decision 024)
+        # In the order they were started, with any whose end hasn't been told yet (decision 042).
+        self.timers: list[Timer] = []
 
     @property
     def total(self) -> int:
@@ -67,22 +76,32 @@ class Session:
         return Reply("not_found", NOT_FOUND_REPLY)
 
     def start_timer(self, now_ns: int) -> Reply:
-        """Start the one timer for the current step, its length as the step's text gives it.
-        `now_ns` is the caller's monotonic clock: the core reads none (decision 025)."""
-        if self.timer is not None and now_ns < self.timer.ends_ns:  # one past its end runs no more
-            left = -(-(self.timer.ends_ns - now_ns) // _NS)  # rounded up: never less than there is
-            return Reply("timer_running", f"The step {self.timer.step} timer is already running: {spoken(left)} left.")
+        """Start the current step's timer, its length as the step's text gives it. `now_ns` is the
+        caller's monotonic clock: the core reads none (decision 025)."""
+        # One past its end runs no more, even with its end still to be told.
+        running = next((t for t in self.timers if t.step == self.step and now_ns < t.ends_ns), None)
+        if running is not None:
+            left = -(-(running.ends_ns - now_ns) // _NS)  # rounded up: never less than there is
+            return Reply("timer_running", f"The {running.name} is already running: {spoken(left)} left.")
         text = self.recipe.steps[self.step - 1]
         length = length_in(text)
         if length is None:
             return Reply("timer_none", NO_TIME_REPLY)
-        self.timer = Timer(self.step, length.seconds, length.said, now_ns + length.seconds * _NS)
-        told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{self.timer.ranged()}"
+        ends_ns = now_ns + length.seconds * _NS
+        timer = Timer(f"step {self.step} timer", self.step, length.seconds, length.said, ends_ns)
+        self.timers.append(timer)
+        told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{timer.ranged()}"
         return Reply("timer_start", f"{told} {ONLY_FIRST_REPLY}" if gives_several(text) else told)
 
-    def timer_done(self, now_ns: int) -> Reply | None:
-        """The timer's end, once, when `now_ns` has reached it; None before, and after."""
-        if self.timer is None or now_ns < self.timer.ends_ns:
+    def next_end_ns(self) -> int | None:
+        """When the next timer ends, which may have passed; None with no timer."""
+        return min((timer.ends_ns for timer in self.timers), default=None)
+
+    def timer_done(self, now_ns: int) -> End | None:
+        """The earliest end that `now_ns` has reached, each told once: call it until it gives None.
+        Of two at the same moment, the lower step's is first (decision 043)."""
+        ended = min(self.timers, key=lambda timer: (timer.ends_ns, timer.step), default=None)
+        if ended is None or now_ns < ended.ends_ns:
             return None
-        ended, self.timer = self.timer, None
-        return Reply("timer_done", f"The step {ended.step} timer is done.{ended.ranged()}")
+        self.timers.remove(ended)
+        return End(ended, f"The {ended.name} is done.{ended.ranged()}")

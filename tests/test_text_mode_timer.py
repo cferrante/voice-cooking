@@ -83,6 +83,19 @@ def test_a_timer_started_after_one_ended_runs_from_its_own_start(tmp_path: Path)
     assert out[-3:] == [DONE, "Timer started for step 3: 20 seconds.", STEP_3]  # the second runs to 50 s
 
 
+def test_two_ends_are_told_before_the_reply_to_the_next_line(tmp_path: Path) -> None:  # Step 009, AC 18
+    said = "next\nnext\nnext\nnext\nstart the timer\nback\nback\nstart the timer\nrepeat\n"
+    out, log = run(tmp_path, said, FakeClock(0, 0, 0, 0, 0, S, S, S, 300 * S))
+    done = [DONE, "The step 5 timer is done. The recipe says 2 to 3 minutes."]  # step 5's was started first
+    assert out[-3:] == [*done, STEP_3]
+    assert [(line["action"], line.get("timer_step")) for line in log[-3:]] == [
+        ("timer_done", 3),
+        ("timer_done", 5),
+        ("repeat", None),
+    ]
+    assert [line["reply"] for line in log[-3:]] == [*done, STEP_3]
+
+
 class FailingLog(io.StringIO):
     """A turn log whose writes fail from the `fail_at`-th on, as on a disk that fills up."""
 

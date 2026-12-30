@@ -57,6 +57,7 @@ def _worth(number: str) -> Fraction:
 
 @dataclass(frozen=True)
 class Timer:
+    name: str  # what the cook calls it: "step 3 timer". Nothing else works it out from the step
     step: int  # the step it was started on, which the cook may since have left
     seconds: int
     said: str  # the recipe's words for its length

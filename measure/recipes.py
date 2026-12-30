@@ -110,9 +110,10 @@ def _replies(recipe: Recipe) -> list[str]:
         said.append(respond(session, f"How much {_asked_as(ingredient)}?", now_ns=now).text)
     for _ in recipe.steps:
         said += [respond(session, words, now_ns=now).text for words in ("repeat", "start the timer", "start the timer")]
-        if session.timer is not None:
-            now = session.timer.ends_ns
-            done = session.timer_done(now)
-            said.append(done.text if done else "")
+        while (ends := session.next_end_ns()) is not None:
+            now = ends
+            if (done := session.timer_done(now)) is None:
+                break
+            said.append(done.text)
         said.append(respond(session, "next", now_ns=now).text)
     return said

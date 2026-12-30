@@ -87,10 +87,10 @@ def test_a_question_is_told_it_was_not_understood(said: str) -> None:  # AC 3
     session = Session(SCRAMBLED_EGGS)
     session.step = 5
     session.start_timer(0)
-    timer = session.timer
+    timers = list(session.timers)
     reply = respond(session, said, now_ns=0)
     assert (reply.action, reply.text) == ("not_understood", NOT_UNDERSTOOD_REPLY)
-    assert session.step == 5 and session.timer is timer
+    assert session.step == 5 and session.timers == timers
 
 
 @pytest.mark.parametrize(

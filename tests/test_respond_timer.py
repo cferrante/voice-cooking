@@ -23,7 +23,7 @@ def session() -> Session:
 def test_each_form_starts_the_timer(session: Session, said: str) -> None:  # AC 2
     reply = respond(session, said, now_ns=7 * S)
     assert reply.action == "timer_start"
-    assert session.timer is not None and session.timer.ends_ns == 27 * S
+    assert [timer.ends_ns for timer in session.timers] == [27 * S]
 
 
 @pytest.mark.parametrize("said", ["Start the timer.", "  SET A TIMER ", "start   the timer!"])
@@ -51,7 +51,7 @@ def test_each_form_is_a_command(said: str) -> None:  # AC 2, decision 019: it in
 def test_other_timer_words_are_not_commands(session: Session, said: str) -> None:  # AC 2
     assert not is_command(said, SCRAMBLED_EGGS)
     assert respond(session, said, now_ns=0).action == "unknown"
-    assert session.timer is None
+    assert session.timers == []
 
 
 def test_the_command_on_a_step_with_no_length(session: Session) -> None:  # AC 3
@@ -61,13 +61,13 @@ def test_the_command_on_a_step_with_no_length(session: Session) -> None:  # AC 3
 
 def test_the_other_commands_leave_the_timer_alone(session: Session) -> None:  # AC 5
     respond(session, "start the timer", now_ns=0)
-    running = session.timer
+    running = list(session.timers)
     for said in ["next", "back", "repeat", "how much butter"]:
         respond(session, said, now_ns=S)
-    assert session.timer == running
+    assert session.timers == running
 
 
 def test_the_voice_handler_passes_its_time_through(session: Session) -> None:  # AC 2, by voice
     reply = handle(session, "Okay. Start the timer.", now_ns=7 * S)
     assert reply is not None and reply.action == "timer_start"
-    assert session.timer is not None and session.timer.ends_ns == 27 * S
+    assert [timer.ends_ns for timer in session.timers] == [27 * S]
