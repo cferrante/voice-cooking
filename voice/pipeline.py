@@ -10,12 +10,12 @@ to a question waits until the one playing ends, and only the newest waits (decis
 
 While timers run, a task waits for whichever ends next and has it spoken, stopping any reply as a
 command would (decision 025). An end that comes while another is being announced waits for that one,
-and only a command cuts an announcement short (decision 043). The task ends with the page.
+and only a command cuts an announcement short; one that comes while someone is speaking waits until
+they finish, or their own command would cut it short (decision 043). The task ends with the page.
 """
 
 import asyncio
 import itertools
-import time
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
@@ -46,6 +46,7 @@ from voice import timer_watch, utterance, wire
 from voice.conversation import Conversation, Event, Heard, Said, Speak
 from voice.microphone import MESSAGE_NAMES, VOLUME_LIMIT, Microphone, Notice, Reading
 
+SPEECH_HOLDS_NS = 5_000_000_000  # the longest a timer's end waits for speech: a television's may never stop
 READINGS_PER_LEVEL = 3  # the page is sent every third level: one each 96 ms
 
 
@@ -169,6 +170,7 @@ class CookingProcessor(FrameProcessor):
         self._announcing: asyncio.Task[None] | None = None  # the turn that is making an announcement
         self._announced_until = 0  # when the announcement sent so far ends, on the conversation's clock
         conversation.announcing = self.announcing
+        self._speaking = False  # someone is speaking, as the voice detection hears it
         self._claiming = asyncio.Lock()  # held while one turn stops the reply playing and takes its place
         self._turns: set[asyncio.Task[None]] = set()  # every turn under way, answered or not yet
         self.microphone = MicrophoneWatch(lambda frame: self.push_frame(frame), self.playing)
@@ -179,14 +181,9 @@ class CookingProcessor(FrameProcessor):
         if isinstance(frame, InputAudioRawFrame):
             await self._on_thread(self._talk.audio, frame.audio)
         elif isinstance(frame, VADUserStartedSpeakingFrame):
-            await self._on_thread(self._talk.speech_started)
-            await self.push_frame(to_page("speech_started"))
+            await self.speech_started()
         elif isinstance(frame, VADUserStoppedSpeakingFrame):
-            # Detection reports the end after the silence that marks it, so the wait is timed
-            # from when the speech itself ended.
-            ended = time.perf_counter_ns() - int(utterance.SILENCE_S * 1e9)
-            events = await self._on_thread(self._talk.speech_stopped, ended)
-            self._start_turn(events)
+            await self.speech_stopped()
         elif isinstance(frame, InputTransportMessageFrame):
             if frame.message.get("type") == "ping":
                 await self.push_frame(to_page("pong", t=frame.message.get("t")))
@@ -195,6 +192,18 @@ class CookingProcessor(FrameProcessor):
             if isinstance(frame, StartFrame):
                 self._watching = asyncio.create_task(self.microphone.run())
                 self._reply = asyncio.create_task(self._send(self._talk.greeting()))
+
+    async def speech_started(self) -> None:
+        self._speaking = True
+        await self._on_thread(self._talk.speech_started)
+        await self.push_frame(to_page("speech_started"))
+
+    async def speech_stopped(self) -> None:
+        # Detection reports the end after the silence that marks it, so the wait is timed from when
+        # the speech itself ended.
+        ended = self._talk.clock_ns() - int(utterance.SILENCE_S * 1e9)
+        self._start_turn(await self._on_thread(self._talk.speech_stopped, ended))
+        self._speaking = False
 
     def playing(self) -> bool:
         """Whether a reply is being made or played."""
@@ -279,12 +288,15 @@ class CookingProcessor(FrameProcessor):
             await timer_watch.announce_at_end(ends, self._talk.clock_ns, self._announce, self._sleep)
 
     async def _announce(self) -> None:
-        """Has the earliest end told, once no other is being announced."""
+        """Has the earliest end told, once no other is being announced and nobody is speaking."""
+        ends = await self._on_thread(self._talk.timer_ends_ns)
+        if ends is None:
+            return
         waited = False
-        while self.announcing():
-            waited = True
+        while self.announcing() or (self._speaking and self._talk.clock_ns() < ends + SPEECH_HOLDS_NS):
             left = self._announced_until - self._talk.clock_ns()
-            await (self._sleep(left / 1e9) if left > 0 else asyncio.sleep(0.01))  # else it is still being made
+            waited = waited or self.announcing()
+            await (self._sleep(left / 1e9) if left > 0 else asyncio.sleep(0.01))  # else nothing tells how long
         async with self._claiming:
             # The cook's turn may have told this end, or be about to: then no reply is stopped for it.
             ends = await self._on_thread(self._talk.timer_ends_ns)

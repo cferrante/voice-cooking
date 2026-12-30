@@ -67,6 +67,15 @@ class Kitchen:
         self.talk.audio(b"\x01\x00" * 160)
         self.processor._start_turn(self.talk.speech_stopped(ended_ns=self.ns))
 
+    async def starts_speaking(self) -> None:
+        await self.processor.speech_started()
+
+    async def stops_speaking(self, text: str) -> None:
+        """Ends what `starts_speaking` began, as the voice detection reports it."""
+        self._hears.texts.append(text)
+        self.talk.audio(b"\x01\x00" * 160)
+        await self.processor.speech_stopped()
+
     async def until(self, happened: Callable[[], bool]) -> None:
         async with asyncio.timeout(5):
             while not happened():

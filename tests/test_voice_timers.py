@@ -168,6 +168,42 @@ def test_a_timer_ending_while_a_command_is_transcribed_cuts_nothing(monkeypatch:
     cook(monkeypatch, scene)
 
 
+@pytest.mark.parametrize(
+    ("said", "then"),
+    [("Stop the step five timer.", ["The step 5 timer is stopped."]), ("Good night.", []), ("", [])],
+)
+def test_a_timer_ending_while_the_cook_speaks_waits_for_them(
+    monkeypatch: pytest.MonkeyPatch, said: str, then: list[str]
+) -> None:  # AC 29
+    async def scene(kitchen: Kitchen) -> None:
+        await both_running(kitchen, step_3_at_s=0)
+        kitchen.ns = 19 * S
+        await kitchen.starts_speaking()
+        kitchen.ns = 22 * S  # step 3's ended at 20 s
+        await kitchen.quiet()
+        assert kitchen.replies() == []
+        await kitchen.stops_speaking(said)
+        await kitchen.logged(1 + bool(said))
+        await kitchen.quiet()
+        assert kitchen.replies() == [DONE_3, *then]
+        assert kitchen.page.count(("stop", "")) == 1  # nothing cuts the announcement
+
+    cook(monkeypatch, scene)
+
+
+def test_speech_that_never_stops_holds_an_end_for_5_seconds(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 29
+    async def scene(kitchen: Kitchen) -> None:
+        await both_running(kitchen, step_3_at_s=0)
+        await kitchen.starts_speaking()  # a television
+        kitchen.ns = 25 * S - 1
+        await kitchen.quiet()
+        assert kitchen.replies() == []
+        kitchen.ns = 25 * S
+        await kitchen.told(DONE_3)
+
+    cook(monkeypatch, scene)
+
+
 def test_a_stopped_timer_is_never_announced(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 9, AC 19
     async def scene(kitchen: Kitchen) -> None:
         await both_running(kitchen, step_3_at_s=0)

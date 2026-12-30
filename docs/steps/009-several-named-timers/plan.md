@@ -53,8 +53,8 @@ How the step is built, part by part, before any row.
 | 009.9 | "How long is left?" and its other forms ([044](../../decisions/044-timers-checked-and-stopped-by-phrase.md)) | `tests/test_respond_timer.py`: each form, no timer, one, and several in order. `tests/test_questions.py`: the background sentences. `tests/test_voice_speech.py`: each form is heard (AC 7, 11, 16, 17) | Tests pass; breaks caught: the order reversed, a timer changed by the question | ✅ |
 | 009.10 | Stopping a timer (044), and the turn log's new actions | The same files: each form, the number as a digit and a word, several running, none, a step with no timer, and 29 and 31 seconds after another's end. `tests/test_turnlog_timer.py`: a whole session's log (AC 8, 9, 10, 11, 16, 17, 19) | Tests pass; breaks caught: the only running timer stopped after another's end, a stopped timer announced | ✅ |
 | 009.11 | "What step am I on?" and its other forms | The same files: each form on the first, a middle and the last step (AC 12, 16, 17) | Tests pass; break caught: the step changes | ✅ |
-| 009.12 | The page: the recipe's name, every timer with its sentence, and the ingredients | `tests/test_voice_page.py`: the message on the start, a reply, and a timer's start, stop and end; a recipe that holds HTML; the page writes only text (AC 13, 15, 28) | Tests pass; breaks caught: a stopped timer still sent, HTML let through. A person looks at the page with two timers running and one done (AC 14, 15, 28) | In progress |
-| 009.19 | A timer that ends while the cook is speaking is announced once they finish (043) | `tests/test_voice_timers.py`: an end during a command, during other speech, and during speech that never stops (AC 29) | Tests pass; breaks caught: announced at once, no limit to the wait. Heard in the browser | Not started |
+| 009.12 | The page: the recipe's name, every timer with its sentence, and the ingredients | `tests/test_voice_page.py`: the message on the start, a reply, and a timer's start, stop and end; a recipe that holds HTML; the page writes only text (AC 13, 15, 28) | Tests pass; breaks caught: a stopped timer still sent, HTML let through. A person looks at the page with two timers running and one done (AC 14, 15, 28) | ✅ |
+| 009.19 | A timer that ends while the cook is speaking is announced once they finish (043) | `tests/test_voice_timers.py`: an end during a command, during other speech, and during speech that never stops (AC 29) | Tests pass; breaks caught: announced at once, no limit to the wait. Heard in the browser | In progress |
 | 009.20 | Time left is told to the nearest minute, and in seconds under a minute (044) | `tests/test_respond_timer.py`: over an hour, over a minute, and under one (AC 2, 7). `tests/test_measure.py`: the new wording isn't counted as made up | Tests pass; breaks caught: seconds told over a minute, a time under a minute rounded | Not started |
 | 009.13 | The scripted run with two timers at once, one stopped, and the new questions | `tests/test_measure.py`: two runs agree, and a session that loses its second timer counts lower (AC 21) | Tests pass; run typed and spoken, with a row for each in the results | Not started |
 | 009.14 | The recipe check counts steps that give several times, and is run on the 11 sample recipes | `tests/test_measure_recipes.py`: a recipe with one such step counts 1 (AC 26) | Tests pass; the 11 are in the results, in a table of their own. A lost step or a made-up reply is fixed here, test-first | Not started |
@@ -128,6 +128,12 @@ problem was found goes in the commit body, not here.
 | 009.12 | Break: *an ended timer kept beside its new start* | Caught by the same file |
 | 009.12 | Break: *the timers in the order they started* | Not caught at first, as the test started them in the order they end; it now starts the later one first, and catches it |
 | 009.12 | Break: *the whole step beside the timer* | Caught by the same file |
+| 009.12 | Passes | A person looked at the page in a browser, 2026-12-30, with the microwave sweet potatoes and three timers: it looked right. What they heard led to rows 009.19 and 009.20 |
+| 009.19 | Failed first | `tests/test_voice_timers.py`: the end was announced while the cook was speaking, in all 4 cases |
+| 009.19 | Passes | The same file, 6 runs in a row, and the voice tests with the speech models |
+| 009.19 | Break: *announced at once* | Caught by `tests/test_voice_timers.py` |
+| 009.19 | Break: *no limit to the wait* | Caught by the same file |
+| 009.19 | Break: *speech never counted as over* | Caught by the same file |
 
 ## Deviations
 
