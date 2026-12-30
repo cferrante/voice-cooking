@@ -44,6 +44,8 @@ def from_recipe(reply: str, recipe: Recipe) -> bool:
 def _is_step(reply: str, recipe: Recipe) -> bool:
     before = ("", f"{recipe.title}. ", "That's the last step. ", "This is the first step. ")
     total = len(recipe.steps)
+    if reply in [f"Step {n} of {total}." for n in range(1, total + 1)]:
+        return True
     return any(reply == f"{b}Step {n} of {total}: {step}" for b in before for n, step in enumerate(recipe.steps, 1))
 
 

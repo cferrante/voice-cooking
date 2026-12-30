@@ -47,6 +47,9 @@ FORMS = [
     ("cancel the timer", "timer_not_stopped"),
     ("stop the step three timer", "timer_not_stopped"),
     ("cancel the step five timer", "timer_not_stopped"),
+    ("what step am I on?", "which_step"),
+    ("which step am I on?", "which_step"),
+    ("what step is this?", "which_step"),
 ]
 
 

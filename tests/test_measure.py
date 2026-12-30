@@ -193,6 +193,9 @@ SOUP = Recipe("Soup", (), ("Boil for 12 minutes.", "Fry for 90 seconds.", "Stir.
         ("The step 9 timer has 5 seconds left.", False),
         ("The step 2 timer is stopped.", True),
         ("The step 9 timer isn't running.", True),  # it claims nothing
+        ("Step 3 of 3.", True),
+        ("Step 4 of 3.", False),
+        ("Step 1 of 4.", False),
         ("The step 2 timer is already done. The step 1 timer is still running.", True),
         ('The step 2 timer and the step 1 timer are running. Say which one, such as "stop the step 2 timer".', True),
         ("The step 3 timer is stopped.", False),

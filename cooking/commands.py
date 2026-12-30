@@ -11,6 +11,7 @@ _PHRASES = {
     "next": ("next", "next step"),
     "back": ("back", "go back", "previous"),
     "repeat": ("repeat", "repeat that", "again"),
+    "which_step": ("what step am i on", "which step am i on", "what step is this"),
     # Only the forms speech-to-text hears reliably (decision 024, updated 2026-12-14).
     "timer": ("start the timer", "set a timer"),
     "timer_left": ("how long is left", "how much time is left", "check the timer", "check the timers"),
@@ -114,6 +115,8 @@ def respond(session: Session, said: str, *, now_ns: int) -> Reply:
             return session.back()
         case "repeat":
             return session.repeat()
+        case "which_step":
+            return session.which_step()
         case "timer":
             return session.start_timer(now_ns)
         case "timer_left":

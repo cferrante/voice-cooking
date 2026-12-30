@@ -56,8 +56,11 @@ class Session:
     def total(self) -> int:
         return len(self.recipe.steps)
 
+    def place(self) -> str:
+        return f"Step {self.step} of {self.total}"
+
     def current(self) -> str:
-        return f"Step {self.step} of {self.total}: {self.recipe.steps[self.step - 1]}"
+        return f"{self.place()}: {self.recipe.steps[self.step - 1]}"
 
     def start(self) -> Reply:
         self.step = 1
@@ -77,6 +80,10 @@ class Session:
 
     def repeat(self) -> Reply:
         return Reply("repeat", self.current())
+
+    def which_step(self) -> Reply:
+        """The step's number alone: "repeat" reads the step out."""
+        return Reply("which_step", f"{self.place()}.")
 
     def how_much(self, asked: str) -> Reply:
         """The quantity, only as the recipe's own ingredient lines give it, every one that matches: a

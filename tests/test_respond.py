@@ -156,3 +156,16 @@ def test_what_is_said_is_a_command_a_question_or_neither(said: str) -> None:  # 
     unanswered = ("not_understood", "not_found")
     assert is_command(said, SCRAMBLED_EGGS) == (action not in ("unknown", *unanswered))
     assert is_question(said, SCRAMBLED_EGGS) == (action in unanswered)
+
+
+WHICH_STEP = ["what step am i on", "which step am i on", "what step is this"]
+
+
+@pytest.mark.parametrize("said", [*WHICH_STEP, "What step am I on?", "Which step am I on?"])
+@pytest.mark.parametrize("step", [1, 3, 6])
+def test_which_step_gives_its_number_alone(session: Session, said: str, step: int) -> None:  # Step 009, AC 12
+    session.step = step
+    reply = respond(session, said, now_ns=0)
+    assert (reply.action, reply.text) == ("which_step", f"Step {step} of 6.")
+    assert session.step == step
+    assert is_command(said, session.recipe)
