@@ -12,7 +12,7 @@ Milestones M3 and M4 of the [roadmap](roadmap.md) close only when theirs are met
 |---|---|---|---|
 | Right step | 98% | M3 | "next", "back" and "repeat" that lead to the step they should |
 | Quantity | 95% | M3 | Questions about an ingredient the recipe lists that get the recipe's own line |
-| Timers | 100% | M3 | Timers announced within a second of their length |
+| Timers | 100% | M3 | Timers announced within a second of their end or, if another timer was being announced then, within a second of that announcement's end |
 | Made-up answers | 0 | M3 | Replies giving a quantity, time or step that the recipe doesn't |
 | Longest wait | Under 2 s | M3 | From the end of speech to the first sound of the reply, measured in the assistant, so without the trip to the browser |
 | Finished by voice alone | 4 of 5 cooks | M4 | Cooks who finish the meal and touch the screen only to start |

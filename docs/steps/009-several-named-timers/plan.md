@@ -49,7 +49,7 @@ How the step is built, part by part, before any row.
 | 009.5 | Fractions in a step's time ([045](../../decisions/045-one-timer-per-step-fractions-read.md)) | `tests/test_timer.py`: each form of criterion 23, "1-1/2 hours", and every case that gives no timer today (AC 23, 24) | Tests pass; breaks caught: the longer end timed, a fraction's last part read alone | ✅ |
 | 009.6 | The reply says when only a step's first time is timed | `tests/test_session_timer.py`: a step with two times, and one with a single range, which counts as one time (AC 25) | Tests pass; breaks caught: always said, never said | ✅ |
 | 009.7 | Several timers in the session, each with its name, and in text mode ([042](../../decisions/042-timer-for-each-step.md)). The text under the architecture diagram changes too | `tests/test_session_timer.py` and `tests/test_text_mode_timer.py`: two at once, moving between steps, the same step twice, a new one after an end, two ends before one typed line (AC 1, 2, 3, 18) | Tests pass; breaks caught: a second timer replaces the first, ends told in the order they started | ✅ |
-| 009.8 | The agent announces each end in its turn ([043](../../decisions/043-timer-ends-wait-their-turn.md)), and the timers' target in the results says how a waiting end is counted | `tests/test_voice_timer.py`, with a fake clock: a shorter timer started second, two ends at once, an end during an announcement, a command and then other speech over an announcement, the page closed with several running (AC 4, 5, 6, 20) | Tests pass; breaks caught: the wait not set again, the first announcement cut, an end lost. Two timers heard in the browser | Not started |
+| 009.8 | The agent announces each end in its turn ([043](../../decisions/043-timer-ends-wait-their-turn.md)), and the timers' target in the results says how a waiting end is counted | `tests/test_voice_timers.py`, with a fake clock: a shorter timer started second, two ends at once, an end during an announcement, a command and then other speech over an announcement, the page closed with several running (AC 4, 5, 6, 20) | Tests pass; breaks caught: the wait not set again, the first announcement cut, an end lost. Two timers heard in the browser | In progress |
 | 009.9 | "How long is left?" and its other forms ([044](../../decisions/044-timers-checked-and-stopped-by-phrase.md)) | `tests/test_respond_timer.py`: each form, no timer, one, and several in order. `tests/test_questions.py`: the background sentences. `tests/test_voice_speech.py`: each form is heard (AC 7, 11, 16, 17) | Tests pass; breaks caught: the order reversed, a timer changed by the question | Not started |
 | 009.10 | Stopping a timer (044), and the turn log's new actions | The same files: each form, the number as a digit and a word, several running, none, a step with no timer, and 29 and 31 seconds after another's end. `tests/test_turnlog_timer.py`: a whole session's log (AC 8, 9, 10, 11, 16, 17, 19) | Tests pass; breaks caught: the only running timer stopped after another's end, a stopped timer announced | Not started |
 | 009.11 | "What step am I on?" and its other forms | The same files: each form on the first, a middle and the last step (AC 12, 16, 17) | Tests pass; break caught: the step changes | Not started |
@@ -88,6 +88,15 @@ problem was found goes in the commit body, not here.
 | 009.7 | Break: *a second timer replaces the first* | Caught by `tests/test_session_timer.py` and `tests/test_text_mode_timer.py` |
 | 009.7 | Break: *ends told in the order they started* | Caught by the same tests |
 | 009.7 | Break: *two ends at the same moment told by start, not by step* | Caught by `tests/test_session_timer.py` |
+| 009.8 | Failed first | `tests/test_voice_timers.py`, run on the agent as it was: 7 of its first 8 tests. The eighth, an end told by the cook's own turn, passed there, and is proved by its break |
+| 009.8 | Failed first | The same file: a timer that ends while a command is being transcribed. Its announcement and the command's reply cut each other off |
+| 009.8 | Passes | The same file, 8 runs in a row, and the other voice tests, with the speech models too |
+| 009.8 | Break: *the wait not set again* | 2 failed |
+| 009.8 | Break: *the first announcement cut* | 2 failed |
+| 009.8 | Break: *an end lost when a command cuts in* | 3 failed |
+| 009.8 | Break: *other speech tells the waiting end at once* | 2 failed |
+| 009.8 | Break: *an end told by the cook's turn is cut* | 7 failed |
+| 009.8 | Break: *an end told twice over, by the turn and by the wait* | 1 failed |
 
 ## Deviations
 

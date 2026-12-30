@@ -76,6 +76,10 @@ class Kitchen:
         await self.until(lambda: ("heard", text) in self.page)
         await asyncio.sleep(0.03)  # time enough for a reply that wrongly doesn't wait
 
+    async def quiet(self) -> None:
+        """Time enough for anything that is going to be sent."""
+        await asyncio.sleep(0.03)
+
     async def told(self, text: str) -> None:
         await self.until(lambda: text in self.replies())
 

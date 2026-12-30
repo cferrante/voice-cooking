@@ -67,7 +67,7 @@ def test_at_the_end_it_is_said_naming_its_step_and_logged_once() -> None:  # AC 
     talk.session.step = 4  # the cook has moved on
     clock.ns = 27 * S
     events = list(talk.timer_end())
-    assert events[0] == Said(DONE)
+    assert events[0] == Said(DONE, announces=True)
     assert len(events) > 1 and all(isinstance(e, Speak) and e.pcm for e in events[1:])
     (line,) = turns
     assert line.recipe == SCRAMBLED_EGGS.title  # step 008, AC 18
@@ -88,7 +88,7 @@ def test_an_announcement_cut_short_is_still_logged_once() -> None:  # AC 7
     talk, turns = started_timer(clock)
     clock.ns = 30 * S
     events = talk.timer_end()
-    assert next(events) == Said(DONE)
+    assert next(events) == Said(DONE, announces=True)
     events.close()  # a command said over it
     assert [t.action for t in turns] == ["timer_done"]
 
@@ -197,7 +197,7 @@ def test_an_end_not_yet_announced_is_told_before_the_cooks_reply() -> None:  # A
     assert talk.view()["timer"] == {"step": 5, "left_ms": 120_000}
 
 
-def test_a_watch_woken_for_an_end_already_told_stops_nothing_and_watches_the_new_one(
+def test_a_watch_woken_for_an_end_already_told_stops_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:  # AC 6, AC 7
     from voice.pipeline import CookingProcessor  # Pipecat itself is imported only by voice.pipeline
@@ -214,8 +214,6 @@ def test_a_watch_woken_for_an_end_already_told_stops_nothing_and_watches_the_new
         monkeypatch.setattr(processor, "push_frame", capture)
         await processor._announce()  # the step 3 watch, waking at its end
         assert sent == [], "a reply was stopped, or something said, for an end already told"
-        watch = processor._timer
-        assert watch is not None and not watch.done(), "nothing watches the step 5 timer"
         await processor.cleanup()
 
     asyncio.run(old_watch_wakes())

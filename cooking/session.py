@@ -93,9 +93,10 @@ class Session:
         told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{timer.ranged()}"
         return Reply("timer_start", f"{told} {ONLY_FIRST_REPLY}" if gives_several(text) else told)
 
-    def next_end_ns(self) -> int | None:
-        """When the next timer ends, which may have passed; None with no timer."""
-        return min((timer.ends_ns for timer in self.timers), default=None)
+    def next_end_ns(self, after_ns: int = -1) -> int | None:
+        """When the next timer ends, which may have passed, among those that end after `after_ns`;
+        None with no such timer."""
+        return min((timer.ends_ns for timer in self.timers if timer.ends_ns > after_ns), default=None)
 
     def timer_done(self, now_ns: int) -> End | None:
         """The earliest end that `now_ns` has reached, each told once: call it until it gives None.

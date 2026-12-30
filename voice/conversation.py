@@ -29,6 +29,7 @@ class Heard:
     text: str  # what was heard
     kind: Literal["command", "question", "other"]  # a question is one the assistant can't answer
     interrupts: bool = False  # its reply stops one playing: a command's, or a timer's end told first
+    announces: bool = False  # a timer's end is told first
 
     @property
     def waits(self) -> bool:
@@ -39,6 +40,7 @@ class Heard:
 @dataclass(frozen=True)
 class Said:
     text: str  # the reply about to be spoken
+    announces: bool = False  # it is a timer's end, which only a command may stop (decision 043)
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,9 @@ class Conversation:
         self._write_turn, self._clock, self._now = write_turn, clock_ns, now
         self._names = recipe.names()  # what the cook may ask about
         self._utterance = Utterance()
+        # Whether a timer's end is being heard, which only the pipeline knows; it replaces this.
+        self.announcing: Callable[[], bool] = lambda: False
+        self._claimed_ns = -1  # the cook's turn under way tells every end up to then, so nothing else does
         self._done_step: int | None = None  # the step of the timer that ended last, for the page
 
     def greeting(self) -> Iterator[Event]:
@@ -100,9 +105,7 @@ class Conversation:
         if not transcript.strip():
             return
         before = self.session.step
-        # A timer that ended while the cook spoke is told first, as text mode does, so a new
-        # start can't replace it unannounced (decision 025).
-        done = self.session.timer_done(heard)
+        announcing = self.announcing()
         reply = handle(self.session, transcript, now_ns=heard)
         matched = self._clock()
         first: int | None = None
@@ -110,12 +113,17 @@ class Conversation:
         kind: Literal["command", "question", "other"] = "other"
         if reply is not None:
             kind = "question" if reply.action in UNANSWERED else "command"
+        # Timers that ended while the cook spoke are told first, as text mode does (decision 025). Each
+        # leaves the session only as it is told, so one that this turn doesn't reach is told later.
+        # Speech that isn't a command leaves them waiting for the announcement that is playing.
+        ends_ns = self.session.next_end_ns()
+        tells = ends_ns is not None and ends_ns <= heard and (kind == "command" or not announcing)
+        if tells:
+            self._claimed_ns = heard
         try:
-            yield Heard(transcript, kind, interrupts=kind == "command" or done is not None)
-            if done is not None:
-                self._done_step = done.timer.step
-                yield Said(done.text)
-                yield from self._spoken(done.text)
+            yield Heard(transcript, kind, interrupts=kind == "command" or tells, announces=tells)
+            while tells and (done := self.session.timer_done(heard)) is not None:
+                yield from self._end(done, before)
             if reply is None:
                 return
             told = True
@@ -125,8 +133,7 @@ class Conversation:
                     first = self._clock()
                 yield chunk
         finally:
-            if done is not None:  # once, before the cook's own line
-                self._write_turn(self._timer_line(done, before))
+            self._claimed_ns = -1
             ended = self._clock()
             self._write_turn(
                 Turn(
@@ -151,25 +158,34 @@ class Conversation:
         return self._clock
 
     def timer_ends_ns(self) -> int | None:
-        """When the next timer ends, on `clock_ns`; None with no timer running."""
-        return self.session.next_end_ns()
+        """When the next timer ends, on `clock_ns`, leaving out any that the cook's turn is telling;
+        None with no other timer."""
+        return self.session.next_end_ns(self._claimed_ns)
 
     def timer_end(self) -> Generator[Event]:
-        """The timer's end, said and spoken, once it has come; nothing before. It isn't the
-        cook's turn, so it is logged as a timer line, once, even when a command cuts it short."""
-        done = self.session.timer_done(self._clock())
-        if done is None:
-            return
+        """The earliest timer's end, said and spoken, once it has come; nothing before, nor while the
+        cook's turn is telling ends."""
+        done = self.session.timer_done(self._clock()) if self._claimed_ns < 0 else None
+        if done is not None:
+            yield from self._end(done, self.session.step)
+
+    def _end(self, done: End, step: int) -> Generator[Event]:
+        """One timer's end. It isn't the cook's turn, so it is logged as a timer line, once, even when
+        a command cuts it short. `step` is where the cook was."""
         self._done_step = done.timer.step
         try:
-            yield Said(done.text)
+            yield Said(done.text, announces=True)
             yield from self._spoken(done.text)
         finally:
-            self._write_turn(self._timer_line(done, self.session.step))
-
-    def _timer_line(self, done: End, step: int) -> Turn:
-        title = self.session.recipe.title
-        return Turn.timer_done(time=self._now(), recipe=title, reply=done.text, step=step, timer_step=done.timer.step)
+            self._write_turn(
+                Turn.timer_done(
+                    time=self._now(),
+                    recipe=self.session.recipe.title,
+                    reply=done.text,
+                    step=step,
+                    timer_step=done.timer.step,
+                )
+            )
 
     def view(self) -> dict[str, Any]:
         """What the step page shows: the current step, and the timer with the step it came from.

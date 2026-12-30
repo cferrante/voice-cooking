@@ -8,9 +8,9 @@ reply still being made or played stops first (decision 019): it is closed, Pipec
 audio it holds, and the page drops what it holds. Speech with no command stops nothing: the reply
 to a question waits until the one playing ends, and only the newest waits (decision 028).
 
-When a timer is running, a task waits for its end and then speaks it, stopping any reply as a
-command would; a command cuts the announcement short like any reply (decision 025). The task
-ends with the page.
+While timers run, a task waits for whichever ends next and has it spoken, stopping any reply as a
+command would (decision 025). An end that comes while another is being announced waits for that one,
+and only a command cuts an announcement short (decision 043). The task ends with the page.
 """
 
 import asyncio
@@ -165,7 +165,11 @@ class CookingProcessor(FrameProcessor):
         self._reply: asyncio.Task[None] | None = None
         self._waiting: asyncio.Task[None] | None = None  # a question's turn, until its reply starts
         self._playing_until = 0  # when the audio sent so far ends, on the conversation's clock
-        self._timer: asyncio.Task[None] | None = None  # waits for the running timer's end
+        self._timer: asyncio.Task[None] | None = None  # waits for the next timer's end
+        self._announcing: asyncio.Task[None] | None = None  # the turn that is making an announcement
+        self._announced_until = 0  # when the announcement sent so far ends, on the conversation's clock
+        conversation.announcing = self.announcing
+        self._claiming = asyncio.Lock()  # held while one turn stops the reply playing and takes its place
         self._turns: set[asyncio.Task[None]] = set()  # every turn under way, answered or not yet
         self.microphone = MicrophoneWatch(lambda frame: self.push_frame(frame), self.playing)
         self._watching: asyncio.Task[None] | None = None  # sends the microphone's level and messages
@@ -197,22 +201,30 @@ class CookingProcessor(FrameProcessor):
         making = self._reply is not None and not self._reply.done()
         return making or self._playing_until > self._talk.clock_ns()
 
+    def announcing(self) -> bool:
+        """Whether a timer's end is being made or played."""
+        return self._announcing is not None or self._announced_until > self._talk.clock_ns()
+
     async def _on_thread(self, call: Any, *args: Any) -> Any:
         """Runs on the conversation's one thread, after whatever it is doing."""
         return await asyncio.get_running_loop().run_in_executor(self._thread, call, *args)
 
-    def _start_turn(self, events: Any) -> None:
-        """Answers the cook in the background, kept until done so cleanup can wait for it."""
+    def _start_turn(self, events: Any) -> asyncio.Task[None]:
+        """Answers the cook, or tells a timer's end, in the background; kept until done so cleanup can
+        wait for it."""
         turn = asyncio.create_task(self._send(events))
         self._turns.add(turn)
         turn.add_done_callback(self._turns.discard)
+        return turn
 
     async def _send(self, events: Any) -> None:
         try:
             while (event := await self._on_thread(next, events, None)) is not None:
                 if isinstance(event, Heard) and event.interrupts:
-                    await self._interrupt()  # before this reply, so only the earlier one stops
-                    self._reply = asyncio.current_task()
+                    async with self._claiming:
+                        await self._interrupt()  # before this reply, so only the earlier one stops
+                        self._reply = asyncio.current_task()
+                        self._announcing = self._reply if event.announces else None
                 if isinstance(event, Heard) and event.waits:
                     # Claimed before anything else runs, so whatever interrupts from here on finds it.
                     earlier, self._waiting = self._waiting, asyncio.current_task()
@@ -223,6 +235,9 @@ class CookingProcessor(FrameProcessor):
         except asyncio.CancelledError:
             await self._on_thread(events.close)  # logs the turn the cook cut short
             raise
+        finally:
+            if self._announcing is asyncio.current_task():
+                self._announcing = None
 
     async def _wait_for_silence(self) -> None:
         """Holds a question's turn until no reply is being made or played, then makes it the reply."""
@@ -239,40 +254,56 @@ class CookingProcessor(FrameProcessor):
         if isinstance(event, Heard):
             await self.push_frame(to_page("heard", text=event.text, kind=event.kind))
         elif isinstance(event, Said):
+            self._announcing = asyncio.current_task() if event.announces else None
             view = await self._on_thread(self._talk.view)  # the step page's view (step 003, AC 8)
             await self.push_frame(to_page("reply", text=event.text, **view))
             await self._watch_timer()
         elif isinstance(event, Speak):
             length = len(event.pcm) // wire.SAMPLE_BYTES * 1_000_000_000 // event.sample_rate
             self._playing_until = max(self._playing_until, self._talk.clock_ns()) + length
+            if self._announcing is not None:
+                self._announced_until = self._playing_until
             frame = OutputAudioRawFrame(audio=event.pcm, sample_rate=event.sample_rate, num_channels=1)
             await self.push_frame(frame)
 
     async def _watch_timer(self) -> None:
-        """Starts waiting for the running timer's end, if one runs and nothing waits for it yet."""
-        ends = await self._on_thread(self._talk.timer_ends_ns)
-        if ends is not None and (self._timer is None or self._timer.done()):
-            self._timer = asyncio.create_task(timer_watch.announce_at_end(ends, self._talk.clock_ns, self._announce))
+        """Waits again for the next timer's end, which this turn may have changed."""
+        if self._timer is not None:
+            self._timer.cancel()
+        self._timer = asyncio.create_task(self._watch())
+
+    async def _watch(self) -> None:
+        """Announces each timer's end as it comes, until none is left. It speaks nothing itself, so a
+        command that stops an announcement doesn't stop the watch."""
+        while (ends := await self._on_thread(self._talk.timer_ends_ns)) is not None:
+            await timer_watch.announce_at_end(ends, self._talk.clock_ns, self._announce, self._sleep)
 
     async def _announce(self) -> None:
-        # The cook's turn may have told this end already, and started another timer: then there
-        # is nothing to stop a reply for, only the new timer to watch.
-        ends = await self._on_thread(self._talk.timer_ends_ns)
-        if ends is None:
-            return
-        if ends > self._talk.clock_ns():
-            self._timer = asyncio.create_task(timer_watch.announce_at_end(ends, self._talk.clock_ns, self._announce))
-            return
-        await self._interrupt("the timer ended")
-        self._reply = asyncio.current_task()
-        await self._send(self._talk.timer_end())
+        """Has the earliest end told, once no other is being announced."""
+        waited = False
+        while self.announcing():
+            waited = True
+            left = self._announced_until - self._talk.clock_ns()
+            await (self._sleep(left / 1e9) if left > 0 else asyncio.sleep(0.01))  # else it is still being made
+        async with self._claiming:
+            # The cook's turn may have told this end, or be about to: then no reply is stopped for it.
+            ends = await self._on_thread(self._talk.timer_ends_ns)
+            if ends is None or ends > self._talk.clock_ns() or self.announcing():
+                return  # the watch looks again
+            if waited:  # the page may still be playing the last of the other one, so it isn't told to stop
+                waiting, self._waiting = self._waiting, None
+                await self._cancel(waiting)
+            if not waited or self.playing():
+                await self._interrupt("a timer ended")
+            self._announcing = self._reply = self._start_turn(self._talk.timer_end())
 
     async def _interrupt(self, reason: str = "a command was heard") -> None:
         """Stops the reply being made, if any, and the audio of any reply still playing."""
         waiting, self._waiting = self._waiting, None
         await self._cancel(waiting)  # first, or the reply's end would start it
         await self._cancel(self._reply)
-        self._playing_until = 0
+        self._playing_until = self._announced_until = 0
+        self._announcing = None
         await self.broadcast_interruption()  # Pipecat drops the reply audio it holds
         await self.push_frame(to_page("stop"))  # and the page drops what it holds
         logger.info(f"reply stopped: {reason}")
