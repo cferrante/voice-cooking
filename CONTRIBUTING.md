@@ -122,6 +122,14 @@ changes the assistant adds its rows before it closes; a step that changes only d
 | Read aloud by a person | The step changes what the cook says or hears |
 | Recipe check | The step changes how a recipe is read or spoken. Also before a cook uses a recipe that hasn't been checked |
 
+Where a measurement goes depends on what it is for:
+
+| Measurement | Goes in |
+|---|---|
+| A run that is repeated, to see how well the assistant does | The results, one row a run |
+| One that decided something, such as which phrases to accept | The [decision record](docs/decisions.md), as the reason for the choice, with a line that sums it up |
+| One that shows a step's work was done | The step's plan, under Evidence |
+
 - The scripted run prints its row, and a line for each miss. `uv run --locked python -B -m measure scripted` types the
   conversation. With `--spoken`, Piper says it and the speech model hears it: close other work first, since a busy
   computer makes the wait longer.
