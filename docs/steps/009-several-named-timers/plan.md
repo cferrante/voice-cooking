@@ -46,7 +46,7 @@ How the step is built, part by part, before any row.
 | 009.2 | The sample recipes in the contributing guide, and the note in the results on how the earlier 12 recipes differ | None: text only | The same checks pass. One recipe has been imported from its file, and matches it | ✅ |
 | 009.3 | Two gaps in the guides: **Save** after closing Mealie's ingredient window, and amounts in two units as a known limit | `tests/test_aloud.py` checks the new row, which passes first time, as it describes what happens today | Tests pass; break caught: the row's example changed to one that isn't left as written | ✅ |
 | 009.4 | This step's spec, plan and records 042 to 045, the notes in records 023 to 025, and the roadmap | None: text only | The roadmap, decisions, link and wording checks pass | ✅ |
-| 009.5 | Fractions in a step's time ([045](../../decisions/045-one-timer-per-step-fractions-read.md)) | `tests/test_timer.py`: each form of criterion 23, "1-1/2 hours", and every case that gives no timer today (AC 23, 24) | Tests pass; breaks caught: the longer end timed, a fraction's last part read alone | Not started |
+| 009.5 | Fractions in a step's time ([045](../../decisions/045-one-timer-per-step-fractions-read.md)) | `tests/test_timer.py`: each form of criterion 23, "1-1/2 hours", and every case that gives no timer today (AC 23, 24) | Tests pass; breaks caught: the longer end timed, a fraction's last part read alone | ✅ |
 | 009.6 | The reply says when only a step's first time is timed | `tests/test_session_timer.py`: a step with two times, and one with a single range, which counts as one time (AC 25) | Tests pass; breaks caught: always said, never said | Not started |
 | 009.7 | Several timers in the session, each with its name, and in text mode ([042](../../decisions/042-timer-for-each-step.md)). The text under the architecture diagram changes too | `tests/test_session_timer.py` and `tests/test_text_mode_timer.py`: two at once, moving between steps, the same step twice, a new one after an end, two ends before one typed line (AC 1, 2, 3, 18) | Tests pass; breaks caught: a second timer replaces the first, ends told in the order they started | Not started |
 | 009.8 | The agent announces each end in its turn ([043](../../decisions/043-timer-ends-wait-their-turn.md)), and the timers' target in the results says how a waiting end is counted | `tests/test_voice_timer.py`, with a fake clock: a shorter timer started second, two ends at once, an end during an announcement, a command and then other speech over an announcement, the page closed with several running (AC 4, 5, 6, 20) | Tests pass; breaks caught: the wait not set again, the first announcement cut, an end lost. Two timers heard in the browser | Not started |
@@ -74,6 +74,11 @@ problem was found goes in the commit body, not here.
 | 009.3 | Passed first time | `tests/test_aloud.py`, with the new row |
 | 009.3 | Break: *the row's example written "100g/3½oz"* | 1 failed: it isn't left as written |
 | 009.4 | Passes | The roadmap, decisions, link and wording checks |
+| 009.5 | Failed first | `tests/test_timer.py`: the 14 fractions gave no timer, and "0 minutes" gave one |
+| 009.5 | Passes | The same tests, and the recipe check's, whose example of a time that can't be used is now "1-1/2 hours" |
+| 009.5 | Break: *the longer end of a range timed* | 12 failed |
+| 009.5 | Break: *a number's last part read alone* | 1 failed: "1,5 hours" |
+| 009.5 | Break: *"1-1/2 hours" read as a range* | 2 failed |
 
 ## Deviations
 

@@ -1,4 +1,5 @@
-"""A step's length read from its text by fixed rules (decision 023): AC 1 of step 003."""
+"""A step's length read from its text by fixed rules (decisions 023 and 045): AC 1 of step 003, and
+AC 23 and 24 of step 009."""
 
 import pytest
 
@@ -45,16 +46,15 @@ def test_forms_of_a_length(text: str, seconds: int, said: str) -> None:  # AC 1
         "Cook for two minutes.",  # lengths in words wait for a recipe that needs them
         "Bake 1 hour 20 minutes.",  # compound: the first part alone would be wrong
         "Bake 1 hour, 20 minutes.",  # the same, with a comma
-        "Simmer 1.5 hours.",  # a decimal: its last digits alone would be wrong
-        "Cook 2 1/2 minutes.",  # a fraction: its whole number alone would be wrong
-        "Rest for 1/2 hour.",
+        "Simmer 1,5 hours.",  # its last digits alone would be wrong
+        "Simmer 1-1/2 hours.",  # one and a half, or a range: it can't be told (step 009, AC 24)
+        "Simmer 1-½ hours.",
+        "Simmer 1-1/2 to 2 hours.",
+        "Rest for 1/0 hour.",
+        "Rest for 0 minutes.",
+        "Blend for 0.0001 seconds.",  # not a whole number of seconds
         # A range whose shorter end can't be read: the longer end alone could overcook.
-        "Simmer for 2 1/2 to 3 hours.",
-        "Simmer 1½ to 2 hours.",
         "Simmer 1 ³/₄ to 2 hours.",
-        "Bake 1.5 to 2 hours.",
-        "Boil 2 1/2-3 minutes.",
-        "Bake ½ to 1 hour.",
         "Cook between 5 and 10 minutes.",
         "Cook one to 2 minutes.",
         "",
@@ -62,3 +62,27 @@ def test_forms_of_a_length(text: str, seconds: int, said: str) -> None:  # AC 1
 )
 def test_no_length(text: str) -> None:  # AC 1
     assert length_in(text) is None
+
+
+@pytest.mark.parametrize(
+    ("said", "minutes"),
+    [
+        ("1 to 1 ½ hours", 60),
+        ("1½ hours", 90),
+        ("1 ½ hours", 90),
+        ("1 1/2 hours", 90),
+        ("1.5 hours", 90),
+        ("1½ to 2 hours", 90),
+        ("½ hour", 30),
+        ("1/2 hour", 30),
+        ("2 1/2 to 3 hours", 150),
+        ("2 1/2-3 minutes", 2.5),
+        ("1½–2 minutes", 1.5),
+        ("1.5 to 2 hours", 90),
+        ("½ to 1 hour", 30),
+        ("1 3/4 hours", 105),
+    ],
+)
+def test_a_fraction_is_read_whole(said: str, minutes: float) -> None:  # Step 009, AC 23
+    text = f"Simmer, uncovered, until reduced by half, {said}. Season to taste."
+    assert length_in(text) == Length(seconds=round(minutes * 60), said=said)

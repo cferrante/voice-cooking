@@ -1,20 +1,24 @@
-"""A step's length, read from its text by fixed rules (decision 023)."""
+"""A step's length, read from its text by fixed rules (decisions 023 and 045)."""
 
 import re
 from dataclasses import dataclass
+from fractions import Fraction
+from unicodedata import normalize
 
 _SECONDS = {"second": 1, "minute": 60, "hour": 3600}
 _UNIT = r"(?P<unit>second|minute|hour)s?\b"
-# A whole number, or a range of two joined by "to", "or" or a dash, then a unit right after it.
+# The longest form first, so that a fraction is read whole: "1 ½", "1 1/2", "1/2", "1.5", "1", "½".
+_NUMBER = r"(?:\d+\s*[¼-¾⅐-⅞]|\d+\s+\d+/[1-9]\d*|\d+/[1-9]\d*|\d+\.\d+|\d+|[¼-¾⅐-⅞])"
+# A number, or a range of two joined by "to", "or" or a dash, then a unit right after it.
 _LENGTH = re.compile(
-    # A number straight after a point, comma or slash ends a decimal or a fraction, so it isn't
-    # a length alone: "1.5 hours" and "2 1/2 minutes" give none, never their last part.
-    rf"\b(?<![\d.,/])(?P<low>\d+)(?:\s*(?:to|or|[-–—])\s*(?P<high>\d+))?\s+{_UNIT}",
+    # A number straight after a point, comma or slash is the end of another one: "1,5 hours" gives
+    # no length, never its last part.
+    rf"\b(?<![\d.,/])(?P<low>{_NUMBER})(?:\s*(?:to|or|[-–—])\s*(?P<high>{_NUMBER}))?\s+{_UNIT}",
     re.IGNORECASE,
 )
 # A second length straight after the first ("1 hour 20 minutes"), which the rules don't add up.
 _MORE = re.compile(rf"\s*,?\s*(?:and\s+)?\d+\s+{_UNIT}", re.IGNORECASE)
-# Before a length, the shorter end of a range that the rules can't read, as in "1 ½ to 2 hours",
+# Before a length, the shorter end of a range that the rules can't read, as in "1 ³/₄ to 2 hours",
 # "between 5 and 10 minutes" and "one to 2 minutes". The longer end alone could overcook.
 _SHORTER_END = re.compile(
     r"(?:[\d¼-¾⅐-⅞₀-₉]|\b(?:one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:to|or|and|[-–—])\s*$",
@@ -33,8 +37,17 @@ def length_in(step: str) -> Length | None:
     found = _LENGTH.search(step)
     if found is None or _MORE.match(step, found.end()) or _SHORTER_END.search(step[: found.start()]):
         return None
-    numbers = [int(found["low"])] + ([int(found["high"])] if found["high"] else [])
-    return Length(seconds=min(numbers) * _SECONDS[found["unit"].lower()], said=found[0])
+    low = _worth(found["low"])
+    if found["high"] and _worth(found["high"]) < low:  # "1-1/2 hours" may mean one and a half
+        return None
+    seconds = low * _SECONDS[found["unit"].lower()]
+    return Length(int(seconds), said=found[0]) if seconds > 0 and seconds.denominator == 1 else None
+
+
+def _worth(number: str) -> Fraction:
+    """What a number is worth, exactly: "1½", "1 1/2" and "1.5" are the same."""
+    apart = re.sub(r"(?<=\d)(?=[¼-¾⅐-⅞])", " ", number)
+    return sum((Fraction(part) for part in normalize("NFKC", apart).replace("⁄", "/").split()), Fraction(0))
 
 
 @dataclass(frozen=True)
