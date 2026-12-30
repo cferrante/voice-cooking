@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from cooking.recipe import SCRAMBLED_EGGS
+from cooking.recipe import SCRAMBLED_EGGS, Recipe
 from cooking.session import Session
 from cooking.timer import Timer, spoken
 
@@ -36,6 +36,27 @@ def test_start_on_a_range_times_its_shorter_end_and_says_the_range(session: Sess
     reply = on_step(session, 5).start_timer(T0)
     assert reply.text == "Timer started for step 5: 2 minutes. The recipe says 2 to 3 minutes."
     assert session.timer is not None and session.timer.ends_ns == T0 + 120 * S
+
+
+ONLY_THE_FIRST = " This step gives more than one time, and I can only time the first."
+
+
+@pytest.mark.parametrize(
+    ("step", "told"),
+    [
+        (
+            "Sauté 2 to 3 minutes. Simmer until reduced by half, 1 to 1 ½ hours.",
+            f"2 minutes. The recipe says 2 to 3 minutes.{ONLY_THE_FIRST}",
+        ),
+        ("Fry for 5 minutes, then bake for 1 hour 20 minutes.", f"5 minutes.{ONLY_THE_FIRST}"),
+        ("Fry for 5 minutes, then rest for 1-1/2 hours.", f"5 minutes.{ONLY_THE_FIRST}"),
+        ("Fry for 2 to 3 minutes.", "2 minutes. The recipe says 2 to 3 minutes."),  # a range is one time
+        ("Fry for 5 minutes, then add the second onion.", "5 minutes."),
+    ],
+)
+def test_a_step_with_several_times_says_only_the_first_is_timed(step: str, told: str) -> None:  # Step 009, AC 25
+    session = Session(Recipe("Dinner", (), (step,)))
+    assert session.start_timer(T0).text == f"Timer started for step 1: {told}"
 
 
 @pytest.mark.parametrize("step", [1, 2, 4, 6])

@@ -4,7 +4,7 @@ and get a reply back."""
 from dataclasses import dataclass
 
 from cooking.recipe import Recipe
-from cooking.timer import Timer, length_in, spoken
+from cooking.timer import Timer, gives_several, length_in, spoken
 
 # Replies to a question with no answer. Neither echoes the cook's words, so a number or unit they
 # said is never repeated back as if the recipe gave it (step 001, AC 7).
@@ -12,6 +12,7 @@ NOT_FOUND_REPLY = "I didn't find that ingredient."
 NOT_UNDERSTOOD_REPLY = "I didn't understand that question."
 UNANSWERED = ("not_found", "not_understood")  # the actions of those two
 NO_TIME_REPLY = "The recipe gives no time for this step."
+ONLY_FIRST_REPLY = "This step gives more than one time, and I can only time the first."
 _NS = 1_000_000_000
 
 
@@ -71,13 +72,13 @@ class Session:
         if self.timer is not None and now_ns < self.timer.ends_ns:  # one past its end runs no more
             left = -(-(self.timer.ends_ns - now_ns) // _NS)  # rounded up: never less than there is
             return Reply("timer_running", f"The step {self.timer.step} timer is already running: {spoken(left)} left.")
-        length = length_in(self.recipe.steps[self.step - 1])
+        text = self.recipe.steps[self.step - 1]
+        length = length_in(text)
         if length is None:
             return Reply("timer_none", NO_TIME_REPLY)
         self.timer = Timer(self.step, length.seconds, length.said, now_ns + length.seconds * _NS)
-        return Reply(
-            "timer_start", f"Timer started for step {self.step}: {spoken(length.seconds)}.{self.timer.ranged()}"
-        )
+        told = f"Timer started for step {self.step}: {spoken(length.seconds)}.{self.timer.ranged()}"
+        return Reply("timer_start", f"{told} {ONLY_FIRST_REPLY}" if gives_several(text) else told)
 
     def timer_done(self, now_ns: int) -> Reply | None:
         """The timer's end, once, when `now_ns` has reached it; None before, and after."""

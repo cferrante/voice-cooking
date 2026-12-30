@@ -151,6 +151,9 @@ def test_a_reply_is_from_the_recipe_or_made_up(reply: str, recipe: Recipe, expec
     assert from_recipe(reply, recipe) == expected
 
 
+ONLY_THE_FIRST = " This step gives more than one time, and I can only time the first."
+
+
 @pytest.mark.parametrize(
     ("step", "told", "expected"),
     [
@@ -162,6 +165,10 @@ def test_a_reply_is_from_the_recipe_or_made_up(reply: str, recipe: Recipe, expec
         ("Bake 1 hour 20 minutes.", "1 hour.", False),
         ("Bake 1 hour 20 minutes.", "20 minutes.", False),
         ("Bake 20 minutes.", "20 minutes.", True),
+        ("Fry 5 minutes, then bake 9 minutes.", f"5 minutes.{ONLY_THE_FIRST}", True),  # step 009, AC 25
+        ("Fry 5 minutes, then bake 1 hour 20 minutes.", f"5 minutes.{ONLY_THE_FIRST}", True),
+        ("Bake 20 minutes.", f"20 minutes.{ONLY_THE_FIRST}", False),
+        ("Bake 2 to 3 minutes.", f"2 minutes. The recipe says 2 to 3 minutes.{ONLY_THE_FIRST}", False),
     ],
 )
 def test_a_timer_is_checked_without_the_timers_own_rules(step: str, told: str, expected: bool) -> None:  # AC 26

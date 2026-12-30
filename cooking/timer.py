@@ -44,6 +44,11 @@ def length_in(step: str) -> Length | None:
     return Length(int(seconds), said=found[0]) if seconds > 0 and seconds.denominator == 1 else None
 
 
+def gives_several(step: str) -> bool:
+    """Whether the step gives a time after the one that `length_in` reads, in any form with a number."""
+    return len(_LENGTH.findall(step)) > 1
+
+
 def _worth(number: str) -> Fraction:
     """What a number is worth, exactly: "1½", "1 1/2" and "1.5" are the same."""
     apart = re.sub(r"(?<=\d)(?=[¼-¾⅐-⅞])", " ", number)

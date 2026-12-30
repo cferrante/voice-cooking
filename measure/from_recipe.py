@@ -8,7 +8,7 @@ from unicodedata import normalize
 
 from cooking.commands import UNKNOWN_REPLY
 from cooking.recipe import Recipe
-from cooking.session import NO_TIME_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY
+from cooking.session import NO_TIME_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY, ONLY_FIRST_REPLY
 from cooking.timer import spoken
 
 _CLAIMS_NOTHING = ("", UNKNOWN_REPLY, NO_TIME_REPLY, NOT_FOUND_REPLY, NOT_UNDERSTOOD_REPLY)
@@ -49,6 +49,10 @@ def _are_lines(said: str, lines: list[str]) -> bool:
 
 
 def _is_timer(reply: str, number: int, step: str) -> bool:
+    if reply.startswith("Timer started") and reply.endswith(f" {ONLY_FIRST_REPLY}"):
+        if _how_many_times(step) < 2:
+            return False
+        reply = reply.removesuffix(f" {ONLY_FIRST_REPLY}")
     return any(_tells(reply, number, seconds, said) for seconds, said in _times(step))
 
 
@@ -64,18 +68,21 @@ def _tells(reply: str, number: int, seconds: int, said: str) -> bool:
 def _times(step: str) -> Iterator[tuple[int, str]]:
     """The seconds and the words of each time in `step`. "1 hour 20 minutes" is one time in two parts, and
     neither part alone is the recipe's."""
-    parts_joined = re.compile(r"\s*,?\s*(?:and\s+)?")
-    found = list(_TIME.finditer(step))
-    in_parts = {
-        end
-        for a, b in pairwise(found)
-        if parts_joined.fullmatch(step, a.end(), b.start())
-        for end in (a.end(), b.end())
-    }
-    for time in found:
+    in_parts = {end for a, b in _joined(step) for end in (a.end(), b.end())}
+    for time in _TIME.finditer(step):
         if time.end() not in in_parts:
             shorter = min(_worth(n) for n in (time["low"], time["high"]) if n)
             yield int(shorter * _SECONDS[time["unit"].lower()]), time[0]
+
+
+def _joined(step: str) -> list[tuple[re.Match[str], re.Match[str]]]:
+    """The pairs that are two parts of one time."""
+    between = re.compile(r"\s*,?\s*(?:and\s+)?")
+    return [(a, b) for a, b in pairwise(_TIME.finditer(step)) if between.fullmatch(step, a.end(), b.start())]
+
+
+def _how_many_times(step: str) -> int:
+    return len(_TIME.findall(step)) - len(_joined(step))
 
 
 def _worth(number: str) -> Fraction:
