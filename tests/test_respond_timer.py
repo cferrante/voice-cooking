@@ -47,6 +47,8 @@ def test_each_form_is_a_command(said: str) -> None:  # AC 2, decision 019: it in
         "stop timer",
         "stop all timers",  # heard 17 times in 20 (decision 044)
         "stop the step timer",
+        "stop the timer for step",
+        "stop the step 3 timer for step 5",
         "stop the step 3 and 5 timer",
     ],
 )
@@ -75,7 +77,13 @@ def test_the_voice_handler_passes_its_time_through(session: Session) -> None:  #
     assert [timer.ends_ns for timer in session.timers] == [27 * S]
 
 
-CHECK = ["how long is left", "how much time is left", "check the timer", "check the timers"]
+CHECK = [
+    "how long is left",
+    "how much time is left",
+    "check the timer",
+    "check the timers",
+    "how long is left on the timer",
+]
 SOUP = Recipe(
     "Soup", (Ingredient("1 onion"),), ("Boil for 12 minutes.", "Fry for 50 seconds.", "Stir.", "Rest for 5 minutes.")
 )
@@ -139,7 +147,16 @@ def test_with_several_none_is_stopped_and_each_is_named(said: str) -> None:  # S
 
 @pytest.mark.parametrize(
     "said",
-    ["stop the step 2 timer", "cancel the step two timer", "Stop the step 2 timer.", "Cancel the Step Two timer!"],
+    [
+        "stop the step 2 timer",
+        "cancel the step two timer",
+        "Stop the step 2 timer.",
+        "Cancel the Step Two timer!",
+        "Stop step 2 timer.",
+        "cancel step two timer",
+        "Stop the timer for step 2.",
+        "cancel the timer for step two",
+    ],
 )
 def test_a_named_timer_is_the_only_one_stopped(said: str) -> None:  # Step 009, AC 9
     session = soup(1, 2)
