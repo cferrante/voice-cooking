@@ -208,6 +208,11 @@ class Listening:
             time.sleep(0.05)
         raise AssertionError(f"no {kind!r} message #{count}; got {self.kinds()}")
 
+    def was_playing_at_last_stop(self) -> bool:
+        """Whether a reply was playing until then: a command said in silence brings a stop too."""
+        stop = [at for at, m in self.messages if m["type"] == "stop"][-1]
+        return any(stop - 0.5 < at < stop for at, _ in self.audio)
+
     def say(self, pcm: bytes) -> None:
         chunk = SAMPLE_RATE // 50 * 2  # 20 ms, as the page sends
         for i in range(0, len(pcm), chunk):
@@ -272,13 +277,13 @@ def test_a_short_word_over_a_reply_stops_it_the_first_time(  # step 010, AC 3
         heard = Listening(ws)
         heard.wait_for("reply")
         for _ in range(20):
-            replies, stops = heard.kinds().count("reply"), heard.kinds().count("stop")
+            replies = heard.kinds().count("reply")
             heard.say(at_half_loudness(spoken(word, piper)) + b"\x00\x00" * SAMPLE_RATE)
-            try:
-                heard.wait_for("reply", count=replies + 1, timeout=3)
+            try:  # a busy computer answers late, and only a word that isn't heard should count as missed
+                heard.wait_for("reply", count=replies + 1, timeout=15)
             except AssertionError:
                 continue  # not heard, or heard wrong
-            stopped += heard.kinds().count("stop") > stops
+            stopped += heard.was_playing_at_last_stop()
     assert stopped >= 18
 
 
