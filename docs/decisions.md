@@ -106,3 +106,4 @@ Every record in number order, including those superseded.
 | 045 | A step's first time is the one timed, and fractions are read | Accepted | [045](decisions/045-one-timer-per-step-fractions-read.md) |
 | 046 | The assistant works in English only | Accepted | [046](decisions/046-english-only.md) |
 | 047 | Speech counts after 0.064 seconds | Accepted | [047](decisions/047-speech-counts-after-two-readings.md) |
+| 048 | The cook says when they use earphones | Accepted | [048](decisions/048-a-choice-for-earphones.md) |

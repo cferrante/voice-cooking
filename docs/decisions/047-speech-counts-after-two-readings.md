@@ -49,7 +49,7 @@ reply, then one minute of background sound. The same recordings were replayed at
 | Keep 0.2 seconds, and tell cooks to say longer words | "Next" and "back" are the words a cook says most |
 | 0.1 seconds with the limit at 0.5 | The same total, and it lets in quieter background sound |
 | 0.032 seconds, one reading | A single click would count. Not measured |
-| Echo cancellation off | 9 of 10 over a reply in place of 7, with earphones. Through speakers the assistant could hear itself |
+| Echo cancellation off | 9 of 10 over a reply in place of 7, with earphones. Through speakers the assistant could hear itself. Taken up later for earphones only: [decision 048](048-a-choice-for-earphones.md) |
 
 ## Revisit when
 

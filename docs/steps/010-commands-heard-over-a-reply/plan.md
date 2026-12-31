@@ -17,7 +17,10 @@ How the step is built, part by part, before any row.
 | The fix | `voice/pipeline.py`'s detector is given a start of 0.064 seconds, a named value beside the volume limit. The framework already has the setting, so no new code decides what speech is |
 | The too-quiet message | `voice/microphone.py` keeps its own 0.2 seconds. Only its comment changes, which says that voice detection wouldn't take anything shorter |
 | How long a reply takes to stop | The agent's log already says when a reply stopped. It gets the time since the cook finished speaking, so the figure can be read from any session |
-| Speech for the tests | Piper's, at half its loudness. At full loudness today's setting hears nearly every word, so the test wouldn't fail first |
+| Speech for the tests | Piper's, at half its loudness. At full loudness the old setting, 0.2 seconds, hears nearly every word, so the test wouldn't fail first |
+| The choice for earphones | The page reads the box when Start is pressed, and asks for the microphone with echo cancellation on or off. It then tells the agent, in one new message, whether the box is ticked and whether the browser really has echo cancellation on |
+| The warning | A rule in `voice/microphone.py`, beside the ones for the messages about the microphone: it counts the detector's readings, so it needs no clock and no sound. The page shows the warning on a line of its own, until the session ends |
+| The log | The agent writes both lines from what the page told it and what the rule counted |
 
 ## Known pitfalls, handled up front
 
@@ -28,7 +31,11 @@ How the step is built, part by part, before any row.
 | More false starts hold back a timer's announcement | 010.6: the television check counts them. The 5-second limit of step 009 still holds |
 | Piper's speech differs each time, so a test near its limit can fail by chance | 010.3: the pass mark is 18 of 20, and the new setting gave 20 of 20 for every word measured |
 | The browser raises the input volume during a check | 010.5, 010.6: the volume is noted before and after |
-| A person says a command twice, and it is counted twice | 010.5: only the first try counts |
+| A person says a command twice, and it is counted twice | 010.5, 010.15: only the first try counts |
+| The first 1.5 seconds are counted while the reply is still being made, when there is nothing to hear | 010.14: counting starts with the first sound sent to the page |
+| The first reply is cut short before 1.5 seconds | 010.14: no warning, and the log says that it wasn't judged |
+| The browser doesn't do what it was asked | 010.13, 010.14: the page shows, and the log gives, what the browser says it did, not what was asked |
+| No automated test here runs a browser, so a test can only read the page's code | 010.13: each part is also tried by hand in a browser, and 010.15 tests the whole |
 
 ## Work
 
@@ -39,10 +46,14 @@ How the step is built, part by part, before any row.
 | 010.3 | Short words over a reply, through the whole assistant | `model` tests, run against the old length first: "next", "back" and "repeat", 20 times each at half loudness, while a reply plays. Then the 19 background sentences (criteria 3, 4) | At least 18 of 20 of each word stop the reply. At most 5 background sentences get a reply | ✅ |
 | 010.4 | The log gives the time from the end of a command to the reply stopping | `tests/test_voice_waiting.py`: with a fake clock, the log line holds the right time. A stop for a timer's end has none (criterion 7) | Tests pass | ✅ |
 | 010.11 | A timer's end that is due is told before a question's waiting reply. Not part of this step's outcome: a gap in step 009, found when one of its tests failed by chance | `tests/test_voice_timers.py`: when both wait for the same reply to finish, only the timer's end is spoken | Tests pass | ✅ |
-| 010.5 | Ten commands over a long reply, with earphones, then speakers | Manual check (criterion 5) | At least 16 of 20 the first time. The median and longest stopping times are in the results (criterion 7) | Not started |
+| 010.12 | The spec and this plan changed, record [048](../../decisions/048-a-choice-for-earphones.md), and the README's status | None: text only | The roadmap, decisions, link, README and wording checks pass | ✅ |
+| 010.13 | The box for earphones | `tests/test_voice_page.py`: the page asks for echo cancellation by the box, and keeps automatic volume and noise suppression on; it stores the choice, and turns the box off during a session (criteria 10, 11) | Tests pass, and each part is seen in a browser. Break: *always on; the choice not stored; the box left on during a session* | Not started |
+| 010.14 | The warning, and the two log lines | `tests/test_microphone.py`: half of the first 1.5 seconds taken for speech gives the warning, and one reading less doesn't; nothing is counted before the first sound (criterion 12). `tests/test_voice_level.py`: the page is told once, and never with the box unticked; both log lines (criteria 12, 15) | Tests pass. Break: *counting from the start of the session; the box ignored; the share left out of the log* | Not started |
+| 010.15 | "Next" at the start of ten sessions with a television on, then the box ticked by mistake | Manual check (criteria 13, 14) | At least 4 of 5 with earphones, and 4 of 5 through speakers. The warning is shown when the box is wrong. The counts are in the results | Not started |
+| 010.5 | Ten commands over a long reply, with earphones and the box ticked, then speakers and the box unticked | Manual check (criterion 5) | At least 16 of 20 the first time. The median and longest stopping times are in the results (criterion 7) | Not started |
 | 010.6 | Ten minutes of television | Manual check (criterion 6) | At most two turns get a reply or are taken for a command. The false starts are counted | Not started |
 | 010.7 | The scripted run, typed and spoken, and the script read aloud | The runs are the test (criteria 8, 9) | No count is worse than step 009's, and the rows are in the results | Not started |
-| 010.8 | The README, using the assistant, the glossary and the changelog | `tests/test_voice_detector.py`: the glossary's length is the program's | The checks pass, and the known limit is stated | Not started |
+| 010.8 | The README, using the assistant, the glossary and the changelog | `tests/test_voice_detector.py`: the glossary's length is the program's | The checks pass, and the choice for earphones and the known limit are stated | Not started |
 | 010.9 | The full check, then a review in a fresh context | None: the checks are the test | `make verify` passes, and every finding has an outcome | Not started |
 | 010.10 | The pull request opened, and the step closed | None: the checks are the test | The Linux check passes on the commit that is merged | Not started |
 
@@ -67,11 +78,13 @@ problem was found goes in the commit body, not here.
 | 010.4 | Break: *the end of the command not passed on; the pause left out; a timer's end logged as a command* | 1 failed each time |
 | 010.11 | Failed first | "I didn't understand that question." was spoken before the timer's end |
 | 010.11 | Passes | Only the timer's end is spoken, and the other 16 timer tests pass |
+| 010.5 | Measured | First try, 2026-12-30, with echo cancellation on: 3 of 10 with earphones, or 5 counting two that are in doubt, and 10 of 10 through speakers. 16 of 20 are needed, so rows 010.12 to 010.15 were added |
 
 ## Deviations
 
 | # | Deviation | Why |
 |---|---|---|
+| 1 | A choice for earphones added: rows 010.12 to 010.15 and criteria 10 to 15. Criterion 5 now says how the box is set | The first live check failed with earphones. The spec had ruled out turning echo cancellation off, which is right for speakers only. [Decision 048](../../decisions/048-a-choice-for-earphones.md) has the measurements |
 
 ## Review findings
 
