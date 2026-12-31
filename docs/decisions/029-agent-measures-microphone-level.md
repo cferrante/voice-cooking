@@ -18,6 +18,9 @@ The agent measures the level of the audio it receives, on the scale and against 
 detection uses, decides when the microphone isn't heard, and sends both to the page, which only shows
 them.
 
+Updated 2026-12-31: changed in part by [047](047-speech-counts-after-two-readings.md): speech is heard after 0.064 s
+at the limit, not the 0.2 s given below.
+
 ## Why
 
 | Driver | What it means for this decision |

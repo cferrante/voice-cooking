@@ -60,7 +60,7 @@ not how often other cooks will meet it.
 |---|---|
 | Money, packages | None |
 | The cook | One box to know about. With earphones and the box unticked, the first words are still lost, and nothing can tell the cook: they never reach the assistant |
-| The warning | Loud background noise, such as a television, may bring it up by mistake. Following it only brings back the default. It didn't in [five sessions with one on](../results.md#commands-over-a-reply), where at most 26% was taken for speech |
+| The warning | It counts any speech, not only the assistant's. With earphones, a cook who speaks in about the first half second of a session can bring it up by mistake: "How much salt do I need?" once took 66% of the 1.5 seconds. Following it brings back the default, and the lost first words. [Using the assistant](../using.md#if-you-arent-heard) says to leave the box ticked then. A television may bring it up too. It didn't in [five sessions with one on](../results.md#commands-over-a-reply), where at most 26% was taken for speech |
 
 ## Options rejected
 
@@ -71,6 +71,7 @@ not how often other cooks will meet it.
 | Starting with it off, and turning it on if the assistant hears itself | No box to know about, but the microphone is opened again during a reply, and background noise, such as a television, could lead to the wrong choice. Each setting was measured for whole sessions; switching during one wasn't tried |
 | The browser's automatic volume and noise suppression off | "Next" was still missed with them off, in a trial stopped after three sessions |
 | Command words in the [speech model's hint](039-ingredient-names-as-speech-hint.md) | The hint lists the recipe's ingredients, so that the speech model expects them. With the commands added, it understood 15 of 18 pieces of speech from a live session, against 14 of the same 18 without them. A hint only helps with sound that reaches the model, and echo cancellation can remove a word before that |
+| Listening for 4 seconds before the warning, in place of 1.5 | An early command would no longer bring it up: five in a synthetic voice took 13 to 45% of the 4 seconds, and the 15 sessions with speakers 63 to 78%. But a first reply shorter than 4 seconds would never be checked, and the warning would come later. Speaking that early is rare, since a cook is listening for the first step |
 | Turning the reply down when someone starts to speak | 7 of 8 commands right the first time, no more than without it, and background noise, such as a television, turns the reply down too |
 
 ## Revisit when
@@ -78,3 +79,4 @@ not how often other cooks will meet it.
 - The warning proves reliable with loud background noise: then the assistant could choose by itself.
 - Another browser, or wireless earphones, gives a different result.
 - Cooks with earphones leave the box unticked.
+- A cook who is wearing earphones is told "I can hear myself".

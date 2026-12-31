@@ -93,7 +93,7 @@ that the assistant hears itself: at most 26% of the first 1.5 seconds was taken 
 In the two sessions of ten commands, the reply stopped 1.21 seconds after the end of a command (the median of 20), and
 1.25 seconds at the longest. Of that, 0.8 seconds is the silence that marks the end of speech.
 
-A television was also left on for 11 minutes, through the laptop's microphone, with nobody speaking to the assistant:
+A television was also left on for 11 minutes, through the laptop's microphone, with the box unticked and nobody speaking to the assistant:
 
 | Counted | Result |
 |---|---|

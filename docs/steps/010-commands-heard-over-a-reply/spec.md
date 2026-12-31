@@ -59,6 +59,7 @@ A cook who says a command while the assistant is talking is nearly always heard 
 | Earphones, and the box unticked | The first words of a session can be lost: the reply goes on, and the page shows no new words. The cook says it again, or ticks the box. The page and the documents say so | 10 |
 | Speakers, and the box ticked | Commands said over a reply aren't understood. The page shows: "I can hear myself. Press Stop, untick 'I'm using earphones', then press Start." | 12, 14 |
 | A television brings up the warning | The same message. Following it brings back the default | 13 |
+| Earphones, the box ticked, and the cook speaks as the first reply begins | The command is carried out, but the same message may be shown by mistake. A known limit: [using the assistant](../../using.md#if-you-arent-heard) says to leave the box ticked | 12 |
 | The word is heard wrong | Nothing by voice. The page shows what was heard | 5 |
 | A television or talk is taken for speech | The reply goes on, unless the words are a command | 4, 6 |
 
