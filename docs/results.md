@@ -42,6 +42,8 @@ Counts, not percentages, as most runs are small.
 | 2026-12-30 | 0.3.0 ³ | Scripted | Built-in eggs | Piper's voice, no microphone | 15 of 15 | 7 of 7 | 4 of 4 | 0 | 1.5 s |
 | 2026-12-29 | 0.2.0 ² | Read aloud | Parmesan white bean soup, from Mealie | One person, one computer | 9 of 12 | 6 of 9 | 2 of 2 | 0 | 1.5 s |
 | 2026-12-30 | 0.3.0 ³ | Read aloud | Microwave sweet potatoes, a sample recipe | One person, one computer | 5 of 5 | 3 of 3 | 2 of 2 | 0 | 1.6 s |
+| 2026-12-31 | 0.3.0 ⁴ | Scripted | Built-in eggs | Typed | 15 of 15 | 7 of 7 | 4 of 4 | 0 | Not measured |
+| 2026-12-31 | 0.3.0 ⁴ | Scripted | Built-in eggs | Piper's voice, no microphone | 15 of 15 | 7 of 7 | 4 of 4 | 0 | 1.7 s |
 
 ¹ With a trial change, not released, that opens the page from another device over HTTPS.
 
@@ -68,19 +70,33 @@ to wait for each reply to end, so it doesn't show how well a command is heard ov
 ## Commands over a reply
 
 How often a command said while the assistant is speaking is carried out on the first try, one row a run, newest last.
-At least 4 of 5 are needed. A television was used to simulate background noise.
+At least 4 of 5 are needed, or 16 of 20 for the ten commands said both ways. A television was used to simulate background noise.
 
 | Date | Version | What was said | Voice and device | Television | Sound | "I'm using earphones" | Right the first time |
 |---|---|---|---|---|---|---|---|
 | 2026-12-31 | 0.3.0 ⁴ | "Next", 1.5 seconds into the first reply of five new sessions | One person, one computer | On | Earphones | Ticked | 5 of 5 |
 | 2026-12-31 | 0.3.0 ⁴ | The same | The same | On | The laptop's speakers | Unticked | 3 of 5 |
 | 2026-12-31 | 0.3.0 ⁴ | The same | The same | Off | The laptop's speakers | Unticked | 5 of 5 |
+| 2026-12-31 | 0.3.0 ⁴ | Ten commands, five of them short, over long replies in one session | The same | Off | Earphones | Ticked | 10 of 10 |
+| 2026-12-31 | 0.3.0 ⁴ | The same ten | The same | Off | The laptop's speakers | Unticked | 10 of 10 |
 
 ⁴ With [step 010](steps/010-commands-heard-over-a-reply/spec.md) under way: commands over a reply.
 
 The two that failed were heard as "Okay." and "eggs.". A television with a laptop's speakers is a known limit for now. Five
 sessions are few, so chance isn't ruled out as the cause. With earphones, the television never brought up the warning
 that the assistant hears itself: at most 26% of the first 1.5 seconds was taken for speech, and the warning needs 50%.
+
+In the two sessions of ten commands, the reply stopped 1.21 seconds after the end of a command (the median of 20), and
+1.25 seconds at the longest. Of that, 0.8 seconds is the silence that marks the end of speech.
+
+A television was also left on for 11 minutes, through the laptop's microphone, with nobody speaking to the assistant:
+
+| Counted | Result |
+|---|---|
+| Times the start of speech was heard | 109 |
+| Turned into words | 92 |
+| Taken for a command | 0 |
+| Got a reply | 2, both "I didn't understand that question.". At most 2 are allowed |
 
 ## Recipes checked
 
