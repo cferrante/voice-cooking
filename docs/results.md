@@ -68,7 +68,11 @@ In the first run read aloud, the misses had two causes:
 The second run read aloud had three timers at once, and each of its 14 lines was heard the first time. Its script says
 to wait for each reply to end, so it doesn't show how well a command is heard over a reply.
 
-The third used the same script. Its first line was heard as "and start the timer", which isn't a command, and was said
+The scripted run was repeated after the last fixes, on 2026-12-31. With a laptop on battery and other programs busy, four
+runs in Piper's voice gave the same counts, but a longest wait of 2.3 to 2.4 s, over the target. Plugged in and with
+less running, two more gave 1.5 s, the same as the version before the fixes.
+
+The third run read aloud used the same script. Its first line was heard as "and start the timer", which isn't a command, and was said
 again. The other 13 were heard the first time.
 
 ## Commands over a reply

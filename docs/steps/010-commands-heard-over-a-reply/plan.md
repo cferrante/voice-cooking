@@ -1,6 +1,6 @@
 # Step 010: commands heard over a reply, plan
 
-Milestone: M2 · Step: 010 · Status: In progress
+Milestone: M2 · Step: 010 · Status: Done
 
 Spec: [spec.md](spec.md). Each Work row is one logical change, cited by its ID in commits,
 deviations and review findings; every acceptance criterion has a row and a test. A status of
@@ -54,8 +54,8 @@ How the step is built, part by part, before any row.
 | 010.6 | Ten minutes of television | Manual check (criterion 6) | At most two turns get a reply or are taken for a command. The false starts are counted | ✅ |
 | 010.7 | The scripted run, typed and spoken, and the script read aloud | The runs are the test (criteria 8, 9) | No count is worse than step 009's, and the rows are in the results | ✅ |
 | 010.8 | The README, using the assistant, the glossary and the changelog | `tests/test_voice_detector.py`: the glossary's length is the program's | The checks pass, and the choice for earphones and the known limit are stated | ✅ |
-| 010.9 | The full check, then a review in a fresh context | None: the checks are the test | `make verify` passes, and every finding has an outcome | Not started |
-| 010.10 | The pull request opened, and the step closed | None: the checks are the test | The Linux check passes on the commit that is merged | Not started |
+| 010.9 | The full check, then a review in a fresh context | None: the checks are the test | `make verify` passes, and every finding has an outcome | ✅ |
+| 010.10 | The pull request opened, and the step closed | None: the checks are the test | The Linux check passes on the commit that is merged | ✅ |
 
 ## Evidence
 
@@ -94,6 +94,11 @@ problem was found goes in the commit body, not here.
 | 010.8 | Failed first | The glossary gave 0.2 seconds for all three terms: 3 failed |
 | 010.8 | Passes | The same tests, and the README, link and wording checks. The two pictures of the page were taken again, with the box in them. They showed that the empty line for the warning left a gap above the recipe, which is gone. The older messages about the microphone got the warning's box, so that they all look alike: seen in Chrome for each |
 | 010.8 | Break: *speech counted after three readings* | The glossary no longer agrees: 3 failed |
+| 010.9 | Failed first | `tests/test_voice_waiting.py` and `tests/test_voice_page.py`, for findings 2 and 3 |
+| 010.9 | Break: *a stop logged in silence; never logged; asked after the reply is cancelled; the failed start's message emptied* | At least 1 failed each time |
+| 010.9 | Passes | `make verify` on the content of `5487b8e`, but for the wording of three documents, with the speech models and `./cook` installed from nothing. The first try failed: two were running at once, and "back" was answered late (finding 5) |
+| 010.9 | Measured | The scripted run after the fixes: the same counts as in row 010.7, typed and in Piper's voice |
+| 010.10 | Passes | [Pull request 18](https://github.com/cferrante/voice-cooking/pull/18), 2026-12-31: the Linux check passed on `5487b8e` |
 
 ## Deviations
 
