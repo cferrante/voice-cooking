@@ -252,12 +252,16 @@ class CookingProcessor(FrameProcessor):
                 self._announcing = None
 
     async def _wait_for_silence(self) -> None:
-        """Holds a question's turn until no reply is being made or played, then makes it the reply."""
+        """Holds a question's turn until no reply is being made or played, then makes it the reply. A
+        timer's end that is due goes first, and drops it (decision 043)."""
         while True:
+            ends = await self._on_thread(self._talk.timer_ends_ns)
             if self._reply is not None and not self._reply.done():
                 await asyncio.wait({self._reply})
             elif (left := self._playing_until - self._talk.clock_ns()) > 0:
                 await self._sleep(left / 1e9)
+            elif ends is not None and ends <= self._talk.clock_ns():
+                await asyncio.sleep(0.01)
             else:
                 break
         self._waiting, self._reply = None, asyncio.current_task()

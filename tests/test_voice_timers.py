@@ -269,3 +269,29 @@ def test_closing_the_page_ends_every_timer(monkeypatch: pytest.MonkeyPatch) -> N
         assert [turn.reply for turn in kitchen.turns] == [DONE_3]
 
     cook(monkeypatch, scene)
+
+
+def test_a_question_never_speaks_before_an_end_that_is_due(monkeypatch: pytest.MonkeyPatch) -> None:  # AC 5
+    """Both wait for the reply playing to finish. Here the end is slow to notice that it has."""
+
+    async def scene(kitchen: Kitchen) -> None:
+        await start_timer(kitchen, 3)
+        announce = kitchen.processor._announce
+
+        async def late() -> None:
+            await kitchen.quiet()
+            await announce()
+
+        monkeypatch.setattr(kitchen.processor, "_announce", late)
+        kitchen.ns = 19 * S
+        kitchen.say("Repeat.")
+        await kitchen.logged(2)
+        kitchen.say(QUESTION)
+        await kitchen.heard(QUESTION)
+        kitchen.page.clear()
+        kitchen.ns = 60 * S  # the reply has played, and step 3's timer ended at 20 s
+        await kitchen.told(DONE_3)
+        await kitchen.quiet()
+        assert kitchen.replies() == [DONE_3]
+
+    cook(monkeypatch, scene)
