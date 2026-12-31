@@ -44,7 +44,17 @@ from pipecat.workers.runner import WorkerRunner
 
 from voice import timer_watch, utterance, wire
 from voice.conversation import Conversation, Event, Heard, Said, Speak
-from voice.microphone import MESSAGE_NAMES, START_S, VOLUME_LIMIT, Microphone, Notice, Reading
+from voice.microphone import (
+    MESSAGE_NAMES,
+    OWN_VOICE,
+    OWN_VOICE_SHARE,
+    START_S,
+    VOLUME_LIMIT,
+    Microphone,
+    Notice,
+    OwnVoice,
+    Reading,
+)
 
 SPEECH_HOLDS_NS = 5_000_000_000  # the longest a timer's end waits for speech: a television's may never stop
 READINGS_PER_LEVEL = 3  # the page is sent every third level: one each 96 ms
@@ -122,11 +132,20 @@ class MicrophoneWatch:
         self._readings: asyncio.Queue[Reading] = asyncio.Queue()
         self._loop: asyncio.AbstractEventLoop | None = None
         self._showing = ""  # the message on the page, for the log
+        self._own_voice: OwnVoice | None = None  # with the box for earphones ticked, once a reply is heard
 
     def tell(self, reading: Reading) -> None:
         """Takes a reading from the detector's thread; one from before `run` is dropped."""
         if self._loop is not None:
             self._loop.call_soon_threadsafe(self._readings.put_nowait, reading)
+
+    def reply_heard(self, *, earphones: bool, echo_cancellation: bool) -> None:
+        """The page has begun to play the session's first reply. Only the page knows when: what is sent
+        to it is heard a little later. `earphones` is its box, and `echo_cancellation` what the browser
+        says it does."""
+        logger.info(f"session: echo cancellation {'on' if echo_cancellation else 'off'}")
+        if earphones:
+            self._own_voice = OwnVoice()
 
     async def run(self) -> None:
         """Sends what each reading calls for, until cancelled."""
@@ -144,6 +163,13 @@ class MicrophoneWatch:
     async def _follow(self, reading: Reading, *, with_level: bool) -> None:
         if with_level:
             await self._send(to_page("level", level=round(reading.level, 3), limit=reading.limit))
+        if self._own_voice is not None and (first := self._own_voice.read(reading, playing=self._playing())):
+            if first.share is None:
+                logger.info("first reply: too short to judge")
+            else:
+                logger.info(f"first reply: {first.share:.0%} taken for speech, warning at {OWN_VOICE_SHARE:.0%}")
+            if first.own_voice:
+                await self._send(to_page("own_voice", text=OWN_VOICE))
         for event in self._rules.read(reading, playing=self._playing()):
             if isinstance(event, Notice):
                 change, name = "shown" if event.text else "cleared", MESSAGE_NAMES[event.text or self._showing]
@@ -185,13 +211,23 @@ class CookingProcessor(FrameProcessor):
         elif isinstance(frame, VADUserStoppedSpeakingFrame):
             await self.speech_stopped()
         elif isinstance(frame, InputTransportMessageFrame):
-            if frame.message.get("type") == "ping":
-                await self.push_frame(to_page("pong", t=frame.message.get("t")))
+            await self._told(frame.message)
         else:
             await self.push_frame(frame, direction)
             if isinstance(frame, StartFrame):
                 self._watching = asyncio.create_task(self.microphone.run())
                 self._reply = asyncio.create_task(self._send(self._talk.greeting()))
+
+    async def _told(self, message: dict[str, Any]) -> None:
+        """Takes a control message from the page."""
+        if message.get("type") == "ping":
+            await self.push_frame(to_page("pong", t=message.get("t")))
+        elif message.get("type") == "reply_heard":
+            earphones, echo_cancellation = message.get("earphones"), message.get("echo_cancellation")
+            if isinstance(earphones, bool) and isinstance(echo_cancellation, bool):
+                self.microphone.reply_heard(earphones=earphones, echo_cancellation=echo_cancellation)
+            else:
+                logger.warning("refused a message from the page: reply_heard needs two booleans")
 
     async def speech_started(self) -> None:
         self._speaking = True

@@ -3,7 +3,17 @@ readings, no detector, no audio and no clock."""
 
 import pytest
 
-from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Microphone, Notice, Reading, Stretch
+from voice.microphone import (
+    NO_SOUND,
+    READING_S,
+    TOO_QUIET,
+    FirstReply,
+    Microphone,
+    Notice,
+    OwnVoice,
+    Reading,
+    Stretch,
+)
 
 SILENCE = Reading(speech=False, level=0.0, silent=True, hearing=False, limit=0.6)
 FADED = Reading(speech=False, level=1e-9, silent=True, hearing=False, limit=0.6)  # smoothing never quite reaches zero
@@ -247,3 +257,38 @@ def test_each_stretch_of_speech_is_summed_up_once(  # AC 11
         kitchen.hears(part, 0.3)
     kitchen.hears(TAP, 3)  # louder than the quiet speech, but not part of it
     assert kitchen.stretches == [stretch]
+
+
+def judged(*parts: tuple[Reading, int], playing: bool = True) -> list[FirstReply]:
+    """What comes of a first reply that sounds like `parts`, each a reading and how many of it."""
+    own_voice = OwnVoice()
+    found = (own_voice.read(reading, playing=playing) for reading, count in parts for _ in range(count))
+    return [first for first in found if first is not None]
+
+
+@pytest.mark.parametrize("speech", [QUIET, HEARD])  # the assistant's own voice counts however quiet it is
+def test_half_of_the_first_reply_taken_for_speech_is_the_assistants_own_voice(
+    speech: Reading,
+) -> None:  # Step 010, AC 12
+    first = judged((ROOM, 23), (speech, 24))  # 47 readings are 1.5 seconds
+    assert first == [FirstReply(share=24 / 47)]
+    assert first[0].own_voice
+
+
+def test_less_than_half_is_not_its_own_voice() -> None:  # Step 010, AC 12
+    first = judged((ROOM, 24), (HEARD, 23))
+    assert first == [FirstReply(share=23 / 47)]
+    assert not first[0].own_voice
+
+
+def test_a_first_reply_is_judged_once_on_its_first_second_and_a_half() -> None:  # Step 010, AC 12
+    assert judged((ROOM, 46)) == []
+    assert judged((ROOM, 47), (HEARD, 200)) == [FirstReply(share=0)]
+
+
+def test_a_first_reply_that_ends_too_soon_is_not_judged() -> None:  # Step 010, AC 12
+    own_voice = OwnVoice()
+    assert [own_voice.read(HEARD, playing=True) for _ in range(46)] == [None] * 46
+    first = own_voice.read(HEARD, playing=False)
+    assert first == FirstReply(share=None) and not first.own_voice
+    assert own_voice.read(HEARD, playing=True) is None

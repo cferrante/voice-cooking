@@ -164,6 +164,21 @@ def test_the_box_cannot_be_changed_during_a_session() -> None:  # Step 010, AC 1
     assert '$("earphones").disabled = false;' in script("stop")
 
 
+def test_the_page_says_when_the_first_reply_starts_and_how_it_listens() -> None:  # Step 010, AC 12, 15
+    told = script("play")
+    assert 'type: "reply_heard"' in told and 'earphones: $("earphones").checked' in told
+    # What the browser says it did, not what it was asked.
+    assert "echo_cancellation: Boolean(stream.getAudioTracks()[0].getSettings().echoCancellation)" in told
+    assert "if (!replyHeard)" in told and "replyHeard = false;" in script("start")
+
+
+def test_the_warning_stays_until_the_box_is_changed_or_the_next_start() -> None:  # Step 010, AC 12
+    assert '$("own-voice").textContent = message.text;' in script("control")
+    assert '$("own-voice").textContent = "";' in script("start")
+    assert "own-voice" not in script("stop")  # it says what to do after Stop
+    assert re.search(r'\$\("earphones"\)\.onchange = .*?\$\("own-voice"\)\.textContent = "";', PAGE, re.DOTALL)
+
+
 def test_the_page_writes_only_text() -> None:  # Step 009, AC 15
     # Each of these would read what it is given as HTML, and run a script in it.
     assert "textContent" in PAGE

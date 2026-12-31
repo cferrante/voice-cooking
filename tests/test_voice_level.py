@@ -3,6 +3,7 @@ AC 1, 2, 8 and 11. With no speech model: made-up readings, or the running agent 
 speech and a detector told to take any sound for speech."""
 
 import asyncio
+import json
 import time
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
@@ -15,7 +16,7 @@ from tests.standins import StandInSynthesizer, StandInTranscriber
 from tests.test_voice_agent import Listening, Loader, page, run_agent
 from tests.test_voice_detector import noise, silence
 from voice.conversation import Conversation
-from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Reading
+from voice.microphone import NO_SOUND, OWN_VOICE, READING_S, TOO_QUIET, Reading
 from voice.pipeline import CookingProcessor, Detector, MicrophoneWatch
 
 SILENCE = Reading(speech=False, level=0.0, silent=True, hearing=False, limit=0.6)
@@ -32,9 +33,12 @@ def agent_log() -> Iterator[list[str]]:
     logger.remove(sink)
 
 
-def sent(parts: list[tuple[Reading, float]], playing: Callable[[], bool] = lambda: False) -> list[dict[str, Any]]:
+def sent(
+    parts: list[tuple[Reading, float]], playing: Callable[[], bool] = lambda: False, earphones: bool | None = None
+) -> list[dict[str, Any]]:
     """What the page is sent for `parts`, each a reading and how many seconds of it, told from
-    another thread as the detector does."""
+    another thread as the detector does. With `earphones`, how the box is set, the page has just begun
+    to play the first reply."""
     messages: list[dict[str, Any]] = []
 
     async def send(frame: Any) -> None:
@@ -44,6 +48,8 @@ def sent(parts: list[tuple[Reading, float]], playing: Callable[[], bool] = lambd
         watch = MicrophoneWatch(send, playing)
         task = asyncio.create_task(watch.run())
         await asyncio.sleep(0)  # it is running before the first reading comes
+        if earphones is not None:
+            watch.reply_heard(earphones=earphones, echo_cancellation=not earphones)
 
         def tell() -> None:
             for reading, seconds in parts:
@@ -218,3 +224,58 @@ def test_the_running_agent_tells_the_page_only_when_no_reply_plays(  # AC 2, 8
             listening.wait_for("level", count=60, timeout=10)
             time.sleep(0.1)
     assert told([m for _, m in listening.messages]) == shown
+
+
+def warned(messages: list[dict[str, Any]]) -> list[str]:
+    return [m["text"] for m in messages if m["type"] == "own_voice"]
+
+
+def test_the_page_is_told_once_that_the_assistant_hears_itself(agent_log: list[str]) -> None:  # Step 010, AC 12, 15
+    assert warned(sent([(HEARD, 1.0), (ROOM, 9.0)], playing=lambda: True, earphones=True)) == [OWN_VOICE]
+    assert [line for line in agent_log if line.startswith(("session", "first reply"))] == [
+        "session: echo cancellation off",
+        "first reply: 66% taken for speech, warning at 50%",
+    ]
+
+
+def test_a_quiet_first_reply_gives_no_warning(agent_log: list[str]) -> None:  # Step 010, AC 12, 15
+    assert warned(sent([(ROOM, 2.0), (HEARD, 5.0)], playing=lambda: True, earphones=True)) == []
+    assert "first reply: 0% taken for speech, warning at 50%" in agent_log
+
+
+def test_with_the_box_unticked_nothing_is_judged(agent_log: list[str]) -> None:  # Step 010, AC 12, 15
+    assert warned(sent([(HEARD, 3.0)], playing=lambda: True, earphones=False)) == []
+    assert [line for line in agent_log if line.startswith(("session", "first reply"))] == [
+        "session: echo cancellation on"
+    ]
+
+
+def test_nothing_is_judged_before_the_page_plays_the_reply(agent_log: list[str]) -> None:  # Step 010, AC 12
+    assert warned(sent([(HEARD, 3.0)], playing=lambda: True)) == []
+    assert not [line for line in agent_log if line.startswith(("session", "first reply"))]
+
+
+def test_a_first_reply_cut_short_is_logged_as_not_judged(agent_log: list[str]) -> None:  # Step 010, AC 15
+    assert warned(sent([(HEARD, 1.0)], playing=lambda: False, earphones=True)) == []
+    assert "first reply: too short to judge" in agent_log
+
+
+@pytest.mark.parametrize(
+    ("fields", "line"),
+    [
+        ({"earphones": True, "echo_cancellation": False}, ["session: echo cancellation off"]),
+        ({"earphones": False, "echo_cancellation": True}, ["session: echo cancellation on"]),
+        ({"earphones": "yes"}, []),  # not what the page sends: refused, and the session goes on
+    ],
+)
+def test_the_running_agent_logs_what_the_page_says_of_the_session(  # Step 010, AC 15
+    tmp_path: Path, agent_log: list[str], fields: dict[str, Any], line: list[str]
+) -> None:
+    for port in run_agent(Loader(lambda: (StandInTranscriber(), StandInSynthesizer())), tmp_path / "turns.jsonl"):
+        with page(port) as ws:
+            listening = Listening(ws)
+            listening.wait_for("reply")
+            ws.send(json.dumps({"type": "reply_heard", **fields}))
+            ws.send(json.dumps({"type": "ping", "t": 1}))
+            listening.wait_for("pong", timeout=10)
+    assert [entry for entry in agent_log if entry.startswith("session")] == line

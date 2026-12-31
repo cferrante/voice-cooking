@@ -17,6 +17,8 @@ NO_SOUND_S = 5.0  # how long every sample is zero before the cook is told
 SOUND_BACK_S = 5.0  # how long sound is back before that notice goes, so it can be read
 GAP_S = 1.0  # a silence this long means the sound wasn't back; a quiet room's is mostly zeros
 SPEECH_S = 0.2  # speech shorter than this isn't judged too quiet, so a clatter shows no notice
+FIRST_S = 1.5  # how much of a session's first reply is listened to for the assistant's own voice
+OWN_VOICE_SHARE = 0.5  # how much of that must be taken for speech (decision 048)
 FORGET_S = 10.0  # how long the too-quiet notice stays with no more quiet speech
 
 NO_SOUND = (
@@ -24,6 +26,7 @@ NO_SOUND = (
     "check that the right microphone is chosen and isn't muted."
 )
 TOO_QUIET = "I can hear speech, but it's too quiet for me. Move closer, or turn up the microphone's input volume."
+OWN_VOICE = 'I can hear myself. Press Stop, untick "I\'m using earphones", then press Start.'
 
 MESSAGE_NAMES = {NO_SOUND: "no sound", TOO_QUIET: "too quiet"}  # for the agent's log
 
@@ -48,6 +51,17 @@ class Stretch:
 
     peak: float  # its highest level
     heard: bool  # whether voice detection accepted any of it
+
+
+@dataclass(frozen=True)
+class FirstReply:
+    """What the start of a session's first reply sounded like to the microphone."""
+
+    share: float | None  # how much of it was taken for speech; none if the reply was too short to judge
+
+    @property
+    def own_voice(self) -> bool:
+        return self.share is not None and self.share >= OWN_VOICE_SHARE
 
 
 def _readings(seconds: float) -> int:
@@ -122,3 +136,23 @@ class Microphone:
             return []
         self._showing = text
         return [Notice(text)]
+
+
+class OwnVoice:
+    """Whether the assistant hears itself, judged once, from the moment its first reply is heard
+    (decision 048). Its own voice counts however quiet it is, so the volume limit has no part in it."""
+
+    def __init__(self) -> None:
+        self._count = self._speech = 0
+        self._judged = False
+
+    def read(self, reading: Reading, *, playing: bool) -> FirstReply | None:
+        """What follows from the next reading; `playing` says whether the reply is still being played."""
+        if self._judged:
+            return None
+        self._judged = not playing or self._count + 1 == _readings(FIRST_S)
+        if not playing:
+            return FirstReply(share=None)
+        self._count += 1
+        self._speech += reading.speech
+        return FirstReply(share=self._speech / self._count) if self._judged else None

@@ -24,7 +24,8 @@
     #earphones-choice { max-width: 22rem; }
     #earphones-choice small { display: block; }
     #mark { position: absolute; top: 0; bottom: 0; width: 3px; background: #111; }
-    #microphone { font-size: 1.2rem; font-weight: 600; min-height: 1.5em; margin: 0.3rem 0; }
+    #microphone, #own-voice { font-size: 1.2rem; font-weight: 600; min-height: 1.5em; margin: 0.3rem 0; }
+    #own-voice:not(:empty) { background: #fff3cd; color: #5f3700; border-left: 0.4rem solid #b45309; border-radius: 0.3rem; padding: 0.5rem 0.8rem; }
     #timers { list-style: none; padding: 0; margin: 0; }
     #timers li { margin-bottom: 0.6rem; }
     #timers strong { display: block; font-size: 1.2rem; }
@@ -48,6 +49,7 @@
       <div>Your voice must stay past the mark to be heard.</div>
     </div>
   </div>
+  <p id="own-voice" role="status"></p>
   <p id="microphone" role="status"></p>
   <div id="cooking">
     <div>
@@ -72,6 +74,7 @@
     const $ = (id) => document.getElementById(id);
     let ctx = null, stream = null, ws = null, pinger = null, playingUntil = 0, overlaps = 0;
     let sources = []; // reply audio scheduled to play, so it can be stopped
+    let replyHeard = false; // whether the session's first reply has begun to play
     const rtts = [];
 
     // Earphones: echo cancellation would take the cook's first words away, and there is no echo to
@@ -80,6 +83,7 @@
       $("earphones").checked = localStorage.getItem("earphones") === "yes";
     } catch {}
     $("earphones").onchange = () => {
+      $("own-voice").textContent = "";
       try {
         localStorage.setItem("earphones", $("earphones").checked ? "yes" : "no");
       } catch {}
@@ -112,6 +116,14 @@
       source.start(at);
       playingUntil = at + audio.duration;
       sources.push(source);
+      if (!replyHeard) {
+        replyHeard = true;
+        ws.send(JSON.stringify({
+          type: "reply_heard",
+          earphones: $("earphones").checked,
+          echo_cancellation: Boolean(stream.getAudioTracks()[0].getSettings().echoCancellation), // a word, in some browsers
+        }));
+      }
       source.onended = () => (sources = sources.filter((s) => s !== source));
     }
 
@@ -183,6 +195,8 @@
         showLevel(message);
       } else if (message.type === "microphone") {
         $("microphone").textContent = message.text;
+      } else if (message.type === "own_voice") {
+        $("own-voice").textContent = message.text; // kept after Stop: it says what to do then
       } else if (message.type === "speech_started") {
         if (playing()) $("overlap").textContent = ++overlaps;
         event(playing() ? "heard speech while playing" : "heard you");
@@ -206,6 +220,8 @@
       $("start").disabled = true;
       $("earphones").disabled = true; // it is read once, below
       $("microphone").textContent = "";
+      $("own-voice").textContent = "";
+      replyHeard = false;
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: !$("earphones").checked, noiseSuppression: true, autoGainControl: true },
       });
