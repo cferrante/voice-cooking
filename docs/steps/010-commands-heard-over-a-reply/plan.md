@@ -38,6 +38,7 @@ How the step is built, part by part, before any row.
 | 010.2 | Speech counts after 0.064 seconds | `tests/test_voice_detector.py`: two readings of speech at the limit are accepted, one isn't, and speech below the limit never is (criteria 1, 2) | Tests pass. Break: *0.2 again; one reading enough; the volume limit ignored* | ✅ |
 | 010.3 | Short words over a reply, through the whole assistant | `model` tests, run against the old length first: "next", "back" and "repeat", 20 times each at half loudness, while a reply plays. Then the 19 background sentences (criteria 3, 4) | At least 18 of 20 of each word stop the reply. At most 5 background sentences get a reply | ✅ |
 | 010.4 | The log gives the time from the end of a command to the reply stopping | `tests/test_voice_waiting.py`: with a fake clock, the log line holds the right time. A stop for a timer's end has none (criterion 7) | Tests pass | ✅ |
+| 010.11 | A timer's end that is due is told before a question's waiting reply. Not part of this step's outcome: a gap in step 009, found when one of its tests failed by chance | `tests/test_voice_timers.py`: when both wait for the same reply to finish, only the timer's end is spoken | Tests pass | ✅ |
 | 010.5 | Ten commands over a long reply, with earphones, then speakers | Manual check (criterion 5) | At least 16 of 20 the first time. The median and longest stopping times are in the results (criterion 7) | Not started |
 | 010.6 | Ten minutes of television | Manual check (criterion 6) | At most two turns get a reply or are taken for a command. The false starts are counted | Not started |
 | 010.7 | The scripted run, typed and spoken, and the script read aloud | The runs are the test (criteria 8, 9) | No count is worse than step 009's, and the rows are in the results | Not started |
@@ -64,6 +65,8 @@ problem was found goes in the commit body, not here.
 | 010.4 | Failed first | The log line held no time |
 | 010.4 | Passes | 0.8 seconds of pause and 0.45 of transcribing are logged as 1.25 s, and a timer's end has no time |
 | 010.4 | Break: *the end of the command not passed on; the pause left out; a timer's end logged as a command* | 1 failed each time |
+| 010.11 | Failed first | "I didn't understand that question." was spoken before the timer's end |
+| 010.11 | Passes | Only the timer's end is spoken, and the other 16 timer tests pass |
 
 ## Deviations
 
