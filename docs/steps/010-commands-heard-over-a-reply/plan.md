@@ -52,7 +52,7 @@ How the step is built, part by part, before any row.
 | 010.15 | "Next" at the start of ten sessions with a television on, then the box ticked by mistake | Manual check (criteria 13, 14) | At least 4 of 5 with earphones, and 4 of 5 through speakers. The warning is shown when the box is wrong. The counts are in the results | ✅ |
 | 010.5 | Ten commands over a long reply, with earphones and the box ticked, then speakers and the box unticked | Manual check (criterion 5) | At least 16 of 20 the first time. The median and longest stopping times are in the results (criterion 7) | ✅ |
 | 010.6 | Ten minutes of television | Manual check (criterion 6) | At most two turns get a reply or are taken for a command. The false starts are counted | ✅ |
-| 010.7 | The scripted run, typed and spoken, and the script read aloud | The runs are the test (criteria 8, 9) | No count is worse than step 009's, and the rows are in the results | Not started |
+| 010.7 | The scripted run, typed and spoken, and the script read aloud | The runs are the test (criteria 8, 9) | No count is worse than step 009's, and the rows are in the results | ✅ |
 | 010.8 | The README, using the assistant, the glossary and the changelog | `tests/test_voice_detector.py`: the glossary's length is the program's | The checks pass, and the choice for earphones and the known limit are stated | Not started |
 | 010.9 | The full check, then a review in a fresh context | None: the checks are the test | `make verify` passes, and every finding has an outcome | Not started |
 | 010.10 | The pull request opened, and the step closed | None: the checks are the test | The Linux check passes on the commit that is merged | Not started |
@@ -90,6 +90,7 @@ problem was found goes in the commit body, not here.
 | 010.5 | Measured | First try, 2026-12-30, with echo cancellation on: 3 of 10 with earphones, or 5 counting two that are in doubt, and 10 of 10 through speakers. 16 of 20 are needed, so rows 010.12 to 010.15 were added |
 | 010.5 | Measured | Again, 2026-12-31, on the finished page: 10 of 10 with earphones and the box ticked, and 10 of 10 through speakers. The reply stopped after 1.21 seconds (median) and 1.25 at the longest (criteria 5, 7). [The counts](../../results.md#commands-over-a-reply) |
 | 010.6 | Measured | 2026-12-31, 11 minutes of television through the laptop's microphone: speech heard 109 times, 92 of them turned into words, none taken for a command, and 2 given a reply, the most allowed (criterion 6). [The counts](../../results.md#commands-over-a-reply) |
+| 010.7 | Measured | 2026-12-31: the scripted run gave the same counts as in step 009, typed and spoken (criterion 9). The script read aloud, with earphones and the box ticked: every step, quantity and timer right (criterion 8), with one of the 14 lines said twice. [The rows](../../results.md#runs) |
 
 ## Deviations
 

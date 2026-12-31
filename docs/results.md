@@ -44,6 +44,7 @@ Counts, not percentages, as most runs are small.
 | 2026-12-30 | 0.3.0 ³ | Read aloud | Microwave sweet potatoes, a sample recipe | One person, one computer | 5 of 5 | 3 of 3 | 2 of 2 | 0 | 1.6 s |
 | 2026-12-31 | 0.3.0 ⁴ | Scripted | Built-in eggs | Typed | 15 of 15 | 7 of 7 | 4 of 4 | 0 | Not measured |
 | 2026-12-31 | 0.3.0 ⁴ | Scripted | Built-in eggs | Piper's voice, no microphone | 15 of 15 | 7 of 7 | 4 of 4 | 0 | 1.7 s |
+| 2026-12-31 | 0.3.0 ⁴ | Read aloud | Microwave sweet potatoes, a sample recipe | One person, one computer, earphones | 5 of 5 | 3 of 3 | 2 of 2 | 0 | 1.8 s |
 
 ¹ With a trial change, not released, that opens the page from another device over HTTPS.
 
@@ -66,6 +67,9 @@ In the first run read aloud, the misses had two causes:
 
 The second run read aloud had three timers at once, and each of its 14 lines was heard the first time. Its script says
 to wait for each reply to end, so it doesn't show how well a command is heard over a reply.
+
+The third used the same script. Its first line was heard as "and start the timer", which isn't a command, and was said
+again. The other 13 were heard the first time.
 
 ## Commands over a reply
 
