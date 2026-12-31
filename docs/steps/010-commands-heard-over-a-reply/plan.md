@@ -108,3 +108,9 @@ Each finding is reproduced first. Outcomes read "Fixed in `commit`: …", "Skipp
 
 | # | Finding | Outcome |
 |---|---|---|
+| 1 | With earphones and the box ticked, a cook who speaks as the first reply begins can get the warning by mistake. Following it brings back the lost words | Skipped: it needs speech in about the first half second, and the command is still carried out. Listening for 4 seconds would prevent most of it, but never check a short first reply. A known limit, stated in [using the assistant](../../using.md#if-you-arent-heard), the spec and [decision 048](../../decisions/048-a-choice-for-earphones.md), which has the measurements and says when to look again |
+| 2 | "Every problem with the microphone is shown in an amber box" wasn't true: a start that fails was told in plain text | Fixed in `773c62f`: it is in the box too |
+| 3 | The log gave the time for a reply to stop when nothing was playing | Fixed in `dfcf61d`: the line is written only when a reply was playing |
+| 4 | Decision 029 gave the old length, 0.2 seconds, with no note | Fixed in `0f071c7`: a note points to decision 047 |
+| 5 | The test for short words didn't show that a reply was playing | Fixed in `c9c0a92`: the reply's sound must still be coming when it stops. The test also waits longer: on a busy computer "back" was heard right but answered late, so it failed with 17 of 20 |
+| 6 | The results didn't say how the box was set for the television | Fixed in `0f071c7`: it was unticked |
