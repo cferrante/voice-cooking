@@ -10,7 +10,7 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ## [Unreleased]
 
-A cook can run a timer for each step at once.
+A cook can run a timer for each step at once, and is heard the first time more often when speaking over a reply.
 
 ### Added
 
@@ -26,6 +26,12 @@ A cook can run a timer for each step at once.
   ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Page:** the recipe's name, its ingredients, and each timer, running or done, with the recipe's sentence that it came from
   ([#17](https://github.com/cferrante/voice-cooking/pull/17))
+- **Page:** a box, "I'm using earphones", so that the first words of a session aren't lost with them. The browser remembers it
+  ([#18](https://github.com/cferrante/voice-cooking/pull/18))
+- **Page:** a warning when the box is ticked and the assistant hears itself through speakers
+  ([#18](https://github.com/cferrante/voice-cooking/pull/18))
+- **Agent's log:** whether echo cancellation is on, and how long a reply took to stop after a command
+  ([#18](https://github.com/cferrante/voice-cooking/pull/18))
 - **Turn log:** the new actions `which_step`, `timer_left`, `timer_stop` and `timer_not_stopped`
   ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 
@@ -35,11 +41,15 @@ A cook can run a timer for each step at once.
   ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 - **Timers:** a timer that ends while you are speaking waits until you finish, for 5 seconds at most
   ([#17](https://github.com/cferrante/voice-cooking/pull/17))
+- **Page:** every problem with the microphone is shown in a colored box
+  ([#18](https://github.com/cferrante/voice-cooking/pull/18))
 - **Page:** after **Stop** or a lost connection, the timers leave the page, which says that they have ended
   ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 
 ### Fixed
 
+- **Voice:** short commands said over a reply, such as "back", are heard more often
+  ([#18](https://github.com/cferrante/voice-cooking/pull/18))
 - **Timers:** a time written with the special fraction slash, such as "1⁄2 hour", is read right. It started a 2-hour timer
   ([#17](https://github.com/cferrante/voice-cooking/pull/17))
 

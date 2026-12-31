@@ -19,12 +19,13 @@ amplitude; 40 dB quieter, a hundredth.
 The browser's removal of the assistant's own voice from the microphone's sound, so the assistant doesn't
 hear itself. It was tested before the voice loop was built on it
 ([step 002's plan](steps/002-voice-loop/plan.md), row 002.4). While a reply plays it can also quiet other
-sound.
+sound. With earphones, it can lose the first words that a cook says in a session, so the page has a box that turns it off
+([decision 048](decisions/048-a-choice-for-earphones.md)).
 
 ## Heard
 
 Speech that [voice detection](#voice-detection) accepts: it is recognised as speech, and stays at or above
-the [volume limit](#volume-limit) for 0.2 s. It is then turned into text. Its opposite is speech that is
+the [volume limit](#volume-limit) for 0.064 seconds. It is then turned into text. Its opposite is speech that is
 [too quiet](#too-quiet). Loud sound that isn't speech, such as a running tap, shouldn't be heard either.
 
 ## Level
@@ -67,8 +68,9 @@ never quite reaches it.
 ## Too quiet
 
 Speech that [voice detection](#voice-detection) recognises but doesn't accept, because it doesn't stay at or
-above the [volume limit](#volume-limit) for 0.2 s. It may touch the limit briefly. It is never turned into
-text, so the assistant doesn't answer it. Its opposite is speech that is [heard](#heard).
+above the [volume limit](#volume-limit) for 0.064 seconds. It may touch the limit briefly. It is never turned into
+text, so the assistant doesn't answer it. The page says so only when the speech lasted at least 0.2 seconds, so that a
+clatter doesn't bring up the message. Its opposite is speech that is [heard](#heard).
 
 ## Voice detection
 
@@ -78,5 +80,5 @@ which comes with Pipecat ([decision 016](decisions/016-pipecat-over-websocket.md
 
 ## Volume limit
 
-The [level](#level) speech must stay at or above, for 0.2 s, for voice detection to accept it. Speech that
+The [level](#level) speech must stay at or above, for 0.064 seconds, for voice detection to accept it. Speech that
 doesn't is [too quiet](#too-quiet).

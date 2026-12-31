@@ -20,7 +20,7 @@ cd voice-cooking
 
 1. `./cook` installs everything else it needs. First it lists what it will download and asks: about 435 MB on a Mac,
    or 500 MB on Linux.
-2. Open the address it prints in Chrome or Edge, press **Start** and allow the microphone.
+2. Open the address it prints in Chrome or Edge. With earphones, tick **I'm using earphones**. Press **Start** and allow the microphone.
    The assistant speaks first: it reads you step 1.
 3. When you have finished, press **Stop**, then run `./cook stop`: the assistant runs in the background until then.
 
@@ -48,7 +48,7 @@ The text of what it hears is saved only on your computer, in `turns.jsonl` in th
 
 - It follows one recipe at a time, and in a step with [several times](docs/mealie.md#a-step-with-several-times) it times only the first.
 - [Some parts of a website's recipe](docs/mealie.md#what-to-expect-from-a-websites-recipe) don't work yet, such as prices.
-- In a noisy kitchen it can still mishear an ingredient. Ask again, closer to the microphone.
+- In a noisy kitchen it can still mishear you, most often over a reply through speakers. Say it again, or [use earphones](docs/using.md#with-earphones).
 - Substitutions, scaling servings, [languages other than English](docs/decisions/046-english-only.md), accounts, mobile apps and changes to Mealie itself
   aren't planned.
 
@@ -60,7 +60,7 @@ The text of what it hears is saved only on your computer, in `turns.jsonl` in th
 | Honest replies when it doesn't know, and help when the microphone isn't heard | Built |
 | Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet, and no new person has tried this setup on any computer |
 | Recipes from Mealie, through a shared link | Built, and [checked on 23 recipes](docs/results.md#recipes-checked) from 18 websites; one person followed one by voice to its last step. Nobody new has followed the Mealie guide yet |
-| A command said over a long reply is heard the first time | In progress: it can still take more than one try, most often with earphones |
+| A command said over a long reply is heard the first time | Built, and [checked by one person](docs/results.md#commands-over-a-reply) on one computer: 20 of 20 commands, with earphones and through speakers. With a television on and speakers, it can take more than one try |
 
 The [roadmap](docs/roadmap.md) has every step, the [results](docs/results.md) how well it does against its targets, and
 the [changelog](CHANGELOG.md) what changed in each version.

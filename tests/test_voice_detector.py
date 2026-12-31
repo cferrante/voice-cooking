@@ -3,14 +3,16 @@ The detector's model ships inside Pipecat, so the noise tests run in make verify
 speech made by Piper are marked `model` (decision 015)."""
 
 import random
+import re
 from array import array
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from measure.speech import spoken
 from voice.interfaces import Synthesizer
-from voice.microphone import NO_SOUND, READING_S, TOO_QUIET, Microphone, Notice, Reading, Stretch
+from voice.microphone import NO_SOUND, READING_S, SPEECH_S, START_S, TOO_QUIET, Microphone, Notice, Reading, Stretch
 from voice.pipeline import Detector  # Pipecat itself is imported only by voice.pipeline
 from voice.wire import SAMPLE_RATE
 
@@ -95,6 +97,15 @@ def test_speech_counts_after_two_readings_at_the_limit(  # step 010, AC 1, 2
     detector.set_sample_rate(SAMPLE_RATE)
     seen = [detector._run_analyzer(READING).name for _ in range(count + 10)]
     assert ("SPEAKING" in seen) == accepted
+
+
+@pytest.mark.parametrize(
+    ("term", "lengths"), [("Heard", [START_S]), ("Too quiet", [START_S, SPEECH_S]), ("Volume limit", [START_S])]
+)
+def test_the_glossary_gives_the_programs_lengths(term: str, lengths: list[float]) -> None:  # Step 010, AC 1
+    glossary = (Path(__file__).parents[1] / "docs" / "glossary.md").read_text(encoding="utf-8")
+    [entry] = re.findall(rf"^## {term}\n(.*?)(?=^## |\Z)", glossary, re.DOTALL | re.MULTILINE)
+    assert [float(length) for length in re.findall(r"([\d.]+) seconds", entry)] == lengths
 
 
 def test_only_exact_zeros_are_silent() -> None:  # AC 2, 14

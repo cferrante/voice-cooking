@@ -59,7 +59,7 @@ and the replies.
 |---|---|
 | Commands and questions get a reply | Other speech in the room is ignored, and logged as `unknown`; a command within it is still answered. A few background questions, such as "How do I look?", get a short reply by mistake |
 | A command wins over a question | "Next. How much flour?" moves to the next step, and the question goes unanswered |
-| A command said over a reply stops it | Other speech doesn't. It can take more than one try, because the assistant's own voice can cover part of yours |
+| A command said over a reply stops it | Other speech doesn't. The reply stops [about 1.2 seconds](results.md#commands-over-a-reply) after you finish speaking. A word can still be lost or misheard, most often through speakers with a television on: say it again |
 | A question said over a reply waits | It is answered when that reply ends. Only the newest question waits, and a command or a timer's end drops it |
 | A timer's end is spoken when it comes | Even over a reply, which stops. While you are speaking it waits until you finish, for 5 seconds at most |
 | Timers that end together are told one after the other | Only a command cuts an announcement short. Any end still waiting is then told before the command's reply |
@@ -75,7 +75,22 @@ Its replies keep to these rules:
 | Amounts are spoken as a person says them, and never rounded | "1/2 tsp" is "half a teaspoon", while the page shows the recipe's own text ([every kind](spoken-amounts.md)) |
 | Code changes the session, never a model | One "next" moves exactly one step |
 
+## With earphones
+
+Tick **I'm using earphones** on the page before you press **Start**. The browser remembers it for next time, and it can't be
+changed during a session.
+
+| You use | The box | With the wrong choice |
+|---|---|---|
+| Earphones | Ticked | The first words you say in a session can be lost, and the page shows nothing new. Say them again, or press **Stop** and tick the box |
+| Speakers | Unticked | The assistant hears itself, and doesn't understand a command said over a reply. The page says "I can hear myself…" |
+
+The box turns off the browser's [echo cancellation](glossary.md#echo-cancellation), which only speakers need
+([decision 048](decisions/048-a-choice-for-earphones.md)).
+
 ## If you aren't heard
+
+Every problem with the microphone is shown in an amber box, as in this picture:
 
 <img src="images/microphone-not-heard.png" width="640" alt="The page saying that it can't hear anything from the microphone, with an empty level bar">
 
@@ -87,6 +102,8 @@ moment to be heard.
 | Another microphone is named | Choose the right one in the browser's microphone settings, then reload the page. Plugging in earphones doesn't always switch to them |
 | "I can't hear anything from the microphone…" | Check that the microphone named on the page isn't muted |
 | "I can hear speech, but it's too quiet for me…", or the bar stops short of the mark | Move closer, or turn up that microphone's input volume |
+| "I can hear myself…" | Press **Stop**, untick **I'm using earphones**, then press **Start**. With earphones, loud speech nearby can bring it up by mistake: then leave the box ticked |
+| Nothing, when you speak over a reply with earphones | Check that **I'm using earphones** is ticked: see [With earphones](#with-earphones) |
 | "The microphone was disconnected." | Plug it back in, or choose another, and press **Start**. The recipe starts again at step 1 |
 
 The browser may change the system's input volume during a session, and it can stay changed after **Stop**.
@@ -120,7 +137,7 @@ that has ended is told before the reply to the next line typed.
 | Setting | Default | What it sets |
 |---|---|---|
 | `VOICE_PORT` | 7890 | The port of the page: `VOICE_PORT=7900 ./cook` |
-| `VOICE_STATE_DIR` | `.voice/` | The folder for the agent's process ID and its log, `agent.log` |
+| `VOICE_STATE_DIR` | `.voice/` | The folder for the agent's process ID and its log, `agent.log`. The log says for each session whether echo cancellation is on |
 | `TURN_LOG` | `./turns.jsonl` | The [turn log](turn-log.md) |
 
 `./cook` runs the agent's own commands:
