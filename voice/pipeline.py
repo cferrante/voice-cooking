@@ -354,6 +354,7 @@ class CookingProcessor(FrameProcessor):
 
     async def _interrupt(self, reason: str) -> None:
         """Stops the reply being made, if any, and the audio of any reply still playing."""
+        playing = self.playing()
         waiting, self._waiting = self._waiting, None
         await self._cancel(waiting)  # first, or the reply's end would start it
         await self._cancel(self._reply)
@@ -361,7 +362,8 @@ class CookingProcessor(FrameProcessor):
         self._announcing = None
         await self.broadcast_interruption()  # Pipecat drops the reply audio it holds
         await self.push_frame(to_page("stop"))  # and the page drops what it holds
-        logger.info(f"reply stopped: {reason}")
+        if playing:  # a command said in silence stops nothing, and its time would mislead
+            logger.info(f"reply stopped: {reason}")
 
     @staticmethod
     async def _cancel(task: asyncio.Task[None] | None) -> None:

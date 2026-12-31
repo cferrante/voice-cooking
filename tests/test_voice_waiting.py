@@ -406,8 +406,14 @@ def test_the_log_gives_how_long_a_command_took_to_stop_a_reply(  # step 010, AC 
         await kitchen.starts_speaking()
         await kitchen.stops_speaking("Start the timer.")
         await kitchen.logged(1)
-        kitchen.ns = 30 * S
+        started = kitchen.ns
+        kitchen.ns = started + 17 * S
+        await kitchen.starts_speaking()
+        await kitchen.stops_speaking("Repeat.")
         await kitchen.logged(2)
+        kitchen.ns = started + 20 * S  # the timer ends while the step is still read
+        assert kitchen.processor.playing()
+        await kitchen.logged(3)
 
     try:
         cook(monkeypatch, scene)
@@ -417,3 +423,22 @@ def test_the_log_gives_how_long_a_command_took_to_stop_a_reply(  # step 010, AC 
         "reply stopped: a command was heard, 1.25 s after it ended",  # the 0.8 s pause, then 0.45 s
         "reply stopped: a timer ended",
     ]
+
+
+def test_the_log_gives_no_stop_when_nothing_was_playing(monkeypatch: pytest.MonkeyPatch) -> None:  # step 010, AC 7
+    lines: list[str] = []
+    sink = logger.add(lambda message: lines.append(message.record["message"]), level="INFO")
+
+    async def scene(kitchen: Kitchen) -> None:
+        await kitchen.quiet()
+        kitchen.ns += 60 * S  # whatever was said has long ended
+        assert not kitchen.processor.playing()
+        await kitchen.starts_speaking()
+        await kitchen.stops_speaking("Next.")
+        await kitchen.logged(1)
+
+    try:
+        cook(monkeypatch, scene)
+    finally:
+        logger.remove(sink)
+    assert [line for line in lines if line.startswith("reply stopped")] == []
