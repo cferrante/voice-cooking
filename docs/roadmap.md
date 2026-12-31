@@ -69,7 +69,7 @@ On 15 to 20 recipes from different sites:
 | 006 | M2 | [A microphone that isn't heard](steps/006-microphone-not-heard/) | Done |
 | 007 | M2 | [Running on a Mac](steps/007-running-on-a-mac/) | Done |
 | 008 | M2 | [A recipe from Mealie](steps/008-recipe-from-mealie/) | Done |
-| 009 | M2 | [Several named timers](steps/009-several-named-timers/) | In progress |
+| 009 | M2 | [Several named timers](steps/009-several-named-timers/) | Done |
 | 010 | M2 | [Commands heard over a reply](steps/010-commands-heard-over-a-reply/) | In progress |
 
 ## Next
