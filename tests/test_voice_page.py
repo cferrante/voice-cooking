@@ -179,6 +179,12 @@ def test_the_warning_stays_until_the_box_is_changed_or_the_next_start() -> None:
     assert re.search(r'\$\("earphones"\)\.onchange = .*?\$\("own-voice"\)\.textContent = "";', PAGE, re.DOTALL)
 
 
+def test_a_start_that_fails_is_shown_as_a_warning() -> None:  # Step 010, AC 12
+    [handler] = re.findall(r'\$\("start"\)\.onclick = (.*?)\n    \$', PAGE, re.DOTALL)
+    # stop() empties the line, so the message is written after it.
+    assert re.search(r'stop\(\);\s+\$\("microphone"\)\.textContent = `Couldn\'t start: ', handler)
+
+
 def test_the_page_writes_only_text() -> None:  # Step 009, AC 15
     # Each of these would read what it is given as HTML, and run a script in it.
     assert "textContent" in PAGE

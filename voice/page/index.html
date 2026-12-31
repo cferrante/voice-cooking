@@ -281,7 +281,10 @@
       $("stop").disabled = true;
     }
 
-    $("start").onclick = () => start().catch((e) => stop(`Couldn't start: ${e.message}.`));
+    $("start").onclick = () => start().catch((e) => {
+      stop();
+      $("microphone").textContent = `Couldn't start: ${e.message}.`;
+    });
     $("stop").onclick = () => stop();
   </script>
 </body>
