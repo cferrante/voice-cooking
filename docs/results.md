@@ -65,6 +65,23 @@ In the first run read aloud, the misses had two causes:
 The second run read aloud had three timers at once, and each of its 14 lines was heard the first time. Its script says
 to wait for each reply to end, so it doesn't show how well a command is heard over a reply.
 
+## Commands over a reply
+
+How often a command said while the assistant is speaking is carried out on the first try, one row a run, newest last.
+At least 4 of 5 are needed. A television was used to simulate background noise.
+
+| Date | Version | What was said | Voice and device | Television | Sound | "I'm using earphones" | Right the first time |
+|---|---|---|---|---|---|---|---|
+| 2026-12-31 | 0.3.0 ⁴ | "Next", 1.5 seconds into the first reply of five new sessions | One person, one computer | On | Earphones | Ticked | 5 of 5 |
+| 2026-12-31 | 0.3.0 ⁴ | The same | The same | On | The laptop's speakers | Unticked | 3 of 5 |
+| 2026-12-31 | 0.3.0 ⁴ | The same | The same | Off | The laptop's speakers | Unticked | 5 of 5 |
+
+⁴ With [step 010](steps/010-commands-heard-over-a-reply/spec.md) under way: commands over a reply.
+
+The two that failed were heard as "Okay." and "eggs.". A television with a laptop's speakers is a known limit for now. Five
+sessions are few, so chance isn't ruled out as the cause. With earphones, the television never brought up the warning
+that the assistant hears itself: at most 26% of the first 1.5 seconds was taken for speech, and the warning needs 50%.
+
 ## Recipes checked
 
 What the assistant makes of real recipes imported into Mealie, one row a recipe, newest last. The check plays a whole

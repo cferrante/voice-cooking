@@ -60,7 +60,7 @@ not how often other cooks will meet it.
 |---|---|
 | Money, packages | None |
 | The cook | One box to know about. With earphones and the box unticked, the first words are still lost, and nothing can tell the cook: they never reach the assistant |
-| The warning | Loud background noise, such as a television, may bring it up by mistake. Following it only brings back the default. Not measured |
+| The warning | Loud background noise, such as a television, may bring it up by mistake. Following it only brings back the default. It didn't in [five sessions with one on](../results.md#commands-over-a-reply), where at most 26% was taken for speech |
 
 ## Options rejected
 
