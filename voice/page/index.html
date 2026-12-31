@@ -21,6 +21,8 @@
     #level { position: relative; height: 1.2rem; width: 20rem; max-width: 100%; background: #e4e4e4; border-radius: 0.3rem; overflow: hidden; }
     #bar { height: 100%; width: 0; background: #8a8a8a; }
     #bar.enough { background: #2e7d32; }
+    #earphones-choice { max-width: 22rem; }
+    #earphones-choice small { display: block; }
     #mark { position: absolute; top: 0; bottom: 0; width: 3px; background: #111; }
     #microphone { font-size: 1.2rem; font-weight: 600; min-height: 1.5em; margin: 0.3rem 0; }
     #timers { list-style: none; padding: 0; margin: 0; }
@@ -34,6 +36,10 @@
   <p id="state">The agent is running. Press Start and allow the microphone.</p>
   <div id="controls">
     <div><button id="start">Start</button> <button id="stop" disabled>Stop</button></div>
+    <div id="earphones-choice">
+      <label><input type="checkbox" id="earphones"> I'm using earphones</label>
+      <small>Tick this with earphones, so that your first words are heard. Leave it unticked with speakers, or the assistant hears itself.</small>
+    </div>
     <div id="meter" hidden>
       <div>Microphone: <strong id="microphone-name"></strong></div>
       <div id="level" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="1">
@@ -67,6 +73,17 @@
     let ctx = null, stream = null, ws = null, pinger = null, playingUntil = 0, overlaps = 0;
     let sources = []; // reply audio scheduled to play, so it can be stopped
     const rtts = [];
+
+    // Earphones: echo cancellation would take the cook's first words away, and there is no echo to
+    // cancel. Speakers need it (decision 048). A browser that stores nothing just forgets the choice.
+    try {
+      $("earphones").checked = localStorage.getItem("earphones") === "yes";
+    } catch {}
+    $("earphones").onchange = () => {
+      try {
+        localStorage.setItem("earphones", $("earphones").checked ? "yes" : "no");
+      } catch {}
+    };
 
     function event(text) {
       const li = document.createElement("li");
@@ -187,9 +204,10 @@
 
     async function start() {
       $("start").disabled = true;
+      $("earphones").disabled = true; // it is read once, below
       $("microphone").textContent = "";
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        audio: { channelCount: 1, echoCancellation: !$("earphones").checked, noiseSuppression: true, autoGainControl: true },
       });
       $("aec").textContent = stream.getAudioTracks()[0].getSettings().echoCancellation ? "on" : "off";
       // The one the browser gave, which isn't always the one just plugged in.
@@ -241,6 +259,7 @@
       $("microphone").textContent = "";
       $("state").textContent = `${why}${ended} Press Start to connect again.`;
       $("start").disabled = false;
+      $("earphones").disabled = false;
       $("stop").disabled = true;
     }
 

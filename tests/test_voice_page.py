@@ -130,14 +130,47 @@ def test_html_in_a_recipe_is_sent_as_it_is_written() -> None:  # Step 009, AC 15
     assert view["timers"][0]["sentence"] == html
 
 
+PAGE = (Path(__file__).resolve().parent.parent / "voice" / "page" / "index.html").read_text(encoding="utf-8")
+
+
+def script(name: str) -> str:
+    """The body of one of the page's functions, as it is written: no test here runs a browser."""
+    found = re.search(rf"\n    (?:async )?function {name}\(.*?\n    }}\n", PAGE, re.DOTALL)
+    return found[0] if found else ""
+
+
+def test_the_box_for_earphones_turns_echo_cancellation_off() -> None:  # Step 010, AC 10
+    asked = re.search(r"getUserMedia\(\{\s*audio: \{(.*?)\}", script("start"), re.DOTALL)
+    assert asked is not None
+    assert 'echoCancellation: !$("earphones").checked' in asked[1]
+    assert "noiseSuppression: true" in asked[1] and "autoGainControl: true" in asked[1]
+
+
+def test_the_box_is_unticked_at_first_and_says_what_it_is_for() -> None:  # Step 010, AC 10
+    box = re.search(
+        r'<input type="checkbox" id="earphones"([^>]*)>\s*I\'m using earphones</label>(.*?)</div>', PAGE, re.DOTALL
+    )
+    assert box is not None and "checked" not in box[1]
+    assert "first words" in box[2] and "speakers" in box[2]
+
+
+def test_the_browser_keeps_the_choice() -> None:  # Step 010, AC 11
+    assert 'localStorage.setItem("earphones"' in PAGE
+    assert '$("earphones").checked = localStorage.getItem("earphones")' in PAGE
+
+
+def test_the_box_cannot_be_changed_during_a_session() -> None:  # Step 010, AC 11
+    assert '$("earphones").disabled = true;' in script("start")
+    assert '$("earphones").disabled = false;' in script("stop")
+
+
 def test_the_page_writes_only_text() -> None:  # Step 009, AC 15
     # Each of these would read what it is given as HTML, and run a script in it.
-    page = (Path(__file__).resolve().parent.parent / "voice" / "page" / "index.html").read_text(encoding="utf-8")
-    assert "textContent" in page
+    assert "textContent" in PAGE
     reads_html = (
         r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|DOMParser|srcdoc|\beval\b"
     )
-    assert re.findall(reads_html, page) == []
+    assert re.findall(reads_html, PAGE) == []
 
 
 def test_on_another_step_the_timer_keeps_its_own() -> None:  # AC 8
