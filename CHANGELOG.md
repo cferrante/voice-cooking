@@ -10,6 +10,8 @@ notice (refactors, tests, notes) stays out; the git log has it. -->
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
 A cook can run a timer for each step at once, and is heard the first time more often when speaking over a reply.
 
 ### Added
