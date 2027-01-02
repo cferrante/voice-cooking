@@ -10,7 +10,8 @@ one recipe built in, and can take any other from [Mealie](https://mealie.io), a 
 
 ## Run it
 
-On a Mac with an Apple chip, or Linux on a 64-bit Intel or AMD processor, with Chrome or Edge:
+On a Mac with an Apple chip, or Linux on a 64-bit Intel or AMD processor, with Chrome or Edge.
+Open a terminal, copy these commands, paste them in and press Enter:
 
 ```sh
 git clone https://github.com/cferrante/voice-cooking.git
@@ -18,8 +19,7 @@ cd voice-cooking
 ./cook
 ```
 
-1. `./cook` installs everything else it needs. First it lists what it will download and asks: about 435 MB on a Mac,
-   or 500 MB on Linux.
+1. `./cook` installs everything else it needs. First it lists what it will download and asks: about 435 MB on a Mac, or 500 MB on Linux.
 2. Open the address it prints in Chrome or Edge. With earphones, tick **I'm using earphones**. Press **Start** and allow the microphone.
    The assistant speaks first: it reads you step 1.
 3. When you have finished, press **Stop**, then run `./cook stop`: the assistant runs in the background until then.
