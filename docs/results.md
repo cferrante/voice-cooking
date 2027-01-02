@@ -14,8 +14,43 @@ Milestones M3 and M4 of the [roadmap](roadmap.md) close only when theirs are met
 | Quantity | 95% | M3 | Questions about an ingredient the recipe lists that get the recipe's own line |
 | Timers | 100% | M3 | Timers announced within a second of their end or, if another timer was being announced or someone was speaking, within a second of when that stops |
 | Made-up answers | 0 | M3 | Replies giving a quantity, time or step that the recipe doesn't |
+| Questions in the cook's own words | 70% | M3 | Questions and commands that the fixed rules can't answer, understood as they were meant with a local language model. They are new to the model, and are counted only here, not under "Right step" or "Quantity" |
 | Longest wait | Under 2 s | M3 | From the end of speech to the first sound of the reply, measured in the assistant, so without the trip to the browser |
+| Longest wait with a local language model | Under 3 s | M3 | The same, for questions that the fixed rules can't answer, so that a model on the same computer is asked. Measured on an 8-core laptop. The model has 1 second to answer; after that, the question counts as not understood. A hosted model may be faster; its waits are published apart, once measured |
 | Finished by voice alone | 4 of 5 cooks | M4 | Cooks who finish the meal and touch the screen only to start |
+
+### Why a local language model is worth a longer wait
+
+A trial on 2027-01-02 had 22 questions and commands in a cook's own words, and 12 sentences to leave alone, all said in a
+synthetic voice. The fixed rules understood none of the 22. Two local models were tried on two computers.
+
+Both understood about two thirds of the 22. **Llama also made a harmful mistake in every run: on "dinner will be ready in a
+minute", it chose to stop the timer.** Granite never did.
+
+On a laptop with nothing else running (Ubuntu 26.04, x86-64, 8 cores, 15 GB memory, no GPU):
+
+| | `granite4:micro`, 4 runs | `llama3.2:3b`, 3 runs |
+|---|---|---|
+| Understood, of 22 | 15 | 15 |
+| Understood within 1 second ¹ | 13 to 14 | 12 to 15 |
+| Left alone, of 12 | 12 | 11 |
+| Typical wait | 2.0 s | 1.9 to 2.0 s |
+| Longest wait | 3.2 to 4.0 s | 2.4 to 4.0 s |
+
+On a server rented for this test, which the assistant doesn't need (AWS `c8g.2xlarge`: Ubuntu 26.04, ARM Graviton4, 8 cores,
+16 GB memory, no GPU):
+
+| | `granite4:micro`, 2 runs | `llama3.2:3b`, 2 runs |
+|---|---|---|
+| Understood, of 22 | 14 | 15 |
+| Understood within 1 second ¹ | 14 | 15 |
+| Left alone, of 12 | 12 | 11 |
+| Typical wait | 1.5 s | 1.5 s |
+| Longest wait | 1.7 s | 1.7 s |
+
+¹ The limit in the target, worked out from the timings. The waits are without it.
+
+These sentences don't count towards the target, since the models' instructions were adjusted on them.
 
 ## Kinds of run
 

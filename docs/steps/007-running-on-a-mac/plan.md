@@ -105,6 +105,7 @@ problem was found goes in the commit body, not here.
 | 007.12 | Passes, with an LLM agent in place of a new person (AC 15): from opening the README to step 1 on the page | 58 s on Linux, in an empty home folder, of which 30 s was the download and install at about 15 MB/s. The project was already downloaded, and the agent used `./cook --yes`, since it had no terminal to answer in |
 | 007.12 | Its points about the README | Fixed: it didn't say that the assistant speaks first, or that a step with no time gives no timer. No change needed: `./cook` itself names `--yes`; by voice, `turns.jsonl` starts at the first turn; the space on disk isn't what a person decides on |
 | 007.12 | Not tested | A new person; speech heard or spoken in this run; the assistant used by voice on a Mac (AC 16): nobody was available, and the README says so |
+| 007.12 | Done later, on 2027-01-02: a new person (AC 15) | 3 minutes on Linux, downloads included, to the first spoken step. They had never used a terminal, and were told to copy the README's commands and paste them in, so not with the README alone. It now says so |
 
 What the developers' checks need on a Mac (AC 14):
 

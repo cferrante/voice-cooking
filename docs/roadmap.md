@@ -9,9 +9,9 @@ something, the spec approved before any code. This page and the step folders mus
 | # | Milestone | In one line | Status |
 |---|---|---|---|
 | M1 | [Smaller MVP](#m1-smaller-mvp) | One built-in recipe, cooked by voice | Done |
-| M2 | [Recipes from Mealie](#m2-recipes-from-mealie) | Any recipe from Mealie, cooked by voice | In progress |
+| M2 | [Recipes from Mealie](#m2-recipes-from-mealie) | Any recipe from Mealie, cooked by voice | Done |
 | M3 | [Measured on real recipes](#m3-measured-on-real-recipes) | It meets its targets on 15 to 20 recipes | Not started |
-| M4 | [Cooked with by real people](#m4-cooked-with-by-real-people) | Five people each cook a meal | Not started |
+| M4 | [Cooked with by real people](#m4-cooked-with-by-real-people) | A recipe opens from Mealie with one press, and five people each cook a meal | Not started |
 | M5 | [Offered to Mealie](#m5-offered-to-mealie) | Its maintainers have the results and a proposal | Not started |
 
 ### M1. Smaller MVP
@@ -37,20 +37,28 @@ One cook, one recipe, in the browser. Everything else waits. The cook can:
 
 A new person sets it up with one command and is cooking within 15 minutes.
 
+Tried on 2027-01-02, on Linux with the built-in recipe: a person who had never used a terminal was cooking after 3 minutes.
+They had the README, and were told one thing it didn't say then: copy its commands and paste them into the terminal.
+
 ### M3. Measured on real recipes
 
 On 15 to 20 recipes from different sites:
 
 - the assistant meets its [targets](results.md#targets): the right step 98% of the time, the right quantity 95%, every
-  timer on time, no made-up answers, and replies in under 2 seconds
-- a question in the cook's own words is understood: a language model may propose the action, and code still decides
+  timer on time, no made-up answers, and replies in under 2 seconds, or 3 when a local language model is needed
+- at least 70% of questions in the cook's own words are understood: a language model proposes the action, and code still
+  decides. The same questions are measured with the model on and off
+- the language model is optional: off unless turned on, never installed with the assistant or its development tools, and
+  chosen in the settings, local or hosted
 - the speech model is a setting, chosen by these results
-- the results are published, failures included, and version 1.0.0 is released
+- the results are published, failures included
 
 ### M4. Cooked with by real people
 
+- A recipe opens from Mealie ready to cook, with one press: no link to copy, and nothing to type in a terminal.
+- The page can be read from across a kitchen, and shows whether the assistant is listening, speaking or can't hear.
 - Five people each cook a meal, and at least four of them finish using only their voice.
-- The three worst problems they meet are fixed.
+- The three worst problems they meet are fixed, and version 1.0.0 is released: real cooks have used it by then.
 
 ### M5. Offered to Mealie
 
@@ -74,6 +82,11 @@ On 15 to 20 recipes from different sites:
 
 ## Next
 
-No step is planned yet. What M2 still needs is a new person cooking within 15 minutes.
+M3 starts with:
 
-M1 ran end to end by voice in step 003. The rest of M2 is broken into steps as these finish.
+1. **Measured by voice on new recipes:** a spoken conversation is run on each of 15 to 20 recipes that the assistant
+   hasn't been checked on, and every miss is published.
+2. **Questions in the cook's own words:** a language model proposes what was meant, code decides, and no answer is made
+   up. The model is measured on questions that it wasn't adjusted for.
+
+The rest of M3 is broken into steps as these finish.
