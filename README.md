@@ -58,7 +58,7 @@ The text of what it hears is saved only on your computer, in `turns.jsonl` in th
 |---|---|
 | One recipe by voice in the browser, or by typing, with a timer for each step | Built |
 | Honest replies when it doesn't know, and help when the microphone isn't heard | Built |
-| Running on a Mac with one command | Built, and checked on a Mac at every change. Nobody has used this version by voice there yet, and no new person has tried this setup on any computer |
+| Running on a Mac or Linux with one command | Built, and checked on both at every code change. On Linux, [one person new to terminals](docs/roadmap.md#m2-recipes-from-mealie) was cooking after 3 minutes. Nobody has used this version by voice on a Mac yet |
 | Recipes from Mealie, through a shared link | Built, and [checked on 23 recipes](docs/results.md#recipes-checked) from 18 websites; one person followed one by voice to its last step. Nobody new has followed the Mealie guide yet |
 | A command said over a long reply is heard the first time | Built, and [checked by one person](docs/results.md#commands-over-a-reply) on one computer: 20 of 20 commands, with earphones and through speakers. With a television on and speakers, it can take more than one try |
 
