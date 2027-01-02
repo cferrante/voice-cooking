@@ -49,8 +49,7 @@ The text of what it hears is saved only on your computer, in `turns.jsonl` in th
 - It follows one recipe at a time, and in a step with [several times](docs/mealie.md#a-step-with-several-times) it times only the first.
 - [Some parts of a website's recipe](docs/mealie.md#what-to-expect-from-a-websites-recipe) don't work yet, such as prices.
 - In a noisy kitchen it can still mishear you, most often over a reply through speakers. Say it again, or [use earphones](docs/using.md#with-earphones).
-- Substitutions, scaling servings, [languages other than English](docs/decisions/046-english-only.md), accounts, mobile apps and changes to Mealie itself
-  aren't planned.
+- Substitutions, scaling servings, [languages other than English](docs/decisions/046-english-only.md), accounts, mobile apps and changes to Mealie itself aren't planned.
 
 ## Status
 
@@ -61,6 +60,7 @@ The text of what it hears is saved only on your computer, in `turns.jsonl` in th
 | Running on a Mac or Linux with one command | Built, and checked on both at every code change. On Linux, [one person new to terminals](docs/roadmap.md#m2-recipes-from-mealie) was cooking after 3 minutes. Nobody has used this version by voice on a Mac yet |
 | Recipes from Mealie, through a shared link | Built, and [checked on 23 recipes](docs/results.md#recipes-checked) from 18 websites; one person followed one by voice to its last step. Nobody new has followed the Mealie guide yet |
 | A command said over a long reply is heard the first time | Built, and [checked by one person](docs/results.md#commands-over-a-reply) on one computer: 20 of 20 commands, with earphones and through speakers. With a television on and speakers, it can take more than one try |
+| A recipe opened from Mealie with one press, and a page to read from across a kitchen | Planned |
 
 The [roadmap](docs/roadmap.md) has every step, the [results](docs/results.md) how well it does against its targets, and
 the [changelog](CHANGELOG.md) what changed in each version.
